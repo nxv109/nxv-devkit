@@ -1,0 +1,5 @@
+.DS_Store
+*.env
+.env*
+redmine.env
+evals/results/

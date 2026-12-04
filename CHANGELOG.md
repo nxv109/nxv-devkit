@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-04
 
 - Compact subagent reports (ideas from JuliusBrussee/caveman, rewritten):
   - `nxv:code-context-reader`: new `locate` mode — one `path:line — symbol — note` row per site and a

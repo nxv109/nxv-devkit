@@ -1,0 +1,14 @@
+{
+  "name": "nxv-devkit",
+  "description": "Team workflow plugin: spec, plan, build, test, review, ship, QA bug analysis and fix reports, release PRs and tags.",
+  "owner": {
+    "name": "nxv"
+  },
+  "plugins": [
+    {
+      "name": "nxv",
+      "source": "./",
+      "description": "Workflow commands (/nxv:spec, /nxv:plan, /nxv:build, /nxv:test, /nxv:review, /nxv:ship, /nxv:bug-analyze, /nxv:bug-report, …)."
+    }
+  ]
+}

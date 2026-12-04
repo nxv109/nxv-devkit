@@ -1,0 +1,17 @@
+{
+  "name": "nxv",
+  "version": "0.4.0",
+  "description": "Spec → plan → build → test → review → ship workflow commands, QA bug analysis and fix reports, release PR / checklist / tag skills and PR browser checks with evidence, configurable per project via .claude/nxv-devkit.yml.",
+  "author": {
+    "name": "nxv"
+  },
+  "keywords": [
+    "workflow",
+    "tdd",
+    "code-review",
+    "bug-triage",
+    "qa",
+    "release",
+    "e2e"
+  ]
+}

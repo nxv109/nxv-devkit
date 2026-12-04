@@ -1,6 +1,6 @@
 # Plain Writing for Readers Who Were Not There
 
-How to write a report that QA, a BrSE, a client or a teammate reads later: a bug analysis, a fix
+How to write a report that QA, a bridge engineer, a client or a teammate reads later: a bug analysis, a fix
 report, a review, a ship decision. The reader did not see the session, does not know which files
 were opened, and may read it in a second language. Write so they can act on it without asking.
 

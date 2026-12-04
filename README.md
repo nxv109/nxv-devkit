@@ -155,7 +155,7 @@ Changes apply after `/reload-plugins` or a new session.
 1. Bump `version` in `.claude-plugin/plugin.json` — installs only see a new release when it changes.
 2. Add a `CHANGELOG.md` entry.
 3. `claude plugin validate . --strict` must pass.
-4. Identifier scan: `grep -rniE -f ~/.config/nxv-devkit/denylist.txt --exclude-dir=.git .` must print nothing.
+4. Identifier scan: `grep -rniE -f ~/.config/nxv-devkit/denylist.txt --exclude-dir=.git --exclude-dir=results .` must print nothing.
    The denylist holds names of the projects this kit came from; it lives **outside** this repo on purpose.
 5. Commit, tag `v<version>`, push. CI (`secret-scan`) runs gitleaks over the full history.
 

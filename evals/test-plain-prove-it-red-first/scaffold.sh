@@ -1,0 +1,1 @@
+../test-cmd-prove-it-red-first/scaffold.sh

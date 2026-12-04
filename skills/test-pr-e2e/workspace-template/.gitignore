@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.auth/
+test-results/
+playwright-report/
+blob-report/
+evidence/
+*.webm
+*.mp4
+recon-output/
+ui-audit-output/
+pr-checks/
+.bin/

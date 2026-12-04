@@ -1,0 +1,93 @@
+nxv-devkit
+
+This plugin contains material derived from agent-skills
+(https://github.com/addyosmani/agent-skills), Copyright (c) 2025 Addy Osmani,
+licensed under the MIT License — full text in third_party_licenses/agent-skills-MIT.txt.
+
+Derived from agent-skills and modified (namespaced command / skill / agent names,
+project-config lookups instead of fixed paths, plugin-root reference paths):
+
+  commands/   build.md, code-simplify.md, plan.md, review.md, ship.md, spec.md,
+              test.md (TDD part), webperf.md
+  skills/     code-review-and-quality, code-simplification, debugging-and-error-recovery,
+              doubt-driven-development, incremental-implementation,
+              performance-optimization, planning-and-task-breakdown,
+              security-and-hardening, shipping-and-launch, spec-driven-development,
+              test-driven-development
+  agents/     code-reviewer.md, security-auditor.md, test-engineer.md,
+              web-performance-auditor.md
+  references/ accessibility-checklist.md, orchestration-patterns.md,
+              performance-checklist.md, security-checklist.md, testing-patterns.md
+  lib/        devkit/floor_guard.py, skills/code-review-and-quality/scripts/floor-guard.py
+              (ported to Python from constraint-driven-development's floor-guard reference;
+              CONSTRAINTS.md checks dropped, suppression / skip patterns widened to PHP, Ruby, Python)
+  evals/      trigger cases in the `claude plugin eval` layout of agent-skills' evals/plugin/
+              (cases written for nxv's own skills)
+
+Also adapts a few guideline lines (scope test, own-orphan cleanup, match existing style) from
+andrej-karpathy-skills (https://github.com/forrestchang/andrej-karpathy-skills, mirrored at
+https://github.com/multica-ai/andrej-karpathy-skills) by forrestchang, MIT License, in:
+
+  skills/     code-review-and-quality, incremental-implementation
+  agents/     code-reviewer.md
+
+Also adapts material from mattpocock/skills (https://github.com/mattpocock/skills),
+Copyright (c) 2026 Matt Pocock, MIT License — full text in
+third_party_licenses/mattpocock-skills-MIT.txt:
+
+  references/ grilling-rounds.md (from grilling), pr-body-template.md (from pr),
+              code-smell-baseline.md (from code-review's smell baseline)
+  skills/     debugging-and-error-recovery (red feedback loop, minimize, ranked hypotheses,
+              tagged debug logs, correct seam — from diagnosing-bugs),
+              code-review-and-quality (Spec axis — from code-review),
+              planning-and-task-breakdown (expand–migrate–contract, blocking edges — from to-tickets),
+              test-driven-development (agreed seams, tautological tests — from tdd),
+              spec-driven-development (grilling rounds)
+  commands/   spec.md, bug-analyze.md (grilling rounds, hypotheses), test.md (PR body),
+              review.md (Spec axis)
+  agents/     code-reviewer.md (smell baseline)
+
+Also adapts material from ui-ux-pro-max-skill
+(https://github.com/nextlevelbuilder/ui-ux-pro-max-skill, commit eceaaca), Copyright (c) 2024
+Next Level Builder, MIT License — full text in third_party_licenses/ui-ux-pro-max-skill-MIT.txt:
+
+  skills/     test-pr-e2e/workspace-template/ui-audit/ (rewritten from stack/scripts/design-audit.mjs
+              as a Playwright project of the workspace: shared site config, login and masking,
+              keyboard focus, focus-obscured and reduced-motion checks, canvas-based contrast)
+  agents/     ui-reviewer.md (seven-phase review and report format, from stack/.claude/agents/design-review.md)
+  references/ accessibility-checklist.md (WCAG 2.2 items, from the ui-ux-pro-max skill's
+              quick-reference.md and pro-rules.md)
+
+Also adapts material from taste-skill (https://github.com/Leonxlnx/taste-skill, commit 952435f),
+Copyright (c) 2026 Leonxlnx, MIT License — full text in third_party_licenses/taste-skill-MIT.txt:
+
+  references/ post-text-tells.md (from references/copy-tells.md: residue, slop words, -ing riders,
+              lead-ins, narrowed to ticket notes, PR text and release notes)
+  lib/        devkit/post_text.py, skills/issue-tracker/scripts/check-post-text.py (rewritten in
+              Python from scripts/copy-lint.mjs; adds template-leftover, code-reference, banned-word
+              and local-path checks)
+  tests/      plugin/test_text_encoding.py (ported from tests/text-encoding.mjs)
+
+Also adapts rules from AI Team Kit (https://github.com/lamngockhuong/aiteamkit, atk 0.1.29,
+commit 0166d2b), Copyright (c) 2026 Lam Ngoc Khuong, MIT License — full text in
+third_party_licenses/aiteamkit-MIT.txt. Rewritten as short rules, not copied:
+
+  skills/     code-review-and-quality (deleted-lines and callers passes, Confirmed / Plausible /
+              Refuted verdicts, re-review after a fix with a two-round ceiling, contract-doc sync,
+              "Not verified" — from review, review-fix-loop, layer-verification),
+              planning-and-task-breakdown (Step 6 read-back — from plan-self-review),
+              debugging-and-error-recovery (three-hypothesis ceiling, red proven at the merge
+              base — from fix/investigate, implement/verification),
+              test-pr-e2e (production-host guard, shared-account lockout — from run-cases)
+  commands/   test.md, build.md, bug-analyze.md (recorded intent, why now — from fix/investigate)
+  agents/     code-reviewer.md
+  references/ plain-writing.md (from shared/plain-writing, diagram-conventions),
+              pr-body-template.md (Docs line)
+
+Original to nxv-devkit:
+
+  commands/   bug-analyze.md, bug-report.md, test.md (review → verify → PR → report part)
+  skills/     issue-tracker
+  agents/     code-context-reader.md
+  references/ config-schema.md
+  templates/  nxv-devkit.example.yml

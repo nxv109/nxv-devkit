@@ -1,0 +1,21 @@
+@@ -45,6 +45,8 @@
+ - **Are abstractions earning their complexity?** (Don't generalize until the third use case)
+ - Would comments help clarify non-obvious intent? (But don't comment obvious code.)
+ - Are there dead code artifacts: no-op variables (`_unused`), backwards-compat shims, or `// removed` comments?
++- **Is a new conditional bolted onto an unrelated flow?** That's a design smell, not a nit — push the logic into its own helper, state, or policy instead of tangling an existing path.
++- **Do repeated conditionals on the same shape appear?** They signal a missing model or dispatcher. A "temporary" branch is usually permanent debt.
+ 
+ ### 3. Architecture
+ 
+@@ -318,8 +360,9 @@
+ ```
+ ## See Also
+ 
+-- For detailed security review guidance, see `references/security-checklist.md`
+-- For performance review checks, see `references/performance-checklist.md`
++- For choosing parseable, non-interactive static-analysis commands, see `references/shared/agent-first-clis.md`
++- For detailed security review guidance, see `references/shared/security-checklist.md`
++- For performance review checks, see `references/shared/performance-checklist.md`
+ 
+ ## Common Rationalizations
+ 

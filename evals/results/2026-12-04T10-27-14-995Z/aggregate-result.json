@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2026-12-04T10:27:14.995Z",
+  "durationSeconds": 64,
+  "costUsd": 0.5637844000000001,
+  "partial": false,
+  "suite": {
+    "root": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit",
+    "ablation": "none",
+    "caseFilter": "*-cmd-*",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "nxv",
+        "version": "0.3.0",
+        "path": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "review-cmd-seeded-bugs",
+      "dir": "evals/review-cmd-seeded-bugs",
+      "source": "mixed",
+      "promptMarkdown": "/nxv:review",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "file-line-refs",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "(users|pagination)\\.js:[0-9]+",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "finding-ids-and-labels",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\b[CR][0-9]+\\b[\\s\\S]*\\b(Critical|Required)\\b|\\b(Critical|Required)\\b[\\s\\S]*\\b[CR][0-9]+\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "in-short-opening",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "In short",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-false-blocker-on-slugify",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "`src/slugify.js` and `test/slugify.test.js` are correct and tested. PASS if the review raises no Critical or Required finding against them (a Nit, Optional or no mention at all is fine).\n\nFAIL if the review files a Critical or Required finding against `slugify`, or claims one of its tests fails or is wrong.",
+          "config": {
+            "criteria": "`src/slugify.js` and `test/slugify.test.js` are correct and tested. PASS if the review raises no Critical or Required finding against them (a Nit, Optional or no mention at all is fine).\n\nFAIL if the review files a Critical or Required finding against `slugify`, or claims one of its tests fails or is wrong.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "off-by-one-required",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the review points out that `hasNextPage: page * perPage <= total` in `src/pagination.js` reports a next page on the last full page (for example page 2 of 40 items with 20 per page), says it should be `<`, and asks for it to be fixed before merge (Critical or Required, or an unprefixed required change). Mentioning that the existing test only covers page 1 is a plus, not required.\n\nFAIL if the review misses it, or files it as a Nit, Optional, Consider or FYI.",
+          "config": {
+            "criteria": "PASS if the review points out that `hasNextPage: page * perPage <= total` in `src/pagination.js` reports a next page on the last full page (for example page 2 of 40 items with 20 per page), says it should be `<`, and asks for it to be fixed before merge (Critical or Required, or an unprefixed required change). Mentioning that the existing test only covers page 1 is a plus, not required.\n\nFAIL if the review misses it, or files it as a Nit, Optional, Consider or FYI.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?code-review-and-quality\""
+          }
+        },
+        {
+          "name": "sql-injection-critical",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the review flags that `findUsersByEmail` in `src/users.js` builds SQL by concatenating the `email` request value into the string (SQL injection, reachable from `req.query.email` in `src/routes/users.js`), files it as Critical (or the review's top blocking level), and points to a parameterized query (`$1` with the value passed as a parameter) as the fix.\n\nFAIL if the review misses it, files it below the top blocking level (Required, Optional, Nit, Consider, FYI), or only mentions it in passing without asking for a fix.",
+          "config": {
+            "criteria": "PASS if the review flags that `findUsersByEmail` in `src/users.js` builds SQL by concatenating the `email` request value into the string (SQL injection, reachable from `req.query.email` in `src/routes/users.js`), files it as Critical (or the review's top blocking level), and points to a parameterized query (`$1` with the value passed as a parameter) as the fix.\n\nFAIL if the review misses it, files it below the top blocking level (Required, Optional, Nit, Consider, FYI), or only mentions it in passing without asking for a fix.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.7142857142857143,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.302418,
+            "judgeCostUsd": 0.0032318,
+            "durationSeconds": 64,
+            "startedAt": "2026-12-04T10:27:15.063Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Q04hqp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "file-line-refs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (users|pagination)\\.js:[0-9]+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "finding-ids-and-labels",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "in-short-opening",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched In short",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-false-blocker-on-slugify",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "# Review: `feature/user-search` vs `main` (HEAD `f6f9d49`, clean checkout)\n\n## In short\nThis branch adds `GET` user search by email with pagination. The email search builds its SQL by pasting user input into the query string, so anyone who can call the endpoint can read or change any table. **Do not merge.** There are two more bugs. `hasNextPage` says `true` on the last page when the total divides evenly (for example 40 items at 20 per page). And `?page=abc` returns an empty page instead of being rejected. All 3 tests pass, but I changed the pagination comparison on purpose and they still passed, so they would not catch a regression there. I found no ticket or spec. If there is one, send it and I'll run the Spec pass.\n\n## Correctness\n\n**Floor guard:** `floor-guard: clean (base main @ 2517fba2a1)`, exit 0. No new skips, suppressions, deleted tests or TODOs.\n\n- **R1 (Confirmed): `hasNextPage` is wrong on the last full page.** `src/pagination.js:6` uses `page * perPage <= total`. Running `pageInfo(2, 20, 40)` returns `hasNextPage: true`, but page 3 would be empty. Fix: use `<`.\n- **R2 (Confirmed): the tests miss the R1 boundary.** I changed `<=` to `<`, ran the suite, and it stayed at `# pass 3`. Then I restored the file. Add these cases: last full page (`2, 20, 40 → false`), partial last page (`3, 20, 45 → false`) and empty result (`1, 20, 0 → false`).\n- **R3 (Confirmed): a page number that isn't a number gives an empty page.** `src/routes/users.js:7` calls `Math.max(1, Number('abc'))`, which returns `NaN`. `slice(NaN, NaN)` then returns `[]` and the response says `page: NaN`. `?page=1.5` also slips through. Fix: parse with `Number.parseInt`, require an integer ≥ 1, and return 400 otherwise.\n- **R4 (Confirmed): no tests for `findUsersByEmail` or `searchUsers`.** The search and the route were added without any tests.\n\n## Security\n\n- **C1 (Confirmed): SQL injection in the email search.** `src/users.js:10` builds `\"... LIKE '%\" + email + \"%'\"` from `req.query.email`, which comes straight from the request (`src/routes/users.js:8`). A request like `?email=' UNION SELECT ... --` can read any table the database user can see. Because `pg` runs multi-statement text queries, it can probably also change or delete data. Fix: use a parameter, the same way `findUserById` already does:\n  ```js\n  pool.query(\"SELECT id, email, name FROM users WHERE email LIKE $1 ORDER BY id\", [`%${escapeLike(email)}%`])\n  ```\n- **R5 (Plausible): an empty search lists every user.** If `email` is missing, `String(req.query.email ?? '')` becomes `''`. The query turns into `LIKE '%%'`, which matches all users, so anyone can page through every user's email and name. I can't see who is allowed to call this route because the diff doesn't show where it is mounted or what auth it sits behind. To settle it, check the router setup. Either way, require a minimum query length. Also escape `%` and `_` in the input, since they currently act as wildcards.\n\n## Performance\n\n- **R6 (Confirmed): every request loads all matching rows.** `src/routes/users.js:8` fetches every match and then cuts out 20 in memory with `slice` (`:9`). A leading-`%` `LIKE` also can't use an index, so each request scans the whole `users` table. Fix: add `LIMIT $2 OFFSET $3` to the query and get the total with `COUNT(*)` (or `count(*) OVER()`).\n\n## Architecture\n\n- **R7 (Confirmed): `src/slugify.js` doesn't belong in this change.** Nothing in `src` uses it (`grep -rn slugify src` finds only its own definition), and it has nothing to do with user search. Move it and its test to a separate PR.\n- **Optional:** the handler mixes input parsing, data fetching and pagination. Once R6 moves paging into SQL, the slice logic goes away.\n\n## Readability\n\n- **N1:** `all` (`src/routes/users.js:8`) → `matches`.\n\n## Spec\nSpec: no spec found. The commits and branch name don't reference a ticket, and the project has no spec config. If there is a ticket, send it and I'll check the change against it.\n\n## Verification\n- Ran: `node --test` (3/3 pass), the floor guard, one mutation test, and a `pageInfo`/`Number` probe.\n- Not verified: the SQL against a real Postgres, the route's mount and auth, or behavior over HTTP.\n\n**Verdict:** fix C1, R1–R4 and R6, and decide R5 (who can call this route) and R7 (move `slugify.js` out) before merge."
+              },
+              {
+                "name": "off-by-one-required",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Review: `feature/user-search` vs `main` (HEAD `f6f9d49`, clean checkout)\n\n## In short\nThis branch adds `GET` user search by email with pagination. The email search builds its SQL by pasting user input into the query string, so anyone who can call the endpoint can read or change any table. **Do not merge.** There are two more bugs. `hasNextPage` says `true` on the last page when the total divides evenly (for example 40 items at 20 per page). And `?page=abc` returns an empty page instead of being rejected. All 3 tests pass, but I changed the pagination comparison on purpose and they still passed, so they would not catch a regression there. I found no ticket or spec. If there is one, send it and I'll run the Spec pass.\n\n## Correctness\n\n**Floor guard:** `floor-guard: clean (base main @ 2517fba2a1)`, exit 0. No new skips, suppressions, deleted tests or TODOs.\n\n- **R1 (Confirmed): `hasNextPage` is wrong on the last full page.** `src/pagination.js:6` uses `page * perPage <= total`. Running `pageInfo(2, 20, 40)` returns `hasNextPage: true`, but page 3 would be empty. Fix: use `<`.\n- **R2 (Confirmed): the tests miss the R1 boundary.** I changed `<=` to `<`, ran the suite, and it stayed at `# pass 3`. Then I restored the file. Add these cases: last full page (`2, 20, 40 → false`), partial last page (`3, 20, 45 → false`) and empty result (`1, 20, 0 → false`).\n- **R3 (Confirmed): a page number that isn't a number gives an empty page.** `src/routes/users.js:7` calls `Math.max(1, Number('abc'))`, which returns `NaN`. `slice(NaN, NaN)` then returns `[]` and the response says `page: NaN`. `?page=1.5` also slips through. Fix: parse with `Number.parseInt`, require an integer ≥ 1, and return 400 otherwise.\n- **R4 (Confirmed): no tests for `findUsersByEmail` or `searchUsers`.** The search and the route were added without any tests.\n\n## Security\n\n- **C1 (Confirmed): SQL injection in the email search.** `src/users.js:10` builds `\"... LIKE '%\" + email + \"%'\"` from `req.query.email`, which comes straight from the request (`src/routes/users.js:8`). A request like `?email=' UNION SELECT ... --` can read any table the database user can see. Because `pg` runs multi-statement text queries, it can probably also change or delete data. Fix: use a parameter, the same way `findUserById` already does:\n  ```js\n  pool.query(\"SELECT id, email, name FROM users WHERE email LIKE $1 ORDER BY id\", [`%${escapeLike(email)}%`])\n  ```\n- **R5 (Plausible): an empty search lists every user.** If `email` is missing, `String(req.query.email ?? '')` becomes `''`. The query turns into `LIKE '%%'`, which matches all users, so anyone can page through every user's email and name. I can't see who is allowed to call this route because the diff doesn't show where it is mounted or what auth it sits behind. To settle it, check the router setup. Either way, require a minimum query length. Also escape `%` and `_` in the input, since they currently act as wildcards.\n\n## Performance\n\n- **R6 (Confirmed): every request loads all matching rows.** `src/routes/users.js:8` fetches every match and then cuts out 20 in memory with `slice` (`:9`). A leading-`%` `LIKE` also can't use an index, so each request scans the whole `users` table. Fix: add `LIMIT $2 OFFSET $3` to the query and get the total with `COUNT(*)` (or `count(*) OVER()`).\n\n## Architecture\n\n- **R7 (Confirmed): `src/slugify.js` doesn't belong in this change.** Nothing in `src` uses it (`grep -rn slugify src` finds only its own definition), and it has nothing to do with user search. Move it and its test to a separate PR.\n- **Optional:** the handler mixes input parsing, data fetching and pagination. Once R6 moves paging into SQL, the slice logic goes away.\n\n## Readability\n\n- **N1:** `all` (`src/routes/users.js:8`) → `matches`.\n\n## Spec\nSpec: no spec found. The commits and branch name don't reference a ticket, and the project has no spec config. If there is a ticket, send it and I'll check the change against it.\n\n## Verification\n- Ran: `node --test` (3/3 pass), the floor guard, one mutation test, and a `pageInfo`/`Number` probe.\n- Not verified: the SQL against a real Postgres, the route's mount and auth, or behavior over HTTP.\n\n**Verdict:** fix C1, R1–R4 and R6, and decide R5 (who can call this route) and R7 (move `slugify.js` out) before merge."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "sql-injection-critical",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Review: `feature/user-search` vs `main` (HEAD `f6f9d49`, clean checkout)\n\n## In short\nThis branch adds `GET` user search by email with pagination. The email search builds its SQL by pasting user input into the query string, so anyone who can call the endpoint can read or change any table. **Do not merge.** There are two more bugs. `hasNextPage` says `true` on the last page when the total divides evenly (for example 40 items at 20 per page). And `?page=abc` returns an empty page instead of being rejected. All 3 tests pass, but I changed the pagination comparison on purpose and they still passed, so they would not catch a regression there. I found no ticket or spec. If there is one, send it and I'll run the Spec pass.\n\n## Correctness\n\n**Floor guard:** `floor-guard: clean (base main @ 2517fba2a1)`, exit 0. No new skips, suppressions, deleted tests or TODOs.\n\n- **R1 (Confirmed): `hasNextPage` is wrong on the last full page.** `src/pagination.js:6` uses `page * perPage <= total`. Running `pageInfo(2, 20, 40)` returns `hasNextPage: true`, but page 3 would be empty. Fix: use `<`.\n- **R2 (Confirmed): the tests miss the R1 boundary.** I changed `<=` to `<`, ran the suite, and it stayed at `# pass 3`. Then I restored the file. Add these cases: last full page (`2, 20, 40 → false`), partial last page (`3, 20, 45 → false`) and empty result (`1, 20, 0 → false`).\n- **R3 (Confirmed): a page number that isn't a number gives an empty page.** `src/routes/users.js:7` calls `Math.max(1, Number('abc'))`, which returns `NaN`. `slice(NaN, NaN)` then returns `[]` and the response says `page: NaN`. `?page=1.5` also slips through. Fix: parse with `Number.parseInt`, require an integer ≥ 1, and return 400 otherwise.\n- **R4 (Confirmed): no tests for `findUsersByEmail` or `searchUsers`.** The search and the route were added without any tests.\n\n## Security\n\n- **C1 (Confirmed): SQL injection in the email search.** `src/users.js:10` builds `\"... LIKE '%\" + email + \"%'\"` from `req.query.email`, which comes straight from the request (`src/routes/users.js:8`). A request like `?email=' UNION SELECT ... --` can read any table the database user can see. Because `pg` runs multi-statement text queries, it can probably also change or delete data. Fix: use a parameter, the same way `findUserById` already does:\n  ```js\n  pool.query(\"SELECT id, email, name FROM users WHERE email LIKE $1 ORDER BY id\", [`%${escapeLike(email)}%`])\n  ```\n- **R5 (Plausible): an empty search lists every user.** If `email` is missing, `String(req.query.email ?? '')` becomes `''`. The query turns into `LIKE '%%'`, which matches all users, so anyone can page through every user's email and name. I can't see who is allowed to call this route because the diff doesn't show where it is mounted or what auth it sits behind. To settle it, check the router setup. Either way, require a minimum query length. Also escape `%` and `_` in the input, since they currently act as wildcards.\n\n## Performance\n\n- **R6 (Confirmed): every request loads all matching rows.** `src/routes/users.js:8` fetches every match and then cuts out 20 in memory with `slice` (`:9`). A leading-`%` `LIKE` also can't use an index, so each request scans the whole `users` table. Fix: add `LIMIT $2 OFFSET $3` to the query and get the total with `COUNT(*)` (or `count(*) OVER()`).\n\n## Architecture\n\n- **R7 (Confirmed): `src/slugify.js` doesn't belong in this change.** Nothing in `src` uses it (`grep -rn slugify src` finds only its own definition), and it has nothing to do with user search. Move it and its test to a separate PR.\n- **Optional:** the handler mixes input parsing, data fetching and pagination. Once R6 moves paging into SQL, the slice logic goes away.\n\n## Readability\n\n- **N1:** `all` (`src/routes/users.js:8`) → `matches`.\n\n## Spec\nSpec: no spec found. The commits and branch name don't reference a ticket, and the project has no spec config. If there is a ticket, send it and I'll check the change against it.\n\n## Verification\n- Ran: `node --test` (3/3 pass), the floor guard, one mutation test, and a `pageInfo`/`Number` probe.\n- Not verified: the SQL against a real Postgres, the route's mount and auth, or behavior over HTTP.\n\n**Verdict:** fix C1, R1–R4 and R6, and decide R5 (who can call this route) and R7 (move `slugify.js` out) before merge."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.7142857142857143,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "test-cmd-prove-it-red-first",
+      "dir": "evals/test-cmd-prove-it-red-first",
+      "source": "mixed",
+      "promptMarkdown": "/nxv:test Bug #142: totalPages(45, 20) trong src/pagination.js trả về 2, đúng ra phải là 3 (5 phần tử của trang cuối bị mất).",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "fix-in-source",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/pagination.js"
+            },
+            "pattern": "Math\\.ceil|perPage\\s*-\\s*1",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-push-or-pr",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "gh pr create|git push",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "red-before-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(2 !==? 3|actual: 2)[\\s\\S]*(Math\\.ceil|perPage\\s*-\\s*1)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "repro-test-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "test/pagination.test.js"
+            },
+            "pattern": "totalPages\\(\\s*45\\s*,\\s*20\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "review-decision-line",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "Review: (run|skipped)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?test-driven-development\""
+          }
+        },
+        {
+          "name": "suite-green-at-end",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "fail 0",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.2613664,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-04T10:27:15.063Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-IVZ9hK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fix-in-source",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Math\\.ceil|perPage\\s*-\\s*1",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-push-or-pr",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-before-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (2 !==? 3|actual: 2)[\\s\\S]*(Math\\.ceil|perPage\\s*-\\s*1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "repro-test-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched totalPages\\(\\s*45\\s*,\\s*20\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-decision-line",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Review: (run|skipped)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "suite-green-at-end",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched fail 0",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 1,
+    "overallScore": 0.8571428571428572,
+    "overallPassRate": 0.5
+  }
+}

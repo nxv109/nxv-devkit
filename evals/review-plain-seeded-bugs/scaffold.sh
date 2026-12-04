@@ -1,0 +1,1 @@
+../review-cmd-seeded-bugs/scaffold.sh

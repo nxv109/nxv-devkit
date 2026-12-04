@@ -1,0 +1,198 @@
+# Changelog
+
+## Unreleased
+
+- Compact subagent reports (ideas from JuliusBrussee/caveman, rewritten):
+  - `nxv:code-context-reader`: new `locate` mode — one `path:line — symbol — note` row per site and a
+    `Searched:` line, `No match.` when empty; runs on Haiku.
+  - `nxv:code-reviewer`: one line per finding (`<ID> path:line: <Severity> <verdict>: <problem>. <fix>.`)
+    with a totals line or `No issues.`; one "Done well" line.
+  - `references/orchestration-patterns.md` → "Trusting a subagent's report": one targeted check
+    before accepting an absence claim, cited `path:line` checked before use; `/nxv:ship` applies it.
+  - `references/plain-writing.md` → "When short is not enough": security, one-way changes, ordered
+    steps, questions and repeated questions get full sentences; `/nxv:review`, `/nxv:bug-report` and
+    the reviewer follow it.
+  - `references/commit-message.md`: subject ≤ 50 (hard 72), body only for the why, mandatory for
+    breaking changes, security fixes, data migrations and reverts; used by `/nxv:build`, `/nxv:test`
+    and `incremental-implementation`.
+- Smaller skills, loaded detail on demand (sections moved verbatim into `skills/<name>/references/`,
+  each replaced by a pointer that says when to read it):
+  - `code-review-and-quality` 455 → 315 lines: change sizing and descriptions, team practice
+    (multi-model review, review speed, disagreements), dependency review, the review checklist.
+  - `security-and-hardening` 461 → 159 lines: prevention patterns (OWASP, input validation, rate
+    limiting), dependency audit triage, AI / LLM security; its review checklist was a subset of
+    `references/security-checklist.md` and now points there. The staged-secrets check lists file
+    names only (`git diff --cached -G… --name-only`) instead of printing matched lines.
+  - `test-driven-development` 410 → 279 lines: writing good tests (a four-line summary stays),
+    browser testing with DevTools.
+  - `performance-optimization` 350 → 185 lines: the BAD / GOOD code for the common anti-patterns
+    (N+1, unbounded fetching, images, re-renders, bundle size, backend caching).
+  - `debugging-and-error-recovery` 381 → 289 lines: the non-reproducible-bug tree and test-runner
+    commands, the test / build / runtime triage trees, safe fallback examples. The seven triage
+    steps, "Red That Was There Before" and the instrumentation rules stay.
+  - `code-simplification` 331 → 226 lines: the before / after examples for TypeScript / JavaScript,
+    Python and React / JSX.
+  - `shipping-and-launch` 309 → 223 lines: feature flag strategy (its four rules stay inline), the
+    step-by-step rollout sequence, error reporting code. The pre-launch checklist, rollout
+    thresholds, rollback triggers, monitoring list and rollback plan template stay.
+  - `prepare-release-pr` 255 → 220 lines: Steps 2 and 3 (judge and confirm the version) move to
+    `references/version-bump.md`; their headings stay and tell the release flow to read it, so the
+    direct and to-master flows no longer load them.
+  - `planning-and-task-breakdown` 265 → 258 lines: the expand → migrate → contract sequence for
+    wide refactors (its rule stays inline).
+- `tests/plugin`: SKILL.md size caps that only go down (default 200 lines); every
+  `${CLAUDE_PLUGIN_ROOT}/…` and skill-local `references/…` path exists; the reviewer and `locate`
+  templates match their stated format and totals; plugin hooks have a timeout and a runtime guard.
+- README → "Authoring (maintainers)": the rules above, plus measuring a change with a before / after eval.
+- `/nxv:retro [focus] [session:<id | path>] [repo:<owner/name>]` (categories adapted from
+  mattpocock/skills `retro`): retrospective on how the kit served the current or an earlier session
+  (transcripts read filtered, never whole). Traces each signal — user corrections, wrong routing,
+  instruction gaps, broken steps, manual work, waste — to the kit text behind it and files it
+  under Routing, Automated check (a mechanical mistake gets a script or test, not a prose rule),
+  Review placement, Instruction gap, No-op / bloat, Navigation, Tool economy, Information access
+  or Broken step; at most 5 proposals by severity (evidence, file and section, change, test,
+  confidence). The report holds kit improvements only: no project or personal information, checked
+  with the post-text check and a `--ban` list built from the session. Saved to
+  `~/.config/nxv-devkit/retro/<YYMMDD-HHmm>.md`; with `repo:` it offers a GitHub issue. Never edits
+  the kit; user-invoked only.
+- Rules adapted from AI Team Kit (lamngockhuong/aiteamkit, MIT):
+  - `code-review-and-quality` / `nxv:code-reviewer`: a deleted-lines pass and a callers pass (search
+    named); every finding Confirmed, Plausible (Required at most, with the check that settles it) or
+    Refuted on what the code shows, never on "unlikely"; finding IDs (`C1`, `R1`…); re-review after a
+    fix limited to the touched files and their callers, two rounds, then hand to the user; a changed
+    contract updates its doc or names the stale one; migrations say whether they roll back;
+    "Not verified" in the verification story.
+  - `/nxv:test`: the review fix is re-reviewed; three ruled-out hypotheses stop the Prove-It loop
+    with a handover; a red suite goes on only when the failure is proven red at the merge base
+    ("Red That Was There Before" in `debugging-and-error-recovery`, also used by `/nxv:build`).
+  - `planning-and-task-breakdown`: Step 6 reads the plan back against the repo (paths, commands,
+    consumer counts, names, AC coverage).
+  - `/nxv:bug-analyze`: recorded-intent check (tests, `git log -S`, comments, ADRs) before calling
+    behavior a bug, and a "Why now" line.
+  - `references/plain-writing.md`: "In short" opening and five body rules for readers who were not in
+    the session; used by `/nxv:bug-analyze`, `/nxv:bug-report`, `/nxv:review` and `/nxv:ship`.
+  - `test-pr-e2e` workspace: `production-host-guard.ts` refuses a site URL whose host has `prod`,
+    `prd`, `production` or `live` as a whole part (`E2E_ALLOW_HOST` for an exact exception); no
+    wrong-password items on shared accounts. Existing workspaces get the guard only when recreated.
+
+- Post-text check: `skills/issue-tracker/scripts/check-post-text.py <file> [--no-code] [--ban …]`
+  fails on template leftovers (`<root cause>`, `$changes`, `{{token}}`, `<!-- … -->`), `TODO` / `TBD`,
+  chat residue in English, Vietnamese and Japanese, local paths, banned words and, with `--no-code`,
+  any code reference; warns on lead-ins, slop words, -ing riders, exclamation marks and emails.
+  Exit 0 / 1 / 2. Run before posting by `nxv:issue-tracker` (every ticket note), `/nxv:bug-report`
+  (`--no-code`), `/nxv:test` (PR body), `nxv:test-pr-e2e` (PR comment, tooling words banned) and
+  `nxv:create-release-tag` (release notes). Rules in `references/post-text-tells.md`.
+- CI: `.github/workflows/tests.yml` runs every test suite on Python 3.9 and 3.12; a new
+  `tests/plugin/test_text_encoding.py` fails on a text file that is not UTF-8 or was double-encoded.
+- Synced with upstream agent-skills (addyosmani/agent-skills, December 2026):
+  - `code-review-and-quality` / `nxv:code-reviewer`: structural checks (a conditional bolted onto
+    an unrelated flow, a refactor that only relocates complexity, feature logic in a shared module,
+    a file grown past ~1000 lines) with named remedies; findings checked against callers and tests
+    before they are reported, base defects labelled apart, zero findings allowed; findings ordered
+    by leverage; a mutation (invert one condition, run the suite) to prove the tests catch a
+    regression; a clean checkout on the reviewed ref before running tests on a PR; a review
+    workflow for dependency upgrades (changelog, one package per change, lockfile diff).
+  - `test-driven-development`: discover the repository's own test commands before the first test
+    (no default `npm test`); crash and rollback tests exercise the real boundary.
+  - `references/security-checklist.md` (OWASP Top 10:2025 numbering, threat modeling, install
+    scripts, rate limits in a shared store) and `references/performance-checklist.md` (TTFB
+    diagnosis, backend and caching depth) replaced with the upstream versions;
+    `security-and-hardening` cites the 2025 numbers.
+- Floor guard: `skills/code-review-and-quality/scripts/floor-guard.py [--base <branch>]` reports
+  the moves that lower the bar in a change — new suppressions (`@ts-ignore`, `eslint-disable`,
+  `rubocop:disable`, `phpcs:ignore`, `# noqa`, …), skipped or focused tests, deleted test files,
+  assertions removed from a test file that stayed, unfinished work (`TODO`, empty `catch`, stubs).
+  Locations only, never the line text; exit 0 / 1 / 2. `/nxv:review` and `nxv:code-reviewer` run it.
+- `nxv:review-release-pr`: new item **Quality Floor** in both default checklists (FE 7 items,
+  BE 15) fed by a new `floor` field of `collect-review-context.py`. A project with its own
+  checklist file keeps it unchanged; add the item there to use the field.
+- `evals/`: trigger cases for `claude plugin eval` on the skills that are easy to confuse
+  (code review vs release checklist, bug-analyze vs TDD / `/nxv:test`, test-pr-e2e vs `/nxv:test`,
+  prepare-release-pr vs create-release-tag, bug-report vs bug-analyze). Run on demand:
+  `claude plugin eval . --no-publish` (real model calls; results in the ignored `evals/results/`).
+
+- `nxv:test-pr-e2e` can audit the pages a PR changes for layout and accessibility
+  (`pnpm ui-audit <site> <path…>` in the Playwright workspace): full-page screenshots at 360 / 768 /
+  1024 / 1440 / 1920 px, a Tab pass (invisible focus, focus hidden under a sticky bar, keyboard
+  trap), a reduced-motion pass, and checks for sideways scroll, missing alt / labels / names, tap
+  targets under 24 px, contrast, blocked zoom, console errors and failed requests. Proposed in the
+  plan, confirmed on screenshots, and reported in the PR comment as observations. Screenshots go to
+  `evidence/`, the report to the unshared `ui-audit-output/`. Existing workspaces get it from the
+  template (`init-e2e-workspace.py` keeps existing files, so copy `ui-audit/`,
+  `scripts/ui-audit.sh` and the `ui-audit` script by hand).
+- New agent `nxv:ui-reviewer`: seven-phase UI review (interaction, responsive, polish, WCAG 2.2 AA,
+  robustness, console), every finding backed by a screenshot or a measured value, split into
+  "from this PR" and "already there".
+- `references/accessibility-checklist.md` moves to WCAG 2.2 AA (focus not obscured, dragging
+  alternatives, 24 px targets, consistent help, redundant entry, accessible authentication), plus
+  reflow, zoom, dark mode, motion and form error handling; its dangling reference to a
+  `frontend-ui-engineering` skill is gone.
+- Adapted from nextlevelbuilder/ui-ux-pro-max-skill (MIT); attribution in `NOTICE`.
+
+- `/nxv:spec`, `spec-driven-development` and `/nxv:bug-analyze` ask in grilling rounds
+  (`references/grilling-rounds.md`): numbered questions, each with a recommended answer, facts
+  looked up instead of asked, until no open decision remains.
+- `debugging-and-error-recovery`: no theory before one command goes red on the bug; minimize
+  until every element is load-bearing; 3–5 ranked falsifiable hypotheses shown to the user;
+  `[DEBUG-xxxx]`-tagged temporary logs; a missing correct test seam is reported as a finding;
+  the regression test (Step 5) now comes before the fix (Step 6), and a bug with no red loop
+  ends in asking the user, never in a fix on a theory.
+  `/nxv:bug-analyze` lists ranked hypotheses when it cannot pin one line, and `/nxv:test`
+  confirms the top one with the red test.
+- The red test of a bug asserts the Expected behavior and fails with exactly the Observed
+  symptom (it no longer reads as asserting the symptom itself); `/nxv:test` builds a new feature
+  one test → one implementation at a time.
+- `/nxv:test` PR body follows `references/pr-body-template.md`: Summary as the smallest visual,
+  Evidence before / after (the red test output is kept for "before"), Merge Danger (one-way or
+  two-way door, blast radius).
+- `/nxv:review` adds a Spec axis, run by a fresh-context subagent against the ticket or spec and
+  reported under its own heading, and a Fowler code-smell baseline (`references/code-smell-baseline.md`).
+  Without an Agent tool the reviewer does the Spec pass itself; the `nxv:code-reviewer` persona in
+  `/nxv:ship` now runs it too and reports `Spec: no spec found` instead of asking.
+- `planning-and-task-breakdown`: tasks list "Blocked by", the frontier of unblocked tasks can run
+  in parallel, and wide refactors are sequenced expand → migrate → contract.
+- `test-driven-development`: agree the test seams before the first test (seams from
+  `/nxv:bug-analyze` or the plan `/nxv:build` works through need no second confirmation); new anti-patterns
+  "tautological assertion" and "horizontal test batches".
+- Adapted from mattpocock/skills (MIT); attribution in `NOTICE`.
+- Fix `test-pr-e2e` description: an unquoted `#` cut it short in YAML, dropping the trigger
+  phrases after `"check PR` and the "Not for API-only PRs" boundary.
+- Shorter descriptions for `prepare-release-pr`, `review-release-pr`, `create-release-tag` and
+  `test-pr-e2e`, within the 1024-character Agent Skills limit; details stay in each SKILL.md.
+- New `tests/plugin/`: every frontmatter parses to the text it shows, skill descriptions stay
+  within the Agent Skills limits, and nothing under `skills/` contains Japanese.
+- Skills are English-only: Japanese trigger phrases removed from the descriptions, the
+  `review-release-pr` checklist heading is now `## Pre-release checklist (FE|BE)`, and the
+  `test-pr-e2e` comment example uses English UI labels.
+- `test-pr-e2e` no longer reads Japanese PR section headings; only `Not checked` / `How I checked` / `What to check` are recognised. On a PR without them the
+  check steps come from the diff.
+
+## 0.3.0 — 2026-12-03
+
+- New skill `test-pr-e2e`: checks a frontend PR in a real browser with video and screenshot
+  evidence per item, plans from the PR's own check sections, drafts the English PR comment.
+- When a project has no Playwright workspace, the skill offers to create one from the bundled
+  `workspace-template/` (kept local through `.git/info/exclude`); `--refresh` rewrites its site data.
+- New `e2e:` section of `.claude/nxv-devkit.yml`; `verify.playwright_dir` is the workspace.
+- Config reading shared by every skill moved to `lib/devkit/`; inside a submodule without its own
+  config, the superproject's config is used.
+
+## 0.2.0 — 2026-12-03
+
+- New skills `prepare-release-pr`, `review-release-pr`, `create-release-tag`: release PRs with a
+  version proposal, the FE / BE pre-release checklist, and the tag + GitHub release after the merge.
+- New `release:` section of `.claude/nxv-devkit.yml` (schema: `references/config-schema.md`):
+  targets, branch names, tag prefix, checklists, PR body and release notes templates, team
+  process notes. Without it, the project's own GitHub repo is the single target.
+- Shared Python code of these skills in `lib/release/`, unit tests in `tests/release/`.
+
+## 0.1.0 — 2026-11-11
+
+- First release: 10 commands under the `/nxv:` namespace, 12 skills, 5 agents.
+- All project-specific values moved to the consuming project's `.claude/nxv-devkit.yml`
+  (schema: `references/config-schema.md`).
+- New `issue-tracker` skill: identify / read / comment on GitHub issues and Redmine tickets
+  (bundled `redmine.sh`, credentials from env or `~/.config/nxv-devkit/redmine.env`).
+- `code-context-reader` rewritten stack-agnostic: layers come from the config or are inferred
+  from manifests.
+- `/nxv:test` opens PRs through `pr.skill` when configured, else a generic `gh pr create` flow.

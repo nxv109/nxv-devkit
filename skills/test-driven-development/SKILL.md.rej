@@ -1,0 +1,18 @@
+@@ -350,7 +366,7 @@
+ 
+ ## See Also
+ 
+-For detailed testing patterns, examples, and anti-patterns across frameworks, see `references/testing-patterns.md`.
++For JavaScript/TypeScript testing patterns illustrating these principles — Jest, React Testing Library, Supertest, Playwright — see `references/shared/testing-patterns.md`. The principles transfer to any ecosystem; the syntax and tools there are JS/TS-specific.
+ 
+ ## Common Rationalizations
+ 
+@@ -376,7 +393,7 @@
+ After completing any implementation:
+ 
+ - [ ] Every new behavior has a corresponding test
+-- [ ] All tests pass: `npm test`
++- [ ] The full suite passes, run with the repository's own test command (`npm test`, `./gradlew test`, `pytest`, `go test ./...`, ...)
+ - [ ] Bug fixes include a reproduction test that failed before the fix
+ - [ ] Test names describe the behavior being verified
+ - [ ] No tests were skipped or disabled

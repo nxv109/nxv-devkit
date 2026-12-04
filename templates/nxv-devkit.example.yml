@@ -1,0 +1,85 @@
+# Copy to <your project>/.claude/nxv-devkit.yml and edit. Every key is optional.
+# Schema and defaults: references/config-schema.md in the nxv-devkit plugin.
+# Never put secrets here — API keys stay in env vars or ~/.config/nxv-devkit/redmine.env.
+
+language: en                      # reply / report language (e.g. en, vi, ja)
+glossary: docs/glossary.md        # optional terms glossary
+
+base_branch: origin/main
+
+spec:
+  path: "docs/specs/{screen}-{slug}/spec.md"
+  screen_id: "SCR-\\d{3}"         # optional
+  owner_role: product owner       # who signs off a spec deviation
+
+plan:
+  path: "docs/plans/{screen}-{slug}/impl-*.md"
+
+trackers:
+  default: github                 # what a bare number means: github | redmine
+  redmine:
+    label: redmine                # normalized ref: redmine#123
+    url: https://redmine.example.com
+    # cli: scripts/my-redmine-cli.sh   # optional, same interface as the bundled redmine.sh
+  github: true
+
+repos:                            # optional, multi-repo layouts only
+  web: apps/web
+  api: services/api
+
+agents:                           # optional, point at your own agents to customize
+  code_reader: nxv:code-context-reader
+
+layers:                           # optional, areas with their own flow
+  - name: backend
+    path: "services/api/**"
+    gates: services/api/docs/quality-gates.md
+    plan_with: [api-plan]
+    implement_with: api-impl
+    review_with: api-review
+
+pr:
+  skill: ""                       # empty → generic gh pr create flow
+  args: "{ticket} {repo} {type}"
+
+verify:
+  playwright_dir: e2e             # also the nxv:test-pr-e2e workspace (local only)
+
+e2e:                              # optional; nxv:test-pr-e2e
+  staging_branch: staging
+  locale: ja-JP
+  timezone: Asia/Tokyo
+  chrome_language: ja
+  local_port: 3000
+  busy_selector: .spinner
+  process_notes: .claude/e2e/process-notes.md
+  sites:                          # omit for a single frontend repo (its own repo is the site)
+    shop-web: {repo: acme/shop-web, label: shop site, local_dir: ../shop-web, stg_hosts: [stg.shop.example]}
+    shop-fan:
+      repo: acme/shop-fan
+      label: shop fan site
+      local_dir: ../shop-fan
+      login: true
+      login_form: {path: /signin}
+      dev_env: {NEXTAUTH_URL: "{origin}"}
+      stg_hosts: ["stg-*.shop.example"]
+
+release:                          # optional; nxv:prepare-release-pr, review-release-pr, create-release-tag
+  production_branch: master
+  release_branch: release_v       # release branch = release_vX.Y.Z
+  head_prefix: feature.weekly-    # bare YYYYMMDD head = feature.weekly-YYYYMMDD
+  long_lived: [develop, staging]  # only receive production after a release
+  tag_prefix: ""                  # new tags are plain X.Y.Z
+  timezone: "+09:00"
+  release_label: Weekly release
+  major_dependencies: [rails]
+  targets:                        # omit for a single-repo project (its own repo is the target)
+    shop-web: {repo: acme/shop-web, side: fe, stack: node}
+    shop-api: {repo: acme/shop-api, side: be, stack: rails, staging: [staging1, staging2]}
+  groups:
+    site: {both: [web, api]}
+  checklists:
+    be: .claude/release/be-checklist.md
+  templates:
+    pr_body: .claude/release/pr-body-template.md
+  process_notes: .claude/release/process-notes.md

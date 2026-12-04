@@ -1,0 +1,25 @@
+{
+  "name": "e2e-evidence",
+  "private": true,
+  "description": "Playwright checks that record video and screenshot evidence per item (nxv test-pr-e2e workspace)",
+  "scripts": {
+    "test": "playwright test",
+    "test:stg": "E2E_TARGET=stg playwright test",
+    "test:local": "bash scripts/run-local-site.sh",
+    "test:headed": "playwright test --headed",
+    "recon": "bash scripts/recon-page.sh",
+    "ui-audit": "bash scripts/ui-audit.sh",
+    "codegen": "playwright codegen",
+    "report": "playwright show-report",
+    "to-mp4": "bash scripts/convert-evidence-webm-to-mp4.sh",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

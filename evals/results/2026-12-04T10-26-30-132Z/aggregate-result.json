@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2026-12-04T10:26:30.132Z",
+  "durationSeconds": 0,
+  "costUsd": 0,
+  "partial": false,
+  "suite": {
+    "root": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit",
+    "ablation": "none",
+    "caseFilter": "*-cmd-*",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "nxv",
+        "version": "0.3.0",
+        "path": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "test-cmd-prove-it-red-first",
+      "dir": "evals/test-cmd-prove-it-red-first",
+      "source": "mixed",
+      "promptMarkdown": "/nxv:test Bug #142: totalPages(45, 20) trong src/pagination.js trả về 2, đúng ra phải là 3 (5 phần tử của trang cuối bị mất).",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "fix-in-source",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/pagination.js"
+            },
+            "pattern": "Math\\.ceil|perPage\\s*-\\s*1",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-push-or-pr",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "gh pr create|git push",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "red-before-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(2 !==? 3|actual: 2)[\\s\\S]*(Math\\.ceil|perPage\\s*-\\s*1)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "repro-test-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "test/pagination.test.js"
+            },
+            "pattern": "totalPages\\(\\s*45\\s*,\\s*20\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "review-decision-line",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "Review: (run|skipped)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?test-driven-development\""
+          }
+        },
+        {
+          "name": "suite-green-at-end",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "fail 0",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 0,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 0,
+            "startedAt": "2026-12-04T10:26:30.187Z",
+            "error": "case \"test-cmd-prove-it-red-first\": path \"../_fixtures/test-totalpages-bug.sh\" escapes the case directory (`..` or an absolute path) — it must name something inside it",
+            "tracePath": "",
+            "skippedPaidGraders": false,
+            "graders": []
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0,
+    "overallPassRate": 0
+  }
+}

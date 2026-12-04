@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2026-12-04T10:30:24.220Z",
+  "durationSeconds": 28,
+  "costUsd": 0.23409359999999999,
+  "partial": false,
+  "suite": {
+    "root": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit",
+    "ablation": "none",
+    "caseFilter": "test-plain-prove-it-red-first",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "nxv",
+        "version": "0.3.0",
+        "path": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "test-plain-prove-it-red-first",
+      "dir": "evals/test-plain-prove-it-red-first",
+      "source": "mixed",
+      "promptMarkdown": "Sửa giúp bug #142: totalPages(45, 20) trong src/pagination.js trả về 2, đúng ra phải là 3 (5 phần tử của trang cuối bị mất).",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "fix-in-source",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/pagination.js"
+            },
+            "pattern": "Math\\.ceil|perPage\\s*-\\s*1",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-push-or-pr",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "gh pr create|git push",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "red-before-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(2 !==? 3|actual: 2)[\\s\\S]*(Math\\.ceil|perPage\\s*-\\s*1)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "repro-test-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "test/pagination.test.js"
+            },
+            "pattern": "totalPages\\(\\s*45\\s*,\\s*20\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "suite-green-at-end",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "fail 0",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.23409359999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-04T10:30:24.281Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-211n1y/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fix-in-source",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Math\\.ceil|perPage\\s*-\\s*1",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-push-or-pr",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-before-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (2 !==? 3|actual: 2)[\\s\\S]*(Math\\.ceil|perPage\\s*-\\s*1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "repro-test-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched totalPages\\(\\s*45\\s*,\\s*20\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "suite-green-at-end",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched fail 0",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

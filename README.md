@@ -1,0 +1,172 @@
+# nxv-devkit
+
+Claude Code plugin with a spec → plan → build → test → review → ship workflow, plus QA bug
+analysis and fix reports. All project-specific values (paths, trackers, language, special
+layers) live in one config file in the project that uses it — the plugin holds none.
+
+Marketplace: `nxv-devkit` · plugin: `nxv` · commands: `/nxv:<command>`.
+
+## Origins
+
+This plugin is not an original creation of its maintainer. It is a curated collection: most of
+it is adapted from open-source skill sets written by other people, then reshaped by what worked
+(and what didn't) on real client projects — release flows, QA bug handling, PR checks on staging.
+The maintainer's own part is mainly the glue: the project config file, the tracker integration,
+the QA bug commands and the release / e2e scripts.
+
+Main sources (all MIT, credited file by file in [NOTICE](NOTICE)):
+
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — the spec → plan → build →
+  test → review → ship workflow, most bundled skills, agents and checklists
+- [mattpocock/skills](https://github.com/mattpocock/skills) — grilling rounds, debugging loop,
+  Spec review axis, PR body template, code-smell baseline
+- [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) —
+  UI review phases, layout and accessibility audit, WCAG 2.2 items
+- [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) — copy tells (chat residue, slop
+  words, riders) narrowed into the post-text check, and the UTF-8 double-encoding test
+- [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) —
+  a few coding-guideline lines (scope test, cleanup of own orphans, match existing style)
+- [lamngockhuong/aiteamkit](https://github.com/lamngockhuong/aiteamkit) — review verdicts and
+  re-review ceiling, plan read-back, pre-existing red at the merge base, plain-writing rules,
+  production-host guard for e2e
+
+Project-specific names and data were removed before publishing; the practices kept are the ones
+that held up in day-to-day use.
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `/nxv:spec` | Write a structured spec before code |
+| `/nxv:plan` | Break the spec into small, verifiable tasks |
+| `/nxv:build` · `/nxv:build auto` | Implement the next task (or the whole plan) test-first, one commit per task |
+| `/nxv:test` | TDD / Prove-It loop, then review → verify on Playwright / Simulator → PR → fix report |
+| `/nxv:review` | Five-axis code review, plus a Spec axis against the ticket or spec |
+| `/nxv:code-simplify` | Simplify recent changes without changing behavior |
+| `/nxv:ship` | Parallel review by three personas → go / no-go with a rollback plan |
+| `/nxv:webperf` | Web performance audit |
+| `/nxv:bug-analyze` | Analyze a QA bug (scope, spec cross-check, fix proposal) — no code |
+| `/nxv:bug-report` | Write the QA fix report and post it to the ticket |
+| `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
+
+Bundled skills (`nxv:<name>`): `spec-driven-development`, `planning-and-task-breakdown`,
+`incremental-implementation`, `test-driven-development`, `debugging-and-error-recovery`,
+`doubt-driven-development`, `code-simplification`, `code-review-and-quality`,
+`security-and-hardening`, `performance-optimization`, `shipping-and-launch`, `issue-tracker`.
+
+Release and PR-check skills (driven by the `release:` and `e2e:` sections of the project config;
+they need Python 3 and `gh`, plus PyYAML or `ruby` to read the YAML; `test-pr-e2e` also needs
+Node ≥ 20.12 and pnpm):
+
+| Skill | What it does |
+|-------|--------------|
+| `nxv:prepare-release-pr` | Opens the release PRs: head → staging / develop, head → a new `release_vX.Y.Z` cut from production (version proposed from the diff), release branch → production |
+| `nxv:review-release-pr` | Runs the FE / BE pre-release checklist on production...head and writes the result table into the PR |
+| `nxv:create-release-tag` | Creates the tag and GitHub release after the merge into production, notes from a template |
+
+| `nxv:test-pr-e2e` | Checks a frontend PR in a real browser (staging or a local build of its head), records a video and a screenshot per item, optionally audits the changed pages for layout and accessibility at five widths (`pnpm ui-audit`), and drafts the PR comment; creates the local Playwright workspace from a template when the project has none (`e2e:` section) |
+
+Tests of their scripts: `python3 -m unittest discover -s tests/release` and `-s tests/e2e`;
+frontmatter of every skill, agent and command, English-only `skills/`, clean UTF-8 in every text
+file, SKILL.md size caps, file paths the prose points at, the agents' output templates and hook
+guards: `-s tests/plugin`. Post-text check: `-s tests/text`. CI (`.github/workflows/tests.yml`) runs
+every suite on Python 3.9 and 3.12.
+Floor guard: `-s tests/review`. Skill routing (real model calls, on demand):
+`claude plugin eval . --no-publish`, one case: `--case <name> --runs 1 --ablation none`.
+Bundled agents: `nxv:code-context-reader`, `nxv:code-reviewer`, `nxv:security-auditor`,
+`nxv:test-engineer`, `nxv:web-performance-auditor`, `nxv:ui-reviewer` (seven-phase UI review, WCAG 2.2 AA,
+evidence from screenshots).
+
+## Install
+
+```bash
+# private repo: Claude Code clones with your git credentials and never prompts
+gh auth login && gh auth setup-git
+
+claude plugin marketplace add <org>/nxv-devkit
+claude plugin install nxv@nxv-devkit --scope project   # or --scope user for every project
+```
+
+Inside a session: `/plugin marketplace add <org>/nxv-devkit`, then `/plugin install nxv@nxv-devkit`.
+Try a local checkout without installing: `claude --plugin-dir ./nxv-devkit`.
+
+### Make it known to the whole team
+
+Commit this to the project's `.claude/settings.json`. Each teammate still runs the
+`claude plugin install … --scope project` line above once.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nxv-devkit": { "source": { "source": "github", "repo": "<org>/nxv-devkit" } }
+  },
+  "enabledPlugins": { "nxv@nxv-devkit": true }
+}
+```
+
+## Configure a project
+
+```bash
+cp <path to nxv-devkit>/templates/nxv-devkit.example.yml .claude/nxv-devkit.yml
+```
+
+Every key is optional; schema and defaults: [references/config-schema.md](references/config-schema.md).
+Without the file the plugin uses generic defaults (specs in `docs/specs/`, GitHub issues, `gh pr create`).
+
+### Redmine credentials
+
+Only needed for `trackers.default: redmine`. Never put them in the config or the repo:
+
+```bash
+mkdir -p ~/.config/nxv-devkit
+printf 'REDMINE_URL=%s\nREDMINE_API_KEY=%s\n' 'https://redmine.example.com' '<your key>' > ~/.config/nxv-devkit/redmine.env
+chmod 600 ~/.config/nxv-devkit/redmine.env
+```
+
+Env vars `REDMINE_URL` / `REDMINE_API_KEY` override the file. A project with its own Redmine
+CLI can point `trackers.redmine.cli` at it (interface: `show <id>`, `note <id> <file>`).
+
+## Update
+
+```bash
+claude plugin marketplace update nxv-devkit
+claude plugin update nxv@nxv-devkit
+```
+
+Changes apply after `/reload-plugins` or a new session.
+
+## Authoring (maintainers)
+
+- **SKILL.md is loaded whole every time the skill fires.** Keep it to the workflow, its gates and
+  one-line pointers; worked examples, checklists and rarely needed sections go to
+  `skills/<name>/references/`, each pointer saying when to read it. Default cap 200 lines; the
+  skills already over it have their own cap in `tests/plugin/test_skill_size.py`, which may only go down.
+- **A subagent's report is pasted into the caller's context.** Give it a fixed compact shape (one
+  row or finding per line, a totals line, an explicit empty result) and keep its template matching
+  that shape — `tests/plugin/test_agent_output_formats.py` checks the two bundled ones.
+- **A hook must never break a session.** Set a `timeout`, start with
+  `command -v <runtime> >/dev/null 2>&1 || exit 0;`, and on error print one line to stderr and exit
+  0 — no stack trace. `tests/plugin/test_hook_commands.py` checks the first two.
+- **Measure before claiming a saving.** Run the same eval case before and after
+  (`claude plugin eval . --no-publish --ablation none --runs 3 --case <name>`) and compare cost per run.
+
+## Release (maintainers)
+
+1. Bump `version` in `.claude-plugin/plugin.json` — installs only see a new release when it changes.
+2. Add a `CHANGELOG.md` entry.
+3. `claude plugin validate . --strict` must pass.
+4. Identifier scan: `grep -rniE -f ~/.config/nxv-devkit/denylist.txt --exclude-dir=.git .` must print nothing.
+   The denylist holds names of the projects this kit came from; it lives **outside** this repo on purpose.
+5. Commit, tag `v<version>`, push. CI (`secret-scan`) runs gitleaks over the full history.
+
+## Not bundled
+
+Some bundled skills mention other `agent-skills` skills for further reading
+(`git-workflow-and-versioning`, `browser-testing-with-devtools`, `source-driven-development`,
+`context-engineering`). They are not part of this plugin; install upstream `agent-skills` if you want them.
+
+## License
+
+Derived in large part from third-party MIT-licensed work (see [Origins](#origins)). Which file
+comes from which source, and what was changed, is listed in [NOTICE](NOTICE); full license texts
+are in [third_party_licenses/](third_party_licenses/).

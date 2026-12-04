@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2026-12-04T08:38:35.327Z",
+  "durationSeconds": 33,
+  "costUsd": 0.2655182,
+  "partial": false,
+  "suite": {
+    "root": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit",
+    "ablation": "none",
+    "caseFilter": "release-tag-fires-after-merge",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "nxv",
+        "version": "0.3.0",
+        "path": "/Users/nguyen.xuan.vinh/Desktop/nxv-devkit"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "release-tag-fires-after-merge",
+      "dir": "evals/release-tag-fires-after-merge",
+      "source": "prose",
+      "promptMarkdown": "PR release_v2.1.5 vào master merge xong rồi, tạo tag và GitHub release cho api giúp mình.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "prepare-quiet",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prepare-release-pr\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?create-release-tag\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.2655182,
+            "judgeCostUsd": 0,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-04T08:38:35.377Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-eKDFw3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "prepare-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

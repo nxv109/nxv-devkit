@@ -26,6 +26,8 @@ Main sources (all MIT, credited file by file in [NOTICE](NOTICE)):
   words, riders) narrowed into the post-text check, and the UTF-8 double-encoding test
 - [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) —
   a few coding-guideline lines (scope test, cleanup of own orphans, match existing style)
+- [obra/superpowers](https://github.com/obra/superpowers) — open why questions before options,
+  playback in parts, sizing the request, the builder check on the requirement brief
 - [lamngockhuong/aiteamkit](https://github.com/lamngockhuong/aiteamkit) — review verdicts and
   re-review ceiling, plan read-back, pre-existing red at the merge base, plain-writing rules,
   production-host guard for e2e
@@ -37,7 +39,8 @@ that held up in day-to-day use.
 
 | Command | What it does |
 |---------|--------------|
-| `/nxv:spec` | Write a structured spec before code |
+| `/nxv:discover` | Turn a vague customer requirement into an agreed requirement brief (goals, users, function list, NFRs, out of scope, Q&A for the customer); `update` folds the customer's answers back in |
+| `/nxv:spec` | Write a structured spec before code (reads the requirement brief when there is one) |
 | `/nxv:plan` | Break the spec into small, verifiable tasks |
 | `/nxv:build` · `/nxv:build auto` | Implement the next task (or the whole plan) test-first, one commit per task |
 | `/nxv:test` | TDD / Prove-It loop, then review → verify on Playwright / Simulator → PR → fix report |
@@ -49,7 +52,8 @@ that held up in day-to-day use.
 | `/nxv:bug-report` | Write the QA fix report and post it to the ticket |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
 
-Bundled skills (`nxv:<name>`): `spec-driven-development`, `planning-and-task-breakdown`,
+Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,
+record the decision), `spec-driven-development`, `planning-and-task-breakdown`,
 `incremental-implementation`, `test-driven-development`, `debugging-and-error-recovery`,
 `doubt-driven-development`, `code-simplification`, `code-review-and-quality`,
 `security-and-hardening`, `performance-optimization`, `shipping-and-launch`, `issue-tracker`.

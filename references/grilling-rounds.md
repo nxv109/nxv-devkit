@@ -1,7 +1,8 @@
 # Grilling Rounds
 
 How to question the user until a plan, spec or bug report is fully understood. Used by
-`/nxv:spec`, the `spec-driven-development` skill and `/nxv:bug-analyze`.
+`/nxv:spec`, the `spec-driven-development` skill, `/nxv:discover` (after its open why questions),
+the `brainstorm` skill and `/nxv:bug-analyze`.
 
 ## The design tree
 

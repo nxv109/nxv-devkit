@@ -24,6 +24,12 @@ project-config lookups instead of fixed paths, plugin-root reference paths):
   evals/      trigger cases in the `claude plugin eval` layout of agent-skills' evals/plugin/
               (cases written for nxv's own skills)
 
+Also adapts ideas from agent-skills' interview-me (hypothesis with a confidence, the "what would
+you actually want" probe, an explicit yes), idea-refine (lenses for widening options, the Not
+Doing list, assumptions with how to validate them) and documentation-and-adrs (decision record) in:
+
+  skills/     requirement-discovery, brainstorm
+
 Also adapts a few guideline lines (scope test, own-orphan cleanup, match existing style) from
 andrej-karpathy-skills (https://github.com/forrestchang/andrej-karpathy-skills, mirrored at
 https://github.com/multica-ai/andrej-karpathy-skills) by forrestchang, MIT License, in:
@@ -46,6 +52,14 @@ third_party_licenses/mattpocock-skills-MIT.txt:
   commands/   spec.md, bug-analyze.md (grilling rounds, hypotheses), test.md (PR body),
               review.md (Spec axis)
   agents/     code-reviewer.md (smell baseline)
+
+Also adapts material from superpowers (https://github.com/obra/superpowers),
+Copyright (c) 2025 Jesse Vincent, MIT License — full text in
+third_party_licenses/superpowers-MIT.txt:
+
+  skills/     requirement-discovery (open why questions before options, playback in parts,
+              sizing the request, the builder check and its three piles — from brainstorming;
+              references/builder-check-prompt.md from brainstorming/builder-check-prompt.md)
 
 Also adapts material from ui-ux-pro-max-skill
 (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill, commit eceaaca), Copyright (c) 2024

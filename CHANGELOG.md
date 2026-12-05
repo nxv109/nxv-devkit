@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- `/nxv:discover` and the `requirement-discovery` skill: turn a vague customer requirement (RFP,
+  emails, meeting notes, a one-line ask) into one requirement brief at `requirements.path`
+  (new config key, default `docs/requirements/{slug}/brief.md`), written in `language`.
+  - Sizes the request first (already clear → `/nxv:spec`; several projects → split and order).
+  - A hypothesis with a confidence, then the why in open questions one at a time, then grilling
+    rounds for users, flows, functions (MoSCoW, "done when"), constraints, NFRs, out of scope;
+    playback after each block.
+  - NFR drafts from a catalog when the customer has no numbers, marked Assumed.
+  - Customer-only questions go to the brief's Q&A table (Section, Blocks, Ask, Open → Answered →
+    Reflected) written for the customer, and never block the session; `update` folds answers back.
+  - A builder check: a fresh subagent plans from the brief alone and lists where it would guess.
+- `brainstorm` skill: frame one decision, challenge the framing, 2–4 options including the
+  minimal one, one comparison table with verified vs believed points, a pre-mortem, a
+  recommendation with what would change it, and an ADR-style decision record.
+- `/nxv:spec` reads the requirement brief when one exists; `spec-driven-development` now points
+  vague project-level requirements to `requirement-discovery`.
+
 ## 0.4.0 — 2026-12-04
 
 - Compact subagent reports (ideas from JuliusBrussee/caveman, rewritten):

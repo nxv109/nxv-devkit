@@ -13,13 +13,14 @@ Invoke the `nxv:requirement-discovery` skill.
 links. Read all of it first. Empty → ask the user what the customer asked for; do not invent a
 project.
 
-If a brief already exists at `requirements.path` for this project, or `$ARGUMENTS` is `update`,
-run the skill's update mode: take in the customer's answers instead of starting over.
+If a brief already exists at `requirements.path` for this project (glob it with `*` for `{slug}`;
+several matches → ask which), or `$ARGUMENTS` is `update`, run the skill's update mode: take in
+the customer's answers instead of starting over.
 
 Follow the skill's steps in order: size the request, hypothesize, the why in open questions one
 at a time, then grilling rounds per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md` for the
 rest, forks through the `nxv:brainstorm` skill, the brief, the builder check.
 
-Write the brief in `language` (terms per `glossary` when set) at `requirements.path`, only after
-the user's explicit yes. Finish with the open Q&A count and the next step: one `/nxv:spec` per
-Must function, with the brief as input.
+Write the brief in `language` (terms per `glossary` when set): a draft for the builder check, then
+the final file at `requirements.path` only after the user's explicit yes. Finish with the open
+Q&A count and the next step: one `/nxv:spec` per Must function, with the brief as input.

@@ -4,7 +4,9 @@ The shape of the brief `requirement-discovery` writes to `requirements.path`. He
 English so other commands can find the sections; the content is written in `language`.
 
 Status words used in tables: `Confirmed` (the user or the customer said it), `Assumed` (filled in
-by the agent, with its reason), `Open` (waiting on an answer, see Q&A).
+by the agent, with its reason), `Open` (waiting on an answer, see Q&A). Sections without a Status
+column (1, 2, 7, 9) mark an assumed line inline as `(Assumed: <reason>)`; an unmarked line is
+Confirmed. Update mode removes the marker when an answer confirms the line.
 
 ```markdown
 # Requirement Brief: [Project name]

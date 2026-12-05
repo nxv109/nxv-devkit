@@ -36,7 +36,9 @@ a bug (`/nxv:bug-analyze`), a single technical choice between options (`brainsto
   Q&A table and the session moves on. The user (developer, business analyst) answers what they can.
 - **One brief per project.** It lives at `requirements.path` from the project config
   (`${CLAUDE_PLUGIN_ROOT}/references/config-schema.md`; default `docs/requirements/{slug}/brief.md`),
-  written in `language`, terms per `glossary` when set.
+  written in `language`, terms per `glossary` when set. `{slug}` is the project name in
+  kebab-case, proposed in Step 0 and confirmed by the user. To find an existing brief, glob
+  `requirements.path` with `*` for `{slug}`; more than one match → list them and ask which.
 - The user can opt out at any point ("just write it up"): write the brief from what is known,
   every gap marked Assumed or Open.
 
@@ -100,15 +102,16 @@ A decision with real trade-offs (web or app, build or buy, phase 1 cut, which in
 goes through the `brainstorm` skill (`${CLAUDE_PLUGIN_ROOT}/skills/brainstorm/SKILL.md`). Its
 decision record lands in the brief's Decisions section.
 
-### Step 5: Write the brief, then the builder check
+### Step 5: Draft the brief, then the builder check
 
-Write the brief from `references/brief-template.md`. Customer questions follow
+Write a **draft** from `references/brief-template.md` next to the final path, as `brief.draft.md`
+(the final name with `.draft` before `.md`). Customer questions follow
 `references/customer-questions.md`: business language, what the customer would experience under
 each option, what the question blocks.
 
-Then dispatch one fresh subagent with `references/builder-check-prompt.md`: a developer who must
-plan from the brief without talking to anyone lists where they would have to guess. Sort each
-question into one pile:
+Then dispatch one fresh subagent with `references/builder-check-prompt.md`, pointing it at the
+draft: a developer who must plan from the brief without talking to anyone lists where they would
+have to guess. Sort each question into one pile:
 
 | Pile | Action |
 |---|---|
@@ -117,13 +120,14 @@ question into one pile:
 | Theirs: only the user or the customer can answer, and it changes what gets built | Ask the user in one message; what they cannot answer goes to Q&A |
 
 That is the only extra round of questions the check produces. Without a subagent tool, read the
-brief as that builder yourself.
+draft as that builder yourself.
 
 ### Step 6: Confirm and save
 
 Restate the brief in a few lines: outcome, users, success, constraints, out of scope, open Q&A
 count. The gate is an explicit yes. "Sounds good", "whatever you think" or silence is not one: ask
-what they would change, or offer two concrete choices. Save only after the yes.
+what they would change, or offer two concrete choices. Only after the yes, move the draft to the
+final path; the draft does not remain.
 
 ### Step 7: Update mode
 

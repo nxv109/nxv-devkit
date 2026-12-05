@@ -18,6 +18,9 @@
   recommendation with what would change it, and an ADR-style decision record.
 - `/nxv:spec` reads the requirement brief when one exists; `spec-driven-development` now points
   vague project-level requirements to `requirement-discovery`.
+- UI design: `/nxv:discover` asks who makes the design, brand guide or design system and Figma
+  links (brief Constraints → Design); `/nxv:spec` asks for each screen's design link and lists
+  screens in the Objective. No design yet blocks neither: it goes to Q&A / Open Questions.
 
 ## 0.4.0 — 2026-12-04
 

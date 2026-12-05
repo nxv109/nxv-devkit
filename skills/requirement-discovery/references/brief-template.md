@@ -45,6 +45,7 @@ Priority: Must / Should / Could / Won't (this release).
 ## 7. Constraints
 - **Deadline / budget:**
 - **Platforms:**
+- **Design:** [who makes it (customer / us / not decided), brand guide or design system, Figma or mockup links]
 - **Existing systems and data:**
 - **Integrations:**
 - **Legal / compliance:**

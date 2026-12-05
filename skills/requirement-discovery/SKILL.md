@@ -86,7 +86,9 @@ depends on the ones before it:
 1. **Users and roles** — who uses it, how many, what each role may do
 2. **Key flows** — the few end-to-end journeys that matter, walked as real moments
 3. **Function list** — every function with its role, a MoSCoW priority and a one-line "done when"
-4. **Constraints** — deadline, budget, platforms, existing systems and data, integrations, law
+4. **Constraints** — deadline, budget, platforms, existing systems and data, integrations, law,
+   design (who makes it, brand guide or design system, Figma or mockups); no design yet is
+   not a blocker: record who will make it and when, open items go to Q&A
 5. **Non-functional requirements** — when the user has no numbers, propose a draft from the
    project's nature, marked Assumed (needs customer confirmation); read
    `references/nfr-catalog.md` for the categories and typical drafts

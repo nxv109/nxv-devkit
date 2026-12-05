@@ -6,7 +6,12 @@ disable-model-invocation: true
 Invoke the `nxv:spec-driven-development` skill.
 
 **Config:** load the project config per `${CLAUDE_PLUGIN_ROOT}/references/config-schema.md`
-(missing file or key → defaults). Below, `spec.path` refers to it.
+(missing file or key → defaults). Below, `spec.path` and `requirements.path` refer to it.
+
+If a requirement brief exists at `requirements.path` (from `/nxv:discover`; glob it with `*` for
+`{slug}`, several matches → ask which project this feature belongs to), read it first: its
+Confirmed items are settled and are not asked again, its Assumed items are confirmed in the first
+round, and its Open Q&A rows that touch this feature become the spec's Open Questions.
 
 Begin by understanding what the user wants to build. Clarify in grilling rounds per
 `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md` — numbered questions, each with your

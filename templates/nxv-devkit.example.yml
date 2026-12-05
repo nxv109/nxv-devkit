@@ -7,6 +7,9 @@ glossary: docs/glossary.md        # optional terms glossary
 
 base_branch: origin/main
 
+requirements:
+  path: "docs/requirements/{slug}/brief.md"   # requirement brief from /nxv:discover
+
 spec:
   path: "docs/specs/{screen}-{slug}/spec.md"
   screen_id: "SCR-\\d{3}"         # optional

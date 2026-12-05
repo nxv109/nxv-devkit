@@ -21,6 +21,7 @@ of the working directory). The plugin itself holds no project values.
 | `language` | Language for replies and for reports written to QA / tickets | the user's language |
 | `glossary` | Path to a terms glossary; when set, follow it for every technical / UI / domain term | none — keep technical / UI / domain terms in their original form (usually English) |
 | `base_branch` | Branch that changes are compared against | `origin/HEAD`, then `main`, then `develop` |
+| `requirements.path` | Where a project's requirement brief lives (`/nxv:discover`). Placeholder: `{slug}` | `docs/requirements/{slug}/brief.md` |
 | `spec.path` | Where a spec lives. Placeholders: `{screen}` (screen / feature code), `{slug}` | `docs/specs/{slug}/spec.md` |
 | `spec.screen_id` | Regex for screen / feature codes (e.g. `(SCR\|A\|B)-\d{3}`) | none — use the feature name |
 | `spec.owner_role` | Who signs off a deviation from the spec ("CR owed") | `spec owner` |

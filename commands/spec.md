@@ -21,6 +21,8 @@ first round starts from:
 2. Core features and acceptance criteria
 3. Tech stack preferences and constraints
 4. Known boundaries (what to always do, ask first about, and never do)
+5. For a feature with screens, their design: Figma link, mockups or screenshots (the brief's
+   Constraints → Design says who makes it); none yet → specify behavior, design goes to Open Questions
 
 Then generate a structured spec covering all six core areas: objective, commands, project structure, code style, testing strategy, and boundaries.
 

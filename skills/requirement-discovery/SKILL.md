@@ -51,7 +51,8 @@ Say in one line which it is; the user can override.
 - **Already clear** (goal, users and scope known, one feature): stop and hand over to `/nxv:spec`.
 - **Several independent projects** in one ask (three or more areas that could ship apart): name
   them, agree on an order, discover one at a time.
-- **A project**: continue.
+- **A project**: continue. Propose its slug (the project name in kebab-case) and confirm it.
+  A `brief.draft.md` left by an interrupted session: ask whether to resume from it or discard it.
 
 ### Step 1: Read, then hypothesize
 

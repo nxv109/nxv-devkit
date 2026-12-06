@@ -34,7 +34,7 @@ sources:
     new_items: [skills/, agents/, references/]
 
   - repo: mattpocock/skills
-    baseline: e4d08bb   # upstream HEAD at the local first commit (2026-12-04)
+    baseline: f72828b   # reviewed 2026-12-06: grilling 72188b2 adopted
     watch:
       skills/: []
       skills/productivity/grilling/: [references/grilling-rounds.md, skills/spec-driven-development/]

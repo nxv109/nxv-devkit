@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Grilling rounds: while a lookup subagent runs, wait for its answer and work out the frontier
+  again before the next round, instead of asking the questions that do not depend on it (from
+  mattpocock/skills 72188b2).
 - `project-claude-md` skill: when a project has no CLAUDE.md, propose one — commands, layout and
   conventions read from the repo (unknowns as `TODO(owner):`, no invented commands) plus four
   behavioral guidelines adapted from andrej-karpathy-skills (think before coding, simplicity

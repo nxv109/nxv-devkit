@@ -25,7 +25,8 @@ Main sources (all MIT, credited file by file in [NOTICE](NOTICE)):
 - [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) — copy tells (chat residue, slop
   words, riders) narrowed into the post-text check, and the UTF-8 double-encoding test
 - [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) —
-  a few coding-guideline lines (scope test, cleanup of own orphans, match existing style)
+  a few coding-guideline lines (scope test, cleanup of own orphans, match existing style) and the
+  four behavioral guidelines in the `project-claude-md` template
 - [obra/superpowers](https://github.com/obra/superpowers) — open why questions before options,
   playback in parts, sizing the request, the builder check on the requirement brief
 - [lamngockhuong/aiteamkit](https://github.com/lamngockhuong/aiteamkit) — review verdicts and
@@ -56,7 +57,10 @@ Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare op
 record the decision), `spec-driven-development`, `planning-and-task-breakdown`,
 `incremental-implementation`, `test-driven-development`, `debugging-and-error-recovery`,
 `doubt-driven-development`, `code-simplification`, `code-review-and-quality`,
-`security-and-hardening`, `performance-optimization`, `shipping-and-launch`, `issue-tracker`.
+`security-and-hardening`, `performance-optimization`, `shipping-and-launch`, `issue-tracker`,
+`project-claude-md` (draft a CLAUDE.md from the repo plus behavioral coding guidelines; a
+SessionStart hook suggests it once when the project has none — opt out with
+`suggest_claude_md: false`).
 
 Release and PR-check skills (driven by the `release:` and `e2e:` sections of the project config;
 they need Python 3 and `gh`, plus PyYAML or `ruby` to read the YAML; `test-pr-e2e` also needs

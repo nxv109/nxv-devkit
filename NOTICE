@@ -34,7 +34,9 @@ Also adapts a few guideline lines (scope test, own-orphan cleanup, match existin
 andrej-karpathy-skills (https://github.com/forrestchang/andrej-karpathy-skills, mirrored at
 https://github.com/multica-ai/andrej-karpathy-skills) by forrestchang, MIT License, in:
 
-  skills/     code-review-and-quality, incremental-implementation
+  skills/     code-review-and-quality, incremental-implementation,
+              project-claude-md (references/claude-md-template.md: the four behavioral
+              guidelines from CLAUDE.md, reworded)
   agents/     code-reviewer.md
 
 Also adapts material from mattpocock/skills (https://github.com/mattpocock/skills),
@@ -101,7 +103,8 @@ third_party_licenses/aiteamkit-MIT.txt. Rewritten as short rules, not copied:
 Original to nxv-devkit:
 
   commands/   bug-analyze.md, bug-report.md, test.md (review → verify → PR → report part)
-  skills/     issue-tracker
+  skills/     issue-tracker, project-claude-md (except the guidelines noted above)
+  hooks/      suggest-claude-md.sh
   agents/     code-context-reader.md
   references/ config-schema.md
   templates/  nxv-devkit.example.yml

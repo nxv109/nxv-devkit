@@ -6,6 +6,7 @@ language: en                      # reply / report language (e.g. en, vi, ja)
 glossary: docs/glossary.md        # optional terms glossary
 
 base_branch: origin/main
+# suggest_claude_md: false       # stop the session-start CLAUDE.md suggestion
 
 requirements:
   path: "docs/requirements/{slug}/brief.md"   # requirement brief from /nxv:discover

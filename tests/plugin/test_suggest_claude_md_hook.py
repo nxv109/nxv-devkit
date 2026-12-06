@@ -64,6 +64,14 @@ class SuggestClaudeMdHookTest(unittest.TestCase):
         write(os.path.join(self.dir, ".claude", "nxv-devkit.yml"), "language: en\n")
         self.assertIn("no CLAUDE.md", run_hook(self.dir).stdout)
 
+    def test_agents_md_only_suggests_a_claude_md_that_imports_it(self):
+        self.init_repo()
+        write(os.path.join(self.dir, "AGENTS.md"), "# Agents\n")
+        out = run_hook(self.dir).stdout
+        self.assertIn("AGENTS.md", out)
+        self.assertIn("@AGENTS.md", out)
+        self.assertNotIn("no CLAUDE.md (checked", out)
+
     def test_outside_a_git_repo_it_stays_quiet(self):
         result = run_hook(self.dir)
         self.assertEqual(result.returncode, 0)

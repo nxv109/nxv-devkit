@@ -65,10 +65,10 @@ not asked. Ask only what is missing, in one AskUserQuestion call, unless the use
 | Question | Options | Recommended |
 |----------|---------|-------------|
 | Language for Claude's replies in this project? | Vietnamese / English / Japanese | `language` from `.claude/nxv-devkit.yml`, else the user's message language |
-| Language for docs (README, `docs/`, specs, PR bodies, ticket notes)? | Vietnamese / English / Japanese | the language the existing docs are written in |
+| Language for docs (README, `docs/`, specs, ticket notes)? | Vietnamese / English / Japanese | the language the existing docs are written in |
 
 Put the recommended option first, labelled `(Recommended)`. The answers fill the template's
-Language section. Code, comments and commit messages are always English: not asked.
+Language section. Code, comments, commit messages and PR titles and bodies are always English: not asked.
 
 ### Step 4: Read the repo, then draft
 

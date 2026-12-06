@@ -33,8 +33,8 @@ rule the project already has.
 ## Language and generated text
 
 - Reply to the user in <reply language>.
-- Write docs (README, `docs/`, specs, PR bodies, ticket notes) in <docs language>.
-- Write code, identifiers, code comments and commit messages in English.
+- Write docs (README, `docs/`, specs, ticket notes) in <docs language>.
+- Write code, identifiers, code comments, commit messages and PR titles and bodies in English.
 - Nothing written to the repo or posted for others carries a trace of AI: no "Generated with
   Claude Code" or 🤖 line in PR bodies, no `Co-Authored-By: Claude` trailer in commits, no
   "As an AI", "Certainly!" or other chat residue in commits, PRs, comments, docs or ticket notes.

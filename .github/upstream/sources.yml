@@ -1,0 +1,90 @@
+# Upstream repos nxv-devkit adapts material from (see NOTICE), watched by scan.py.
+#
+# baseline   last upstream commit reviewed; bump it in the commit that applies (or skips)
+#            the changes after triage. Never bumped by CI.
+# watch      upstream path prefix -> local files it feeds. The longest matching prefix wins.
+#            An empty list means "not adapted yet, watched for ideas".
+# new_items  upstream folders whose new sub-folders (a new skill, agent...) are reported.
+# Any change to LICENSE* is always reported.
+
+sources:
+  - repo: addyosmani/agent-skills
+    baseline: 57d90c8   # upstream HEAD before the last local adaptation (2026-12-05)
+    watch:
+      skills/: []
+      skills/code-review-and-quality/: [skills/code-review-and-quality/]
+      skills/code-simplification/: [skills/code-simplification/]
+      skills/debugging-and-error-recovery/: [skills/debugging-and-error-recovery/]
+      skills/doubt-driven-development/: [skills/doubt-driven-development/]
+      skills/incremental-implementation/: [skills/incremental-implementation/]
+      skills/performance-optimization/: [skills/performance-optimization/]
+      skills/planning-and-task-breakdown/: [skills/planning-and-task-breakdown/]
+      skills/security-and-hardening/: [skills/security-and-hardening/]
+      skills/shipping-and-launch/: [skills/shipping-and-launch/]
+      skills/spec-driven-development/: [skills/spec-driven-development/]
+      skills/test-driven-development/: [skills/test-driven-development/]
+      skills/interview-me/: [skills/requirement-discovery/]
+      skills/idea-refine/: [skills/requirement-discovery/, skills/brainstorm/]
+      skills/documentation-and-adrs/: [skills/brainstorm/]
+      skills/constraint-driven-development/: [lib/devkit/floor_guard.py]
+      agents/: [agents/]
+      references/: [references/]
+      .claude/commands/: [commands/]
+      evals/plugin/: [evals/]
+    new_items: [skills/, agents/, references/]
+
+  - repo: mattpocock/skills
+    baseline: e4d08bb   # upstream HEAD at the local first commit (2026-12-04)
+    watch:
+      skills/: []
+      skills/productivity/grilling/: [references/grilling-rounds.md, skills/spec-driven-development/]
+      skills/engineering/pr/: [references/pr-body-template.md, commands/test.md]
+      skills/engineering/code-review/: [references/code-smell-baseline.md, skills/code-review-and-quality/, agents/code-reviewer.md]
+      skills/engineering/diagnosing-bugs/: [skills/debugging-and-error-recovery/, commands/bug-analyze.md]
+      skills/engineering/to-tickets/: [skills/planning-and-task-breakdown/]
+      skills/engineering/tdd/: [skills/test-driven-development/]
+    new_items: [skills/engineering/, skills/productivity/, skills/misc/]
+
+  - repo: nextlevelbuilder/ui-ux-pro-max-skill
+    baseline: eceaaca   # recorded in NOTICE
+    watch:
+      stack/scripts/design-audit.mjs: [skills/test-pr-e2e/workspace-template/ui-audit/]
+      stack/.claude/agents/design-review.md: [agents/ui-reviewer.md]
+      .claude/skills/ui-ux-pro-max/references/quick-reference.md: [references/accessibility-checklist.md]
+      .claude/skills/ui-ux-pro-max/references/pro-rules.md: [references/accessibility-checklist.md]
+
+  - repo: Leonxlnx/taste-skill
+    baseline: 952435f   # recorded in NOTICE
+    watch:
+      skills/taste-skill/references/copy-tells.md: [references/post-text-tells.md]
+      skills/taste-skill/scripts/copy-lint.mjs: [lib/devkit/post_text.py]
+      tests/text-encoding.mjs: [tests/plugin/test_text_encoding.py]
+
+  - repo: forrestchang/andrej-karpathy-skills
+    baseline: 2c60614   # upstream HEAD, unchanged since 2026-04-20
+    watch:
+      CLAUDE.md: [skills/project-claude-md/references/claude-md-template.md]
+      skills/karpathy-guidelines/: [skills/code-review-and-quality/, skills/incremental-implementation/, agents/code-reviewer.md]
+
+  - repo: obra/superpowers
+    baseline: 22f0b46   # upstream HEAD before the last local adaptation (2026-12-05)
+    watch:
+      skills/: []
+      skills/brainstorming/SKILL.md: [skills/requirement-discovery/]
+      skills/brainstorming/builder-check-prompt.md: [skills/requirement-discovery/references/builder-check-prompt.md]
+    new_items: [skills/]
+
+  - repo: lamngockhuong/aiteamkit
+    baseline: 0166d2b   # recorded in NOTICE (atk 0.1.29)
+    watch:
+      plugins/atk/skills/: []
+      plugins/atk/skills/review/: [skills/code-review-and-quality/, agents/code-reviewer.md]
+      plugins/atk/shared/review-fix-loop.md: [skills/code-review-and-quality/]
+      plugins/atk/shared/layer-verification.md: [skills/code-review-and-quality/]
+      plugins/atk/skills/plan/references/plan-self-review.md: [skills/planning-and-task-breakdown/]
+      plugins/atk/skills/fix/references/investigate.md: [skills/debugging-and-error-recovery/, commands/bug-analyze.md]
+      plugins/atk/skills/implement/references/verification.md: [skills/debugging-and-error-recovery/]
+      plugins/atk/skills/run-cases/: [skills/test-pr-e2e/]
+      plugins/atk/shared/plain-writing.md: [references/plain-writing.md]
+      plugins/atk/shared/diagram-conventions.md: [references/plain-writing.md]
+    new_items: [plugins/atk/skills/]

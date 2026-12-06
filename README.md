@@ -79,7 +79,9 @@ frontmatter of every skill, agent and command, English-only `skills/`, clean UTF
 file, SKILL.md size caps, file paths the prose points at, the agents' output templates and hook
 guards: `-s tests/plugin`. Post-text check: `-s tests/text`. CI (`.github/workflows/tests.yml`) runs
 every suite on Python 3.9 and 3.12.
-Floor guard: `-s tests/review`. Skill routing (real model calls, on demand):
+Floor guard: `-s tests/review`. Upstream watch (maintainer tooling in `.github/upstream/`: weekly
+scan of the source repos into an `upstream-watch` issue, local read-only triage with
+`triage-upstream-changes.sh`): `-s tests/upstream`. Skill routing (real model calls, on demand):
 `claude plugin eval . --no-publish`, one case: `--case <name> --runs 1 --ablation none`.
 Bundled agents: `nxv:code-context-reader`, `nxv:code-reviewer`, `nxv:security-auditor`,
 `nxv:test-engineer`, `nxv:web-performance-auditor`, `nxv:ui-reviewer` (seven-phase UI review, WCAG 2.2 AA,

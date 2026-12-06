@@ -2,7 +2,8 @@
 
 The body of a pull request opened by `/nxv:test` (generic flow, no `pr.skill`). When the repo has
 its own template (`.github/pull_request_template.md` or similar), fill that one and fit these
-sections into it. Skip preambles, keep prose short, and use the project's `glossary` terms.
+sections into it. Write it in English, whatever `language` says. Skip preambles, keep prose
+short, and use the project's `glossary` terms.
 
 ```markdown
 ## Summary

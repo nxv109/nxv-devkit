@@ -102,6 +102,9 @@ Agreed → once per repo with changes (`repos` lists them in a multi-repo layout
      links the ticket. Before creating the PR, run the post-text check on the body file
      (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`) and fix every FAIL.
 
+PR title and body are always in English, whatever `language` says; when `pr.skill` opens the PR,
+check its text and rewrite it in English with `gh pr edit` if it is not.
+
 The PR body must link the right ticket: a GitHub issue → `<owner>/<repo>#<n>` or its URL; a
 Redmine ticket → its URL. If the PR skill wrote a different link, fix it with `gh pr edit`.
 

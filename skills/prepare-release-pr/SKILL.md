@@ -36,8 +36,8 @@ Load the project config first (`${CLAUDE_PLUGIN_ROOT}/references/config-schema.m
 - `release.process_notes`: the team's rules (release day, who approves, rule numbers, past
   versions, the exact warning and next-step lines). Read it when set; where it differs from the
   generic text below, it wins;
-- `language`: talk to the user in it (default: the user's language). PR text is English unless
-  the PR body template says otherwise.
+- `language`: talk to the user in it (default: the user's language). PR titles and bodies are
+  always English, whatever `language` or the PR body template's own wording.
 
 Scripts: `S=${CLAUDE_PLUGIN_ROOT}/skills/prepare-release-pr/scripts` and
 `R=${CLAUDE_PLUGIN_ROOT}/skills/review-release-pr/scripts` (Python 3.9, stdlib only; reading the

@@ -34,8 +34,9 @@ next round.
 
 Never ask the user for something you can look up: file contents, config values, existing
 behaviour, what the spec or ticket says. Look it up yourself, or send a read-only subagent with a
-fresh context (the command's `agents.code_reader` when it names one). Do not wait on that lookup:
-only the questions that depend on it wait, ask the rest of the frontier now. Every decision —
+fresh context (the command's `agents.code_reader` when it names one). Wait for that lookup before
+the next round: its answer can settle a question, drop one or reveal a new dependency, so work out
+the frontier again once it reports, then ask. Every decision —
 scope, behaviour, trade-offs, what "done" means — goes to the user.
 
 ## Done

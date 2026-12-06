@@ -1,6 +1,6 @@
 """Find the tells of unfinished or machine-written text before it is posted to a ticket, PR or release.
 
-FAIL: template leftovers, chat residue, local paths, words the caller bans, and, with no_code, any
+FAIL: template leftovers, chat residue, AI attribution, local paths, words the caller bans, and, with no_code, any
 reference to code. WARN: a lead-in line, slop words, -ing riders, exclamation marks, email addresses.
 The word lists follow references/post-text-tells.md.
 """
@@ -26,6 +26,12 @@ CHAT_RESIDUE = re.compile(
     r"|^\s*chắc chắn rồi|\bhy vọng (?:điều này|thông tin này|báo cáo này|nội dung này)"
     r"|\bnếu (?:bạn|anh|chị) cần thêm\b|\brất vui được (?:hỗ trợ|giúp)"
     r"|お役に立てれば|^\s*もちろんです", re.I | re.M)
+AI_TOOLS = r"(?:claude|chatgpt|gpt-?\d|copilot|gemini|cursor|an? ai\b|ai\b)"
+AI_TRACE = re.compile(
+    r"\bgenerated (?:with|by|using) \[?" + AI_TOOLS + r"|\bco-authored-by:\s*" + AI_TOOLS
+    + r"|noreply@anthropic\.com|claude\.(?:com|ai)/(?:claude-)?code"
+    + r"|(?:được )?tạo (?:bởi|bằng) " + AI_TOOLS + r"|(?:claude|chatgpt|copilot|ai)\s*(?:で|により|によって)生成",
+    re.I)
 LEAD_IN = re.compile(r"^\s*(?:here is|here's|here are|below is|the following is|dưới đây là|以下(?:は|に|が))", re.I)
 SLOP_WORDS = ("delve", "tapestry", "testament", "realm", "embark", "beacon", "multifaceted", "paradigm", "myriad",
               "plethora", "meticulous", "meticulously", "seamless", "seamlessly", "effortless", "effortlessly",
@@ -96,6 +102,8 @@ def check(text, no_code=False, banned=()):
         if ban:
             for m in ban.finditer(raw):
                 findings.append(finding("FAIL", "banned-word", number, raw, "banned word '%s'" % m.group(0)))
+        if AI_TRACE.search(raw):
+            findings.append(finding("FAIL", "ai-trace", number, raw, "AI attribution: delete the line"))
         if LOCAL_PATH.search(raw):
             findings.append(finding("FAIL", "local-path", number, raw, "local path: remove it"))
         if in_fence or not raw.strip():

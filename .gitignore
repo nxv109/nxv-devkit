@@ -3,3 +3,4 @@
 .env*
 redmine.env
 evals/results/
+__pycache__/

@@ -1,0 +1,24 @@
+name: upstream-watch
+on:
+  schedule:
+    - cron: "0 2 * * 1"   # Monday 09:00 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: upstream-watch
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Scan upstream sources
+        run: python3 .github/upstream/scan-upstream-changes.py --json > "$RUNNER_TEMP/scan.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Create, update or close the upstream-watch issue
+        run: bash .github/upstream/upsert-upstream-issue.sh "$RUNNER_TEMP/scan.json"
+        env:
+          GH_TOKEN: ${{ github.token }}

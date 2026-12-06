@@ -1,7 +1,6 @@
 """A plugin hook must never break the user's session: it has a timeout and exits quietly when its runtime is missing.
 
-The plugin ships no hook today, so this checks nothing until one is added to `.claude-plugin/plugin.json`
-(`hooks`) or `hooks/hooks.json`.
+Hooks are read from `.claude-plugin/plugin.json` (`hooks`) and `hooks/hooks.json`.
 """
 import json
 import os

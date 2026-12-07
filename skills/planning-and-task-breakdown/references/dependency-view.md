@@ -54,4 +54,12 @@ flowchart LR
 ```
 ````
 
+To mark the critical path, add a class and always set `color` with `fill`: without it the text
+follows the viewer's theme and goes unreadable on a light fill in a dark theme.
+
+```
+classDef crit fill:#fde68a,stroke:#b45309,color:#1f2937,stroke-width:2px
+class T1,T4,T5,T18 crit
+```
+
 The table is the source of truth; if the two disagree, fix the diagram.

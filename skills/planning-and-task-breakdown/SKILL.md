@@ -36,23 +36,11 @@ Before writing any code, operate in read-only mode:
 
 ### Step 2: Identify the Dependency Graph
 
-Map what depends on what:
+Map what depends on what, foundations first (schema → models → endpoints → client → UI).
 
-```
-Database schema
-    │
-    ├── API models/types
-    │       │
-    │       ├── API endpoints
-    │       │       │
-    │       │       └── Frontend API client
-    │       │               │
-    │       │               └── UI components
-    │       │
-    │       └── Validation logic
-    │
-    └── Seed data / migrations
-```
+Write the result as a **table with waves**, not an ASCII graph: one row per task, its `Blocked by`
+list, its wave, and a one-line critical path. How to build it, plus the optional Mermaid form:
+`references/dependency-view.md`.
 
 Implementation order follows the dependency graph bottom-up: build foundations first.
 
@@ -184,6 +172,9 @@ Save the plan to `plan.path` from the project config (`${CLAUDE_PLUGIN_ROOT}/ref
 - [Key decision 1 and rationale]
 - [Key decision 2 and rationale]
 
+## Dependencies
+[Table: Wave | Task | Blocked by | Parallel with, then "Critical path: ..." — see references/dependency-view.md]
+
 ## Task List
 
 ### Phase 1: Foundation
@@ -250,6 +241,7 @@ Before starting implementation, confirm:
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
 - [ ] Every task lists its "Blocked by" tasks (or "None"), and only edges that genuinely gate it
+- [ ] The plan has a Dependencies table (waves + critical path), not an ASCII graph
 - [ ] A wide refactor is sequenced expand → migrate → contract, not forced into one slice
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files

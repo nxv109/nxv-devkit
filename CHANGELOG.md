@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `/nxv:plan`: the dependency graph is now a table (Wave | Task | Blocked by | Parallel with) plus a
+  one-line critical path, with an optional Mermaid view, instead of an ASCII box-and-arrow drawing
+  that broke on plans with many tasks. Detail in the planning skill's `references/dependency-view.md`; the plan
+  template gains a `Dependencies` section.
 - Grilling rounds: while a lookup subagent runs, wait for its answer and work out the frontier
   again before the next round, instead of asking the questions that do not depend on it (from
   mattpocock/skills 72188b2).

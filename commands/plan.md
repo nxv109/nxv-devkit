@@ -11,7 +11,7 @@ Invoke the `nxv:planning-and-task-breakdown` skill.
 Read the existing spec (at `spec.path`) and the relevant codebase sections. Then:
 
 1. Enter plan mode — read only, no code changes
-2. Identify the dependency graph between components
+2. Identify the dependency graph between components and write it as a table with waves (the skill's `dependency-view.md`), not an ASCII graph
 3. Slice work vertically (one complete path per task, not horizontal layers)
 4. Write tasks with acceptance criteria and verification steps
 5. Add checkpoints between phases

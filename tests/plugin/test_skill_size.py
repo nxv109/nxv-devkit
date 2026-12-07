@@ -15,7 +15,7 @@ CAPS = {
     "debugging-and-error-recovery": 289,
     "code-simplification": 226,
     "shipping-and-launch": 223,
-    "planning-and-task-breakdown": 258,
+    "planning-and-task-breakdown": 250,
     "prepare-release-pr": 220,
     "incremental-implementation": 250,
     "test-pr-e2e": 248,

@@ -48,4 +48,6 @@ Use this once a spec exists and you want to collapse plan + build into one run. 
    After the user resolves a blocker, they re-invoke `/nxv:build auto` — it resumes from the next pending task.
 7. **Summarize at the end:** tasks completed, tests added, commits made, and anything skipped, flagged, or left for the user.
 
+Next step once every task is done: `/nxv:test after-build` — review, verify on Playwright / Simulator and open the PR, without redoing TDD. `/nxv:build` itself never verifies in a browser or opens a PR.
+
 If any step fails, follow the `nxv:debugging-and-error-recovery` skill.

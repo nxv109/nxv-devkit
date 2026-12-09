@@ -44,7 +44,7 @@ that held up in day-to-day use.
 | `/nxv:spec` | Write a structured spec before code (reads the requirement brief when there is one) |
 | `/nxv:plan` | Break the spec into small, verifiable tasks |
 | `/nxv:build` · `/nxv:build auto` | Implement the next task (or the whole plan) test-first, one commit per task |
-| `/nxv:test` | TDD / Prove-It loop, then review → verify on Playwright / Simulator → PR → fix report |
+| `/nxv:test` · `/nxv:test after-build` | TDD / Prove-It loop, then review → verify on Playwright / Simulator → PR → fix report; `after-build` skips the loop for work `/nxv:build` already committed |
 | `/nxv:review` | Five-axis code review, plus a Spec axis against the ticket or spec |
 | `/nxv:code-simplify` | Simplify recent changes without changing behavior |
 | `/nxv:ship` | Parallel review by three personas → go / no-go with a rollback plan |

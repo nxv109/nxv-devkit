@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `/nxv:test after-build`: picks up after `/nxv:build` without writing tests or code again — runs the
+  suite once on `HEAD`, then review, verify on Playwright / Simulator against each task's
+  acceptance criteria, and a PR over the commits already made. `/nxv:build` now names it as the
+  next step.
+- `/nxv:test`: whether to review is judged on the diff from the merge base with `base_branch`,
+  commits included, so work committed before the step no longer reads as an empty diff and skips
+  review.
 - `/nxv:plan`: the dependency graph is now a table (Wave | Task | Blocked by | Parallel with) plus a
   one-line critical path, with an optional Mermaid view, instead of an ASCII box-and-arrow drawing
   that broke on plans with many tasks. Detail in the planning skill's `references/dependency-view.md`; the plan

@@ -1,6 +1,6 @@
 ---
 description: Run TDD workflow — write failing tests, implement, verify. For bugs, use the Prove-It pattern. Then review, verify on Playwright/Simulator, open the PR and report the fix.
-argument-hint: "[task to do | conclusion agreed in /nxv:bug-analyze: ticket ref, screen, environment, fix direction]"
+argument-hint: "[task to do | conclusion agreed in /nxv:bug-analyze: ticket ref, screen, environment, fix direction | after-build]"
 ---
 
 Invoke the `nxv:test-driven-development` skill.
@@ -11,6 +11,30 @@ Invoke the `nxv:test-driven-development` skill.
 `$ARGUMENTS` describes the work. When called from `/nxv:bug-analyze` it carries the
 ticket ref, screen, environment and the agreed fix — use them as-is, do not
 re-analyze the bug.
+
+## After `/nxv:build`: `$ARGUMENTS` starts with `after-build`
+
+The code and its tests already exist, committed task by task. Do not write tests or code again:
+1. **Scope** = the commits from the merge base with `base_branch` to `HEAD`. Read the plan at
+   `plan.path` for the tasks they built and each task's acceptance criteria. Uncommitted changes
+   outside the plan file → STOP and ask whether they belong to this change.
+2. **Run the full suite once** on `HEAD`. Green → go straight to "After the tests are green"
+   below. Red → apply its first paragraph as written.
+3. The review in "1. Is a review needed" covers that range. For verify:
+   - Platform: from the spec or plan (web → Playwright, mobile / WebView → Simulator); not stated
+     → ask.
+   - What to check: each task's acceptance criteria that a user can see, not bug repro steps. A
+     failing check → fix it test-first as a new behavior below, commit, then redo from "1. Is a review
+     needed".
+   - Nothing user-visible (backend-only, no UI) → skip verify, record "not verified: no UI", go
+     to "3. Create the PR".
+4. **Create the PR:** the commits are already made — do not commit again. `HEAD` on the default
+   branch → create the branch at `HEAD` and push it; leave the local default branch as it is and
+   tell the user it is ahead of its remote. The PR covers every task in the range; Evidence lists
+   the verify screenshots and the tests the tasks added.
+5. "4. Report the fix" does not apply.
+
+## TDD loop
 
 For new features, one behavior at a time (never all tests first, then all code):
 1. Write one test for the next behavior (it should FAIL)
@@ -41,7 +65,11 @@ the merge base → STOP, tell the user, do not move on to the steps below.
 
 ### 1. Is a review needed
 
-Judge it yourself on the current diff of the repo just changed (test files excluded).
+Judge it yourself on the current diff of the repo just changed (test files excluded). The current
+diff is everything from the merge base with `base_branch` (its remote ref, e.g. `origin/main`, so
+local commits on the default branch still count) to the working tree: commits on this branch plus
+uncommitted changes (`git diff $(git merge-base <base> HEAD)`), never the
+uncommitted part alone — work committed before this step must not pass as an empty diff.
 Review is needed when at least one of the following holds:
 - More than 1 source file changed, or more than ~20 source lines
 - Touches shared code: a component / hook / store / util / service used by ≥ 2 screens

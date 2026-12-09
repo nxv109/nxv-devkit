@@ -52,7 +52,8 @@ third_party_licenses/mattpocock-skills-MIT.txt:
               test-driven-development (agreed seams, tautological tests — from tdd),
               spec-driven-development (grilling rounds)
   commands/   spec.md, bug-analyze.md (grilling rounds, hypotheses), test.md (PR body),
-              review.md (Spec axis)
+              review.md (Spec axis), handoff.md (from handoff; redaction script,
+              overwrite refusal and no-fabrication rules added)
   agents/     code-reviewer.md (smell baseline)
 
 Also adapts material from superpowers (https://github.com/obra/superpowers),

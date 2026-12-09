@@ -38,6 +38,7 @@ sources:
     watch:
       skills/: []
       skills/productivity/grilling/: [references/grilling-rounds.md, skills/spec-driven-development/]
+      skills/productivity/handoff/: [commands/handoff.md]
       skills/engineering/pr/: [references/pr-body-template.md, commands/test.md]
       skills/engineering/code-review/: [references/code-smell-baseline.md, skills/code-review-and-quality/, agents/code-reviewer.md]
       skills/engineering/diagnosing-bugs/: [skills/debugging-and-error-recovery/, commands/bug-analyze.md]

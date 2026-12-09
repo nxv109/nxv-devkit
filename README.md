@@ -19,7 +19,7 @@ Main sources (all MIT, credited file by file in [NOTICE](NOTICE)):
 - [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — the spec → plan → build →
   test → review → ship workflow, most bundled skills, agents and checklists
 - [mattpocock/skills](https://github.com/mattpocock/skills) — grilling rounds, debugging loop,
-  Spec review axis, PR body template, code-smell baseline
+  Spec review axis, PR body template, code-smell baseline, handoff document
 - [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) —
   UI review phases, layout and accessibility audit, WCAG 2.2 items
 - [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) — copy tells (chat residue, slop
@@ -51,6 +51,7 @@ that held up in day-to-day use.
 | `/nxv:webperf` | Web performance audit |
 | `/nxv:bug-analyze` | Analyze a QA bug (scope, spec cross-check, fix proposal) — no code |
 | `/nxv:bug-report` | Write the QA fix report and post it to the ticket |
+| `/nxv:handoff` | Compact the session into a handoff document for a fresh agent (system temp dir by default); a script redacts secrets and personal data before writing and refuses to overwrite an existing file without `--force`; gaps read `Not captured in this session` instead of a guess |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
 
 Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,

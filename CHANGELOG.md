@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `/nxv:handoff`: compact the session into a handoff document a fresh agent can pick up, adapted
+  from mattpocock/skills' handoff (dated, stale-state warning, suggested skills, references instead
+  of copies, system temp dir by default). The draft is piped into `lib/devkit/redaction.py`, which
+  replaces tokens, keys, private keys, passwords in `key=value` or URLs, signed URL parameters,
+  emails and private IPs with `[REDACTED:<category>]` before anything is written, writes the file
+  0600, and refuses an existing target unless `--force` is passed. Sections with nothing
+  trustworthy read `Not captured in this session`; a check counts as passed only when its run is in
+  the session.
 - `/nxv:test after-build`: picks up after `/nxv:build` without writing tests or code again — runs the
   suite once on `HEAD`, then review, verify on Playwright / Simulator against each task's
   acceptance criteria, and a PR over the commits already made. `/nxv:build` now names it as the

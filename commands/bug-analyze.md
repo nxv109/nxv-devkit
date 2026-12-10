@@ -56,7 +56,8 @@ the ticket or spec supports one, and the field stays open until the user answers
 
    NEVER write "tested OK on <platform>" unless it was actually run.
 7. **Spec deviation** — if the fix must deviate from the spec or design: stop, state the
-   deviation + reason clearly, write "CR owed" for the user to confirm with the `spec.owner_role`.
+   deviation + reason clearly, write "CR owed" for the user to confirm with the `spec.owner_role`;
+   once confirmed, `/nxv:cr` writes it into the spec.
 
 ## Constraints
 

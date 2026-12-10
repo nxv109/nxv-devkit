@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `/nxv:cr`: analyze a change request before any code — checks it is a CR (not a bug, not a
+  missing spec), sets each changed spec line against its new wording, lists the impact (code,
+  tests that encode the old rule, shared screens, existing data, contracts, plans in progress) and
+  sizes it, then stops for sign-off. After the yes it updates the spec in place with a
+  `## Change History` row and hands a small CR to `/nxv:test`, a large one to `/nxv:plan`.
+  `/nxv:bug-analyze` points to it when a fix needs a CR.
 - `/nxv:handoff`: compact the session into a handoff document a fresh agent can pick up, adapted
   from mattpocock/skills' handoff (dated, stale-state warning, suggested skills, references instead
   of copies, system temp dir by default). The draft is piped into `lib/devkit/redaction.py`, which

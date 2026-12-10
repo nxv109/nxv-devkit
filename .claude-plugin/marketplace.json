@@ -8,7 +8,7 @@
     {
       "name": "nxv",
       "source": "./",
-      "description": "Workflow commands (/nxv:spec, /nxv:plan, /nxv:build, /nxv:test, /nxv:review, /nxv:ship, /nxv:bug-analyze, /nxv:bug-report, …)."
+      "description": "Workflow commands (/nxv:spec, /nxv:plan, /nxv:build, /nxv:test, /nxv:review, /nxv:ship, /nxv:bug-analyze, /nxv:bug-report, /nxv:cr, …)."
     }
   ]
 }

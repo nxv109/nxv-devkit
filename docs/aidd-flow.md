@@ -1,125 +1,125 @@
-# Quy trình AIDD với nxv-devkit
+# AIDD flow with nxv-devkit
 
-## Tóm tắt
+## In short
 
-AIDD (phát triển phần mềm có AI dẫn dắt) trong dự án này là chuỗi lệnh `/nxv:*`: làm rõ yêu cầu → spec → plan → build → test → review → ship. AI làm phần việc nằm giữa các bước; đến mỗi điểm dừng, một người đọc kết quả và nói "yes" thì mới đi tiếp. Hai luồng nhánh chạy song song với chuỗi chính: **bug do QA báo** (`bug-analyze` → `test` → `bug-report`) và **khách đổi yêu cầu** (`cr`). Mọi tài liệu sinh ra nằm trong `docs/` của dự án: brief ở `docs/requirements/`, spec ở `docs/specs/`, plan ở `docs/plans/`.
+AIDD (AI-driven development) in this project is a chain of `/nxv:*` commands: clarify the requirement → spec → plan → build → test → review → ship. The AI does the work between steps; at each stop a person reads the result and says "yes" before the chain moves on. Two side flows run next to the main chain: a **bug reported by QA** (`bug-analyze` → `test` → `bug-report`) and a **change request from the customer** (`cr`). Everything the flow produces lands in the project's `docs/`: the brief in `docs/requirements/`, the spec in `docs/specs/`, the plan in `docs/plans/`.
 
-## 1. Luồng tổng quát
+## 1. The flow at a glance
 
 ```mermaid
 flowchart TD
-  A["Yêu cầu khách còn mơ hồ"] --> B["/nxv:discover<br/>brief"]
+  A["Customer requirement, still vague"] --> B["/nxv:discover<br/>brief"]
   B --> C["/nxv:spec<br/>spec"]
   C --> D["/nxv:plan<br/>plan"]
-  D --> E["/nxv:build<br/>code + test, mỗi task một commit"]
-  E --> F["/nxv:test after-build<br/>review, verify, mở PR"]
-  F -.->|"trước khi lên production"| G["/nxv:ship<br/>GO / NO-GO"]
-  Q["QA báo bug"] --> H["/nxv:bug-analyze<br/>phân tích, chưa sửa"]
-  H --> I["/nxv:test<br/>test đỏ, sửa, test xanh, mở PR"]
-  I --> J["/nxv:bug-report<br/>báo cáo cho QA"]
-  R["Khách đổi yêu cầu"] --> K["/nxv:cr<br/>phân tích, chưa viết code"]
-  K -->|"nhỏ"| I2["/nxv:test"]
-  K -->|"lớn"| D
+  D --> E["/nxv:build<br/>code + tests, one commit per task"]
+  E --> F["/nxv:test after-build<br/>review, verify, open PR"]
+  F -.->|"before production"| G["/nxv:ship<br/>GO / NO-GO"]
+  Q["QA reports a bug"] --> H["/nxv:bug-analyze<br/>analysis, no fix yet"]
+  H --> I["/nxv:test<br/>red test, fix, green test, PR"]
+  I --> J["/nxv:bug-report<br/>report for QA"]
+  R["Customer changes the requirement"] --> K["/nxv:cr<br/>analysis, no code yet"]
+  K -->|"small"| I2["/nxv:test"]
+  K -->|"large"| D
 ```
 
-| Bước | Lệnh | Cần | Ra | Ai duyệt |
-|------|------|-----|----|----------|
-| Làm rõ yêu cầu | `/nxv:discover` | Yêu cầu của khách: văn bản dán vào, RFP, email, ghi chú họp | Brief (kèm câu hỏi cho khách) | Người chạy lệnh, bằng một "yes" rõ ràng trước khi ghi file brief |
-| Viết spec | `/nxv:spec` | Brief (nếu có) hoặc mô tả tính năng | Spec | Người chạy lệnh xác nhận trước khi sang bước sau |
-| Chia việc | `/nxv:plan` | Spec | Plan: task nhỏ, có tiêu chí nghiệm thu, có thứ tự phụ thuộc | Người chạy lệnh đọc plan (bước này chỉ đọc, không đụng code) |
-| Làm | `/nxv:build` (một task) hoặc `/nxv:build auto` (cả plan) | Spec và plan | Code, test, mỗi task một commit | Với `auto`: một lần duyệt plan, sau đó chỉ dừng khi gặp sự cố (xem mục 4) |
-| Kiểm và mở PR | `/nxv:test after-build` | Các commit do `build` tạo | Review, ảnh kiểm thử trên Playwright / Simulator, PR | Người chạy lệnh trả lời hai câu hỏi: kiểm thử ở đâu, có mở PR không |
-| Review riêng | `/nxv:review` | Thay đổi đã stage hoặc commit gần đây | Báo cáo review: Critical, Required, Optional, Nit | Người chạy lệnh quyết định sửa gì |
-| Chốt trước khi lên production | `/nxv:ship` | Thay đổi hiện tại | Quyết định GO hoặc NO-GO kèm kế hoạch rollback | Người chạy lệnh; có lỗi Critical thì mặc định là NO-GO, trừ khi người chạy lệnh chấp nhận rủi ro |
-| Phân tích bug | `/nxv:bug-analyze` | Ticket bug của QA | Phân tích gồm phạm vi, đối chiếu spec, nguyên nhân hoặc giả thuyết, đề xuất sửa | Người chạy lệnh ký từng điểm trong danh sách đánh số |
-| Sửa bug | `/nxv:test` | Kết luận từ `bug-analyze` | Test tái hiện bug (đỏ), bản sửa, test xanh, PR | Người chạy lệnh xác nhận: kiểm thử ở đâu, có mở PR không |
-| Báo cáo cho QA | `/nxv:bug-report` | PR hoặc ticket đã sửa | Báo cáo bốn mục: Cause, Solution, Impact range, PR; đăng lên ticket | Người chạy lệnh xác nhận trước khi đăng |
-| Yêu cầu đổi | `/nxv:cr` | Nội dung CR | Bảng "trước và sau" trên spec, phạm vi ảnh hưởng, cỡ nhỏ hoặc lớn | Người chạy lệnh ký; sau đó mới sửa spec và ghi một dòng vào `Change History` |
+| Step | Command | Needs | Produces | Who signs off |
+|------|---------|-------|----------|---------------|
+| Clarify the requirement | `/nxv:discover` | The customer's requirement: pasted text, RFP, email, meeting notes | Brief (with questions for the customer) | Whoever runs the command, with an explicit "yes" before the brief file is written |
+| Write the spec | `/nxv:spec` | The brief (if any) or a description of the feature | Spec | Whoever runs the command confirms before the next step |
+| Break down the work | `/nxv:plan` | Spec | Plan: small tasks with acceptance criteria and dependency order | Whoever runs the command reads the plan (this step is read-only, no code is touched) |
+| Build | `/nxv:build` (one task) or `/nxv:build auto` (the whole plan) | Spec and plan | Code, tests, one commit per task | With `auto`: one approval of the plan, then it stops only on a problem (see section 4) |
+| Verify and open the PR | `/nxv:test after-build` | The commits made by `build` | Review, verification screenshots from Playwright / Simulator, PR | Whoever runs the command answers two questions: where to verify, and whether to open the PR |
+| Review on its own | `/nxv:review` | Staged changes or recent commits | Review report: Critical, Required, Optional, Nit | Whoever runs the command decides what to fix |
+| Decide before production | `/nxv:ship` | The current change | A GO or NO-GO decision with a rollback plan | Whoever runs the command; a Critical finding means NO-GO by default unless they accept the risk |
+| Analyze a bug | `/nxv:bug-analyze` | The QA bug ticket | Analysis: scope, spec cross-check, cause or hypotheses, fix proposal | Whoever runs the command signs off each point of the numbered list |
+| Fix the bug | `/nxv:test` | The conclusion from `bug-analyze` | A test that reproduces the bug (red), the fix, a green test, PR | Whoever runs the command confirms: where to verify, whether to open the PR |
+| Report to QA | `/nxv:bug-report` | The PR or the fixed ticket | Four-section report: Cause, Solution, Impact range, PR; posted to the ticket | Whoever runs the command confirms before it is posted |
+| Change request | `/nxv:cr` | The text of the CR | A "before and after" table on the spec, impact range, size small or large | Whoever runs the command signs off; only then is the spec changed and a row added to `Change History` |
 
-Các lệnh còn lại (`code-simplify`, `webperf`, `handoff`, `retro`) và các skill release, e2e: xem [README](../README.md).
+The other commands (`code-simplify`, `webperf`, `handoff`, `retro`) and the release and e2e skills: see the [README](../README.md).
 
-## 2. Tình huống nào, gõ lệnh nào
+## 2. Which command, when
 
-| Tình huống | Gõ | Vì sao không phải lệnh khác |
-|------------|-----|------------------------------|
-| Khách gửi một yêu cầu còn mơ hồ, chưa rõ mục tiêu, người dùng, phạm vi | `/nxv:discover` | `spec` chỉ dùng khi đã biết mục tiêu và người dùng |
-| Đã biết cần làm gì, chưa có spec | `/nxv:spec` | |
-| Đã có spec, chưa có danh sách task | `/nxv:plan` | |
-| Đã có plan, bắt đầu làm | `/nxv:build` hoặc `/nxv:build auto` | `build auto` bắt buộc đã có spec; chưa có thì dừng và bảo chạy `/nxv:spec` |
-| Làm xong, cần kiểm và mở PR | `/nxv:test after-build` | Không dùng `/nxv:test` trơn, vì sẽ viết lại test từ đầu |
-| QA báo một lỗi | `/nxv:bug-analyze` | Chưa sửa ngay; phải biết lỗi nằm ở đâu và QA có đọc sai spec không |
-| Spec đã nói rõ hành vi mới mà code chưa làm | `/nxv:bug-analyze` | Đây là bug, không phải CR |
-| Spec chưa nói, hoặc nói khác hành vi khách đang đòi | `/nxv:cr` | Đây là CR: chính spec phải đổi |
-| CR mà chưa có spec | `/nxv:spec` hoặc `/nxv:discover update` | `cr` dừng lại và chỉ sang hai lệnh này |
-| Sửa xong bug, cần báo cho QA | `/nxv:bug-report` | |
-| Sắp đưa thay đổi lên production | `/nxv:ship` | |
+| Situation | Type | Why not another |
+|-----------|------|-----------------|
+| The customer sends a requirement that is still vague: no clear goal, users or scope | `/nxv:discover` | `spec` is only for when goal and users are already known |
+| You know what to build, there is no spec yet | `/nxv:spec` | |
+| A spec exists, there is no task list yet | `/nxv:plan` | |
+| A plan exists, time to build | `/nxv:build` or `/nxv:build auto` | `build auto` requires a spec; without one it stops and tells you to run `/nxv:spec` |
+| Built, now verify and open the PR | `/nxv:test after-build` | Not plain `/nxv:test`, which would write the tests again from scratch |
+| QA reports a defect | `/nxv:bug-analyze` | No fix yet; first find where the defect is and whether QA misread the spec |
+| The spec already says the new behavior and the code does not do it | `/nxv:bug-analyze` | This is a bug, not a CR |
+| The spec is silent on it, or says something different from what the customer now wants | `/nxv:cr` | This is a CR: the spec itself has to change |
+| A CR, but there is no spec | `/nxv:spec` or `/nxv:discover update` | `cr` stops and points to these two |
+| A bug is fixed and QA must be told | `/nxv:bug-report` | |
+| About to take a change to production | `/nxv:ship` | |
 
-## 3. Việc của từng vai
+## 3. What each role does
 
-Kit chỉ gán đúng một vai cố định: **người ký khi cần lệch khỏi spec** (`spec.owner_role`, mặc định là "spec owner"). Các vai dưới đây chỉ ghi điều các lệnh thực sự đòi hỏi hoặc tạo ra.
+The kit fixes only one role: **the person who signs off when a change must deviate from the spec** (`spec.owner_role`, default "spec owner"). The roles below list only what the commands actually ask for or produce.
 
 **Dev**
-- Chạy chuỗi `spec` → `plan` → `build` → `test after-build`, và `bug-analyze` → `test` khi có bug.
-- Trả lời các điểm dừng: duyệt plan, chọn nơi kiểm thử, quyết định mở PR.
-- Khi sửa phải lệch spec: dừng lại, ghi "CR owed" và chuyển cho người ký spec.
+- Runs the chain `spec` → `plan` → `build` → `test after-build`, and `bug-analyze` → `test` when there is a bug.
+- Answers the stops: approving the plan, choosing where to verify, deciding whether to open the PR.
+- When a fix has to deviate from the spec: stops, notes "CR owed" and hands it to the spec's signer.
 
 **QA**
-- Khi báo bug, cung cấp đủ sáu thông tin: ticket, màn hình hoặc tính năng, các bước tái hiện, kết quả thấy, kết quả mong đợi, môi trường (thiết bị, hệ điều hành, trình duyệt, kích thước màn hình). Thiếu trường nào là `bug-analyze` hỏi lại, không tự suy ra.
-- Đọc báo cáo sửa lỗi trên ticket và retest đúng các điểm trong mục "Impact range". Điểm nào ghi "(needs QA confirm)" là chỗ AI chưa chắc.
-- Phần kiểm thử trên thiết bị thật (ví dụ iOS, Android, WebView) do con người làm; kit không ghi "đã test OK" cho thứ nó chưa chạy.
+- When reporting a bug, gives six things: the ticket, the screen or feature, the steps to reproduce, what was seen, what was expected, the environment (device, OS, browser, screen size). A missing field is asked for by `bug-analyze`, never guessed.
+- Reads the fix report on the ticket and retests exactly the points under "Impact range". A point marked "(needs QA confirm)" is where the AI is unsure.
+- Verification on a real device (for example iOS, Android, WebView) is done by a person; the kit never writes "tested OK" for something it did not run.
 
 **BA / PM**
-- Brief do `discover` tạo có sẵn danh sách câu hỏi cho khách. Khi khách trả lời, đưa câu trả lời vào bằng `/nxv:discover update`.
-- Người ký spec (`spec.owner_role`) quyết định khi một bản sửa phải lệch spec; sau khi xác nhận, `/nxv:cr` ghi thay đổi vào spec.
-- Với một CR, người đọc bản phân tích của `cr` thấy: câu nào của spec đổi, code, test và dữ liệu nào bị ảnh hưởng, cỡ nhỏ hay lớn. Kit không ước lượng giờ công; việc đó do con người quyết.
+- The brief that `discover` produces already holds the list of questions for the customer. When the customer answers, bring the answers in with `/nxv:discover update`.
+- The spec's signer (`spec.owner_role`) decides when a fix has to deviate from the spec; once confirmed, `/nxv:cr` writes the change into the spec.
+- For a CR, whoever reads the `cr` analysis sees which spec lines change, which code, tests and data are affected, and the size, small or large. The kit does not estimate hours; people decide that.
 
-## 4. AI dừng ở đâu, và không bao giờ tự làm gì
+## 4. Where the AI stops, and what it never does alone
 
-AI dừng chờ người ở các điểm sau:
-- `discover`: trước khi ghi file brief cuối cùng, cần một "yes" rõ ràng.
-- `spec`: trước khi sang bước tiếp theo.
-- `plan`: để người đọc plan. Nếu file plan đã có task chưa xong cho việc khác, AI hỏi trước khi ghi, không ghi đè.
-- `build auto`: một lần duyệt plan; câu trả lời lấp lửng như "chắc ổn" hay "I guess" không tính là duyệt. Sau đó AI chỉ dừng khi test không qua được, spec mơ hồ, hoặc task rủi ro cao: đổi quyền hoặc xác thực, migration xóa dữ liệu, thanh toán, deploy, đụng secret, hay bất cứ thứ gì không `git revert` được.
-- `bug-analyze` và `cr`: kết thúc bằng danh sách đánh số các điểm cần ký, mỗi điểm có đáp án AI đề xuất; trả lời "yes" là chấp nhận.
-- `test`: hỏi trước khi kiểm thử trên Playwright / Simulator và hỏi trước khi mở PR. Ba giả thuyết bị loại mà bug vẫn chưa rõ thì dừng, không sửa mò.
-- `bug-report`: hỏi trước khi đăng lên ticket.
+The AI stops and waits for a person at these points:
+- `discover`: before the final brief file is written, it needs an explicit "yes".
+- `spec`: before moving on to the next step.
+- `plan`: so a person can read the plan. If the plan file already holds unfinished tasks for other work, the AI asks before writing and never overwrites it.
+- `build auto`: one approval of the plan; a hedged answer such as "looks reasonable" or "I guess" does not count. After that the AI stops only when a test cannot be made to pass, the spec is ambiguous, or a task is high-risk: permission or auth changes, destructive data migrations, payments, deploys, anything touching secrets, or anything that cannot be undone with `git revert`.
+- `bug-analyze` and `cr`: they end with a numbered list of points to sign off, each with the AI's recommended answer; "yes" accepts it.
+- `test`: it asks before verifying on Playwright / Simulator and before opening the PR. If three hypotheses are ruled out and the bug is still unclear, it stops instead of fixing on a guess.
+- `bug-report`: it asks before posting to the ticket.
 
-AI không bao giờ tự làm:
-- Viết hay sửa code trong `bug-analyze` và `cr`.
-- Đổi spec trước khi người xác nhận (`cr` chỉ sửa spec sau yes, và không commit ngay: thay đổi đi cùng PR với code).
-- Mở PR mà chưa hỏi, hoặc đổi trạng thái ticket, người được giao hay trường nào khác (chỉ thêm ghi chú).
-- Ghi "đã test OK" cho một kiểm tra không chạy: thiếu công cụ hay không khởi động được thì ghi "chưa kiểm thử".
-- Gọi `/nxv:plan` thay người dùng sau một CR lớn: lệnh đó chỉ người dùng tự gõ.
+The AI never does these alone:
+- Write or change code in `bug-analyze` and `cr`.
+- Change the spec before the person confirms (`cr` edits the spec only after a yes, and does not commit it: the change goes in the same PR as the code).
+- Open a PR without asking, or change a ticket's status, assignee or any other field (it only adds a note).
+- Write "tested OK" for a check that did not run: a missing tool or a build that would not boot is recorded as "not verified".
+- Call `/nxv:plan` on the user's behalf after a large CR: only the user types that command.
 
-## 5. Một vòng minh họa: sửa một bug
+## 5. One round, start to finish: fixing a bug
 
-Ví dụ minh họa với giá trị bịa, không phải dữ liệu của dự án.
+An illustration with invented values, not data from this project.
 
-1. QA tạo ticket `#123`: ở màn hình "Hồ sơ", nhập tên trùng rồi bấm Lưu ngay vẫn lưu được. Mong đợi: báo trùng tên.
-2. Dev gõ `/nxv:bug-analyze #123`. AI đọc ticket, dẫn đúng dòng spec ("tên không được trùng"), chỉ ra chỗ kiểm tra trùng chỉ chạy khi rời ô nhập, rồi đề xuất sửa. AI dừng, liệt kê 2 điểm cần ký.
-3. Dev trả lời "yes". AI hỏi "Chạy `/nxv:test` để sửa luôn?"; Dev chọn chạy.
-4. `/nxv:test`: viết test tái hiện bug (đỏ), sửa, test xanh, chạy toàn bộ test, xem có cần review không, hỏi kiểm thử trên Playwright, hỏi có mở PR không.
-5. Sau khi PR mở, `/nxv:bug-report` soạn báo cáo bốn mục, Dev duyệt, báo cáo lên ticket `#123`.
-6. QA đọc mục "Impact range", retest màn hình "Hồ sơ" và các màn hình dùng chung ô nhập tên.
+1. QA opens ticket `#123`: on the "Profile" screen, typing a duplicate name and pressing Save right away still saves. Expected: a duplicate-name error.
+2. The Dev types `/nxv:bug-analyze #123`. The AI reads the ticket, quotes the spec line ("names must be unique"), shows that the duplicate check only runs when the field loses focus, and proposes a fix. It stops with 2 points to sign off.
+3. The Dev answers "yes". The AI asks "Run `/nxv:test` to fix it now?"; the Dev chooses to run it.
+4. `/nxv:test` writes a test that reproduces the bug (red), fixes it, gets the test green, runs the whole suite, decides whether a review is needed, asks about verifying on Playwright, and asks whether to open the PR.
+5. Once the PR is open, `/nxv:bug-report` drafts the four-section report, the Dev approves it, and it is posted to ticket `#123`.
+6. QA reads "Impact range" and retests the "Profile" screen and the other screens that share the name field.
 
-## 6. Cấu hình của dự án
+## 6. This project's settings
 
-Repo này chưa có `.claude/nxv-devkit.yml` nên mọi giá trị là mặc định của kit.
+This repo has no `.claude/nxv-devkit.yml`, so every value is the kit's default.
 
-| Thiết lập | Giá trị (mặc định) |
-|-----------|--------------------|
-| `language` | ngôn ngữ của người chạy lệnh |
-| Nơi lưu brief (`requirements.path`) | `docs/requirements/{slug}/brief.md` |
-| Nơi lưu spec (`spec.path`) | `docs/specs/{slug}/spec.md` |
-| Nơi lưu plan (`plan.path`) | `docs/plans/{slug}/plan.md` |
-| Nhánh so sánh (`base_branch`) | `origin/HEAD`, rồi `main`, rồi `develop` |
+| Setting | Value (default) |
+|---------|-----------------|
+| `language` | the language of whoever runs the command |
+| Where the brief is saved (`requirements.path`) | `docs/requirements/{slug}/brief.md` |
+| Where the spec is saved (`spec.path`) | `docs/specs/{slug}/spec.md` |
+| Where the plan is saved (`plan.path`) | `docs/plans/{slug}/plan.md` |
+| Branch to compare against (`base_branch`) | `origin/HEAD`, then `main`, then `develop` |
 | Tracker (`trackers.default`) | `github` |
-| Người ký khi lệch spec (`spec.owner_role`) | `spec owner` |
-| Cách mở PR (`pr.skill`) | không đặt: `/nxv:test` dùng `gh pr create` |
-| `layers` | chưa khai báo: mọi thư mục dùng chung một luồng |
+| Who signs off a deviation (`spec.owner_role`) | `spec owner` |
+| How PRs are opened (`pr.skill`) | not set: `/nxv:test` uses `gh pr create` |
+| `layers` | none declared: every directory uses the same flow |
 
-Muốn đổi, copy `templates/nxv-devkit.example.yml` thành `.claude/nxv-devkit.yml` trong dự án và sửa; chi tiết từng khóa ở `references/config-schema.md` của kit.
+To change any of these, copy `templates/nxv-devkit.example.yml` to `.claude/nxv-devkit.yml` in the project and edit it; each key is described in the kit's `references/config-schema.md`.
 
 ---
 
-Dựa trên nxv-devkit 0.4.0, 2026-12-11. Sau khi cập nhật kit, tạo lại bằng `/nxv:aidd-doc --force` (lệnh này ghi đè các chỗ đã sửa tay).
+Based on nxv-devkit 0.4.0, 2026-12-11. After updating the kit, regenerate with `/nxv:aidd-doc --force` (this replaces edits made by hand).

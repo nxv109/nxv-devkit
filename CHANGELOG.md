@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `/nxv:aidd-doc`: generate one document that tells a team how AI-driven development runs in the
+  project with this kit — the flow at a glance (Mermaid plus a step table), which command for which
+  situation, duties per role (Dev, QA, BA / PM), where the AI stops and what it never does alone,
+  one worked example, and the project's own settings from `.claude/nxv-devkit.yml` (including
+  layers that skip `/nxv:plan` and `/nxv:build`). Facts are read from the commands and config at
+  run time, so the document matches the installed kit version. Writes `docs/aidd-flow.md` (or
+  `--output`); an existing file is never replaced without `--force`, and the file is not committed.
 - `/nxv:cr`: analyze a change request before any code — checks it is a CR (not a bug, not a
   missing spec), sets each changed spec line against its new wording, lists the impact (code,
   tests that encode the old rule, shared screens, existing data, contracts, plans in progress) and

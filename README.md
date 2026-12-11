@@ -53,6 +53,7 @@ that held up in day-to-day use.
 | `/nxv:bug-report` | Write the QA fix report and post it to the ticket |
 | `/nxv:cr` | Analyze a change request against the spec (before → after, impact on code, tests and data, size) — no code; after sign-off it updates the spec and hands over to `/nxv:test` or `/nxv:plan` |
 | `/nxv:handoff` | Compact the session into a handoff document for a fresh agent (system temp dir by default); a script redacts secrets and personal data before writing and refuses to overwrite an existing file without `--force`; gaps read `Not captured in this session` instead of a guess |
+| `/nxv:aidd-doc` | Generate a team-readable AIDD flow document (`docs/aidd-flow.md` by default) from the kit's commands and the project's config: main flow, bug flow, change-request flow, where each role signs off; reads the facts at run time and refuses to overwrite an existing file without `--force` |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
 
 Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,

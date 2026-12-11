@@ -13,9 +13,11 @@ Invoke the `nxv:requirement-discovery` skill.
 links. Read all of it first. Empty → ask the user what the customer asked for; do not invent a
 project.
 
-If a brief already exists at `requirements.path` for this project (glob it with `*` for `{slug}`;
-several matches → ask which), or `$ARGUMENTS` is `update`, run the skill's update mode: take in
-the customer's answers instead of starting over.
+Run the skill's update mode when `$ARGUMENTS` is `update` or carries answers to an existing
+brief's Open Q&A rows (glob `requirements.path` with `*` for `{slug}`; several matches → ask
+which): take in the customer's answers instead of starting over. A brief for another project or
+an earlier phase does not trigger update mode: Step 0 sizes the new input, proposes its own slug
+and names the existing brief as context.
 
 Follow the skill's steps in order: size the request, hypothesize, the why in open questions one
 at a time, then grilling rounds per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md` for the

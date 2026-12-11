@@ -39,6 +39,8 @@ a bug (`/nxv:bug-analyze`), a single technical choice between options (`brainsto
   written in `language`, terms per `glossary` when set. `{slug}` is the project name in
   kebab-case, proposed in Step 0 and confirmed by the user. To find an existing brief, glob
   `requirements.path` with `*` for `{slug}`; more than one match → list them and ask which.
+  A brief for another project or an earlier phase is context for a new input, not its brief:
+  Step 0 proposes a new slug and names the existing brief.
 - The user can opt out at any point ("just write it up"): write the brief from what is known,
   every gap marked Assumed or Open.
 
@@ -76,6 +78,11 @@ When an answer is convention or buzzword ("scalable", "like other apps", "modern
 did not have to justify it to anyone, what would you actually want?"
 
 Questions the user cannot answer for the customer go to Q&A; keep going.
+
+When the user is the customer and asks you to propose instead of answering: write one
+hypothesis for that point, marked Assumed with its reason, and ask only "what is wrong in it?".
+Do not re-ask the same open question. After two such hand-offs, move to Step 3 and list the
+Assumed why items in Assumptions to Validate.
 
 ### Step 3: The what — grilling rounds
 
@@ -131,6 +138,10 @@ Restate the brief in a few lines: outcome, users, success, constraints, out of s
 count. The gate is an explicit yes. "Sounds good", "whatever you think" or silence is not one: ask
 what they would change, or offer two concrete choices. Only after the yes, move the draft to the
 final path; the draft does not remain.
+
+A proposal the user accepted in a round is written as Confirmed. The final yes approves the
+brief; it does not confirm the remaining Assumed items, which stay in Assumptions to Validate
+with how to validate them.
 
 ### Step 7: Update mode
 

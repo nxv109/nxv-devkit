@@ -1,8 +1,17 @@
 ---
 description: Conduct a five-axis code review — correctness, readability, architecture, security, performance — plus a Spec axis against the ticket or spec
+model: sonnet
+effort: high
 ---
 
 Invoke the `nxv:code-review-and-quality` skill.
+
+**Route first.** Judge the change against `${CLAUDE_PLUGIN_ROOT}/references/model-escalation.md`. If it is
+high-risk and you have an Agent tool, spawn one `nxv:code-reviewer` subagent with `model: opus`
+instead of reviewing here. Its brief is everything below (axes, floor guard, categories, output
+format) plus the diff command and the ticket or spec reference. Check its report per "Trusting a
+subagent's report" in `${CLAUDE_PLUGIN_ROOT}/references/orchestration-patterns.md`, then give it to
+the user. Otherwise review in this session.
 
 Review the current changes (staged or recent commits) across all five axes:
 

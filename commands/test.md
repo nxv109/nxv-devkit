@@ -1,6 +1,7 @@
 ---
 description: Run TDD workflow — write failing tests, implement, verify. For bugs, use the Prove-It pattern. Then review, verify on Playwright/Simulator, open the PR and report the fix.
 argument-hint: "[task to do | conclusion agreed in /nxv:bug-analyze: ticket ref, screen, environment, fix direction | after-build]"
+model: sonnet
 ---
 
 Invoke the `nxv:test-driven-development` skill.
@@ -52,6 +53,14 @@ For bug fixes (Prove-It pattern):
 3. Implement the fix
 4. Confirm the test passes
 5. Run the full test suite for regressions
+
+**Hard bug → diagnose on opus first.** This command runs on sonnet. When the bug qualifies under
+`${CLAUDE_PLUGIN_ROOT}/references/model-escalation.md` (the Diagnosis row), spawn one read-only
+`general-purpose` subagent with `model: opus` — before step 1, or once the first hypothesis in step 1
+stays green. Brief: the ticket or the `/nxv:bug-analyze` conclusion, the reproduction, and the files
+and logs already read. It returns ranked root-cause hypotheses with evidence, the test that would
+reproduce the top one, and the fix direction, and edits nothing. Use its hypotheses as the ranked
+list in step 1, then write the test and the fix here. Once per bug.
 
 A changed file inside a `layers[]` entry with `gates` → "run the tests" means that layer's
 gates per its doc — never ad-hoc commands, never a silent skip.

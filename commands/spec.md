@@ -1,6 +1,7 @@
 ---
 description: Start spec-driven development — write a structured specification before writing code
 disable-model-invocation: true
+model: opus
 ---
 
 Invoke the `nxv:spec-driven-development` skill.

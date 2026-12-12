@@ -1,6 +1,7 @@
 ---
 description: Implement tasks incrementally — build, test, verify, commit. Add "auto" to run the whole plan in one approved pass.
 disable-model-invocation: true
+model: sonnet
 ---
 
 Invoke the `nxv:incremental-implementation` skill alongside `nxv:test-driven-development`.
@@ -28,6 +29,15 @@ Pick the next pending task from the plan. Then:
 6. Run the build to verify compilation
 7. Commit with a message per `${CLAUDE_PLUGIN_ROOT}/references/commit-message.md`
 8. Mark the task complete and stop
+
+**Hard task → implement on opus.** This command runs on sonnet. When the task qualifies under
+`${CLAUDE_PLUGIN_ROOT}/references/model-escalation.md` (the Implementation row) — it touches a
+sensitive area, or its test is still red after two fix attempts in steps 3-4 — spawn one
+`general-purpose` subagent with `model: opus` for that task only. Brief: the task, its acceptance
+criteria, and the files and patterns from step 2. It returns the failing test, the code and the
+test output, and never commits or stages. Then run steps 5-7 here yourself. Still red after its
+attempt → stop and report, as Autonomous step 6 says. Once per task; in `auto` mode it applies to
+each task in turn.
 
 ## Autonomous: the whole plan (`/nxv:build auto`)
 

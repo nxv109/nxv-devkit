@@ -2,6 +2,7 @@
 description: Retrospective on how nxv-devkit served a session — finds where the kit's commands, skills, agents and scripts fell short and proposes concrete changes to the kit. The report holds kit improvements only, never project or personal information. Never edits the kit.
 argument-hint: "[focus note] [session:<id | transcript path>] [repo:<owner/name>]"
 disable-model-invocation: true
+model: sonnet
 ---
 
 Run a **retrospective on the nxv-devkit kit**: how well its commands, skills, agents, scripts and

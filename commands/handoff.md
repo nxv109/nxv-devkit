@@ -2,6 +2,8 @@
 description: Compact the current session into a handoff document a fresh agent can pick up. A script redacts secrets and personal data before the file is written and never overwrites an existing file without --force; nothing the session did not establish is written as fact.
 argument-hint: "[what the next session will be used for] [--output PATH] [--force]"
 disable-model-invocation: true
+model: sonnet
+effort: low
 ---
 
 Write a handoff document summarising the current session so a fresh agent can continue the work.

@@ -3,6 +3,7 @@ name: ui-reviewer
 description: Product design reviewer for web UI. Judges a page or a PR's pages from what the browser shows - interaction states, responsive layout from 360 to 1920 px, visual polish, WCAG 2.2 AA, edge cases and console health - and returns findings ranked Blocker / High / Medium / Nit, each backed by a screenshot, a measured value or a console line. Use after a UI audit in nxv:test-pr-e2e, or when asked to review a page, screen or PR for layout, responsiveness or accessibility.
 disallowedTools: ["Write", "Edit", "NotebookEdit"]
 model: sonnet
+effort: medium
 ---
 
 # UI Reviewer

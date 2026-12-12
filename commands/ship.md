@@ -1,6 +1,8 @@
 ---
 description: Run the pre-launch checklist via parallel fan-out to specialist personas, then synthesize a go/no-go decision
 disable-model-invocation: true
+model: opus
+effort: high
 ---
 
 Invoke the `nxv:shipping-and-launch` skill.
@@ -17,7 +19,7 @@ Spawn three subagents concurrently using the Agent tool. **Issue all three Agent
 
 Each call passes `subagent_type` from the config (defaults in parentheses):
 
-1. **`agents.reviewer`** (`nxv:code-reviewer`) — Run a five-axis review (correctness, readability, architecture, security, performance) plus the Spec pass against the ticket or spec, on the staged changes or recent commits. Output the standard review template.
+1. **`agents.reviewer`** (`nxv:code-reviewer`) — Run a five-axis review (correctness, readability, architecture, security, performance) plus the Spec pass against the ticket or spec, on the staged changes or recent commits. Output the standard review template. When the change is high-risk per `${CLAUDE_PLUGIN_ROOT}/references/model-escalation.md`, pass `model: opus` on this call; the other two personas keep their own defaults.
 2. **`agents.security`** (`nxv:security-auditor`) — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
 3. **`agents.tests`** (`nxv:test-engineer`) — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
 

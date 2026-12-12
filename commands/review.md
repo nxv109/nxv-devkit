@@ -29,7 +29,9 @@ its own `## Spec` heading (see the skill). Match the diff against the smell base
 Run the floor guard the skill describes (Step 2) and report its findings under Correctness.
 
 Categorize findings as Critical, Required, Optional, or Nit, each with its verdict (Confirmed or
-Plausible) and an ID (`C1`, `R1`…).
+Plausible) and an ID (`C1`, `R1`…). The ID, the severity word and the verdict sit on the finding's
+own line: `C1 src/users.js:10: Critical Confirmed: <what>. <fix>.` Group them under headings if you
+like, but a heading or a bold line above the finding does not replace the severity word on it.
 Output a structured review with specific file:line references and fix recommendations, opening
 with "In short" per `${CLAUDE_PLUGIN_ROOT}/references/plain-writing.md`. Keep each finding short;
 security, data-loss and architectural findings get full sentences per its "When short is not enough".

@@ -2,6 +2,7 @@
 description: Turn a vague customer requirement into an agreed requirement brief before any spec
 argument-hint: "<the requirement: pasted text, file paths or links> | update"
 disable-model-invocation: true
+model: opus
 ---
 
 Invoke the `nxv:requirement-discovery` skill.

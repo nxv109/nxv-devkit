@@ -1,6 +1,8 @@
 ---
 description: Analyze a QA bug before fixing — understanding, scope, spec cross-check, fix proposal. Stop and wait for sign-off, do NOT write code.
 argument-hint: "<pasted bug | ticket id | GitHub issue (URL · owner/repo#N · alias#N) | short description> [screen:<code>]"
+model: opus
+effort: high
 ---
 
 Bug analysis — **NOT FIXING YET, analysis only**.

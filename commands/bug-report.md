@@ -1,6 +1,8 @@
 ---
 description: Write the fix report for QA — Cause · Solution · Impact range · PR. Bullets, short, no mention of code. Post it to the ticket (Redmine / GitHub issue).
 argument-hint: "<PR link | branch | ticket id | fix description> [ticket:<ticket id | GitHub issue>] [screen:<code>]"
+model: sonnet
+effort: low
 ---
 
 Write the **fix report for QA** after the bug is fixed, then post it to the ticket. The reader is

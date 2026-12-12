@@ -2,6 +2,8 @@
 description: Generate a team-readable AIDD flow document (default docs/aidd-flow.md) from this kit's commands and the project's config - main flow, bug flow, change-request flow, who signs off where. Never overwrites an existing file without --force.
 argument-hint: "[--output PATH] [--force]"
 disable-model-invocation: true
+model: sonnet
+effort: low
 ---
 
 Write one document that tells a team how AI-driven development (AIDD) runs in this project with

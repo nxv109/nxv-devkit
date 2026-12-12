@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- `/nxv:model-advice`: check the `model` and `effort` of commands, skills and agents (the kit's
+  own or a project's `.claude/` copies) against the rules in `references/model-and-effort.md`, and
+  propose fixes in one table. Flags a `model:` on a skill Claude invokes itself (no effect), a
+  cheaper model on work whose difficulty changes with no escalation path, and an `effort: medium`
+  that repeats the default. Changes only the `model:` / `effort:` lines, after an explicit yes.
+- Model choice: every command now sets its own `model:` for the turn that runs it, instead of
+  following the session. Opus for `/nxv:plan`, `/nxv:cr`, `/nxv:bug-analyze`, `/nxv:spec`,
+  `/nxv:discover` and `/nxv:ship` (a wrong plan, analysis or ship decision spoils everything
+  after it); sonnet for `/nxv:build`, `/nxv:test`, `/nxv:review`, `/nxv:code-simplify`,
+  `/nxv:webperf`, `/nxv:bug-report`, `/nxv:handoff`, `/nxv:aidd-doc` and `/nxv:retro`. Follow-up
+  messages go back to the session model.
+- Model escalation: work that is hard moves to a subagent on opus while the rest of the command
+  stays on its default, so the cheaper model is no cap. `/nxv:review` and the reviewer in
+  `/nxv:ship` use a `nxv:code-reviewer` subagent when the change touches a sensitive area or
+  spans about 5 files or more; `/nxv:test` has an opus subagent diagnose a hard bug (read-only,
+  its hypotheses feed Prove-It); `/nxv:build` has one implement a task that touches a sensitive
+  area or is still red after two attempts. The triggers live in `references/model-escalation.md`.
+- Effort: agents set `effort:` next to their `model:` where it differs from the medium default —
+  `security-auditor` xhigh; `code-reviewer`, `ui-reviewer` and `web-performance-auditor` high
+  (thoroughness, not a stronger model, is what finds more in a review or an audit);
+  `code-context-reader` low. `test-engineer` keeps the default.
+  Commands set it only where it differs from the models' medium default: `/nxv:plan` xhigh;
+  `/nxv:cr`, `/nxv:bug-analyze`, `/nxv:ship` and `/nxv:review` high; `/nxv:bug-report`,
+  `/nxv:handoff` and `/nxv:aidd-doc` low. It covers the turn that runs the command, and the
+  `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides it.
 - `/nxv:aidd-doc`: generate one document that tells a team how AI-driven development runs in the
   project with this kit — the flow at a glance (Mermaid plus a step table), which command for which
   situation, duties per role (Dev, QA, BA / PM), where the AI stops and what it never does alone,

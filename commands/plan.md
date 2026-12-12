@@ -1,6 +1,8 @@
 ---
 description: Break work into small verifiable tasks with acceptance criteria and dependency ordering
 disable-model-invocation: true
+model: opus
+effort: xhigh
 ---
 
 Invoke the `nxv:planning-and-task-breakdown` skill.

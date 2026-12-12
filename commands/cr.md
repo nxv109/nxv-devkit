@@ -1,6 +1,8 @@
 ---
 description: Analyze a change request (CR) against the current spec — before → after, impact on code, tests and data, size. Stop for sign-off, then update the spec and hand over to /nxv:test or /nxv:plan. Writes no code.
 argument-hint: "<pasted CR | ticket id | GitHub issue (URL · owner/repo#N · alias#N) | file or link | short description> [screen:<code>]"
+model: opus
+effort: high
 ---
 
 Change request analysis — **NO CODE in this command**. The spec changes only after the user's yes.

@@ -55,6 +55,7 @@ that held up in day-to-day use.
 | `/nxv:handoff` | Compact the session into a handoff document for a fresh agent (system temp dir by default); a script redacts secrets and personal data before writing and refuses to overwrite an existing file without `--force`; gaps read `Not captured in this session` instead of a guess |
 | `/nxv:aidd-doc` | Generate a team-readable AIDD flow document (`docs/aidd-flow.md` by default) from the kit's commands and the project's config: main flow, bug flow, change-request flow, where each role signs off; reads the facts at run time and refuses to overwrite an existing file without `--force` |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
+| `/nxv:model-advice` | Check the `model` and `effort` of commands, skills and agents against `references/model-and-effort.md` and propose fixes; flags a `model:` that has no effect and cheap-model work with no escalation path; edits frontmatter only after a yes |
 
 Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,
 record the decision), `spec-driven-development`, `planning-and-task-breakdown`,

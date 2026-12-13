@@ -50,8 +50,8 @@ third_party_licenses/mattpocock-skills-MIT.txt:
               code-review-and-quality (Spec axis — from code-review),
               planning-and-task-breakdown (expand–migrate–contract, blocking edges — from to-tickets),
               test-driven-development (agreed seams, tautological tests — from tdd),
-              spec-driven-development (grilling rounds)
-  commands/   spec.md, bug-analyze.md (grilling rounds, hypotheses), test.md (PR body),
+              spec-driven-development (grilling rounds), create-pr (PR body — from pr)
+  commands/   spec.md, bug-analyze.md (grilling rounds, hypotheses),
               review.md (Spec axis), handoff.md (from handoff; redaction script,
               overwrite refusal and no-fabrication rules added)
   agents/     code-reviewer.md (smell baseline)

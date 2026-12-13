@@ -75,6 +75,7 @@ Node ≥ 20.12 and pnpm):
 | `nxv:prepare-release-pr` | Opens the release PRs: head → staging / develop, head → a new `release_vX.Y.Z` cut from production (version proposed from the diff), release branch → production |
 | `nxv:review-release-pr` | Runs the FE / BE pre-release checklist on production...head and writes the result table into the PR |
 | `nxv:create-release-tag` | Creates the tag and GitHub release after the merge into production, notes from a template |
+| `nxv:create-pr` | Opens a pull request for the current change (branch, commit, push, body from the PR template with Summary, Evidence, Merge Danger and the ticket); screenshots are attached by the user |
 
 | `nxv:test-pr-e2e` | Checks a frontend PR in a real browser (staging or a local build of its head), records a video and a screenshot per item, optionally audits the changed pages for layout and accessibility at five widths (`pnpm ui-audit`), and drafts the PR comment; creates the local Playwright workspace from a template when the project has none (`e2e:` section) |
 

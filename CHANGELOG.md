@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `/nxv:setup`: create the project's `.claude/nxv-devkit.yml` without hand-copying the sample. It
+  reads the repo (remotes, spec / plan / requirement folders, glossary), asks once, shows the
+  file and writes it only after a yes, with only the keys that differ from the defaults. Refuses
+  to overwrite an existing file without `--force`; never commits.
 - Forks: when a remote named `upstream` exists, `base_branch` now defaults to its default branch
   (`upstream/HEAD`, then `upstream/main`, then `upstream/develop`) instead of `origin/HEAD`, so the
   diff scope and merge base follow the repo that receives the PR. New key `pr.repo` names that

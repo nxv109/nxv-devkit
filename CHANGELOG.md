@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `nxv:create-release-issue`: create the GitHub issue that runs a Production release instead of
+  a release note spreadsheet. Input: the repo to create it in, and a scope issue (its task list)
+  or a list of issues. It asks the release date (`YYYY-MM-DD` in the title and body), finds the
+  release PRs, puts each issue in or out of the release from their "Included PRs", and creates
+  one issue artifact per part: Target list (Migration / data and Client approval boxes), a PR
+  checklist per release PR, and Production deploy, Operation finish and Rollback per site, with
+  the order taken from the deploy notes. Preview first; a re-run adds only the missing
+  artifacts. New keys `release.issue.title`, `release.issue.approval_label`,
+  `release.checklists.release_checks`, `release.templates.release_issue`. The BE checklist's Merge Commit
+  Review and Sensitive Data items now have an `- OK:` line.
 - `/nxv:setup`: create the project's `.claude/nxv-devkit.yml` without hand-copying the sample. It
   reads the repo (remotes, spec / plan / requirement folders, glossary), asks once, shows the
   file and writes it only after a yes, with only the keys that differ from the defaults. Refuses

@@ -69,7 +69,7 @@ e2e:                              # optional; nxv:test-pr-e2e
       dev_env: {NEXTAUTH_URL: "{origin}"}
       stg_hosts: ["stg-*.example.com"]
 
-release:                          # optional; nxv:prepare-release-pr, review-release-pr, create-release-tag
+release:                          # optional; nxv:prepare-release-pr, review-release-pr, create-release-tag, create-release-issue
   production_branch: master
   release_branch: release_v       # release branch = release_vX.Y.Z
   head_prefix: feature.weekly-    # bare YYYYMMDD head = feature.weekly-YYYYMMDD
@@ -87,4 +87,6 @@ release:                          # optional; nxv:prepare-release-pr, review-rel
     be: .claude/release/be-checklist.md
   templates:
     pr_body: .claude/release/pr-body-template.md
+  issue:                          # nxv:create-release-issue
+    title: "[OPERATION][Weekly] Release $date"
   process_notes: .claude/release/process-notes.md

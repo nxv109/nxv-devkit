@@ -62,7 +62,8 @@ A change touching several layers is handled per layer; files matching no layer u
 
 ### `release`
 
-Used by `nxv:prepare-release-pr`, `nxv:review-release-pr` and `nxv:create-release-tag`. Their
+Used by `nxv:prepare-release-pr`, `nxv:review-release-pr`, `nxv:create-release-tag` and
+`nxv:create-release-issue`. Their
 scripts read this section themselves (Python 3.9; parsing YAML needs PyYAML, else `ruby`). A key
 of the wrong type is reported on stderr and replaced by its default; a target without a valid
 `repo` stops the script. Relative paths are relative to the project root.
@@ -81,9 +82,13 @@ of the wrong type is reported on stderr and replaced by its default; a target wi
 | `release.major_dependencies` | Dependencies whose major upgrade means a MAJOR release (`rails`) | `[]` |
 | `release.targets.<key>` | `repo` (`owner/name`, required), `side` (`fe` / `be`), `stack` (`node` / `rails`: which diff hints run), `staging` (list of branches standing for `staging_branch`) | the project's own GitHub repo (from `git remote`) |
 | `release.groups.product` / `.site` | For keys named `<product>-<site>`: names that expand to several products or sites (`both: [web, api]`) | `{}` |
-| `release.checklists.fe` / `.be` | Pre-release checklist per side; its `## N. Name` headings are the items | the plugin's `skills/review-release-pr/defaults/` |
+| `release.checklists.fe` / `.be` | Pre-release checklist per side; its `## N. Name` headings are the items, each `- OK:` line their "OK when" in the release issue | the plugin's `skills/review-release-pr/defaults/` |
+| `release.checklists.release_checks` | Release checks of each PR checklist in the release issue, after the pre-release checklist: `## BE` / `## FE`, one `- Name: OK when` line each | `skills/create-release-issue/defaults/release-checks.md` |
 | `release.templates.pr_body` | Release PR body (`$facts $included $not_included $checklist $migrations`) | `skills/prepare-release-pr/defaults/pr-body-template.md` |
 | `release.templates.release_notes` | GitHub release notes (`$kind $date $source $level $previous_version $version $changes $release_pr $migrations $env_changes $compare_url`) | `skills/create-release-tag/defaults/release-notes-template.md` |
+| `release.templates.release_issue` | Body of the release issue (`$date $scope $release_prs $tick $artifacts`) | `skills/create-release-issue/defaults/release-issue-body.md` |
+| `release.issue.title` | Title of the release issue; must contain `$date` (written `YYYY-MM-DD`) | `[OPERATION] Release $date` |
+| `release.issue.approval_label` | Heading of the Target list's approval boxes | `Client approval` |
 | `release.process_notes` | Markdown with the team's own release rules (approvers, release day, rule numbers, past versions, warning wording); the skills read it and let it win over their generic text | none |
 
 ### `e2e`

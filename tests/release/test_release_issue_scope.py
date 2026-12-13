@@ -1,0 +1,169 @@
+"""create-release-issue: reading the scope and deciding what is in the release."""
+import unittest
+
+from helpers import multi_repo_settings, use_scripts
+
+use_scripts("create-release-issue")
+import release_scope as rs  # noqa: E402
+import scope_refs  # noqa: E402
+
+CFG = multi_repo_settings()
+SCOPE = """Release day: 2026-12-10.
+
+### Schedule
+
+- 12/4: open the PRs
+  - #900 is not part of the release
+- release PRs: acme/shop-api#50, acme/shop-web#60
+
+### shop-api
+
+- [ ] acme/shop-api#11 -> acme/shop-api#12 (migration)
+  - #1
+  - #2
+- [x] acme/shop-api#13
+  - #1
+- [ ] acme/shop-api#14 (bump a gem, no issue)
+
+### Deferred to 12/17
+
+- #3 waits
+"""
+
+
+def issue(title="Fix", milestone=None):
+    return {"kind": "issue", "title": title, "state": "OPEN", "url": "u", "milestone": milestone}
+
+
+def pr(head="feat", base="develop", files=(), body="", truncated=False):
+    return {"kind": "pr", "title": "PR " + head, "state": "MERGED", "url": "u", "merged": True, "draft": False,
+            "base": base, "head": head, "body": body, "files": list(files), "files_truncated": truncated}
+
+
+class RefsTest(unittest.TestCase):
+    def test_bare_qualified_and_url_refs_in_order_without_duplicates(self):
+        text = "see #4, acme/shop-api#5 and https://github.com/acme/blog-api/pull/6 then #4 again"
+        self.assertEqual(scope_refs.refs_in(text, "acme/ops"),
+                         ["acme/ops#4", "acme/shop-api#5", "acme/blog-api#6"])
+
+    def test_ref_right_after_non_ascii_text_keeps_its_repo_name(self):
+        text = "公式サイトのacme/shop-web#7と一緒"
+        self.assertEqual(scope_refs.refs_in(text, "acme/ops"), ["acme/shop-web#7"])
+
+    def test_link_label_is_not_a_ref_of_the_scope_repo(self):
+        self.assertEqual(scope_refs.refs_in("- [ ] [#12](https://github.com/other/repo/issues/12)", "acme/ops"),
+                         ["other/repo#12"])
+
+    def test_anchor_and_heading_hashes_are_not_refs(self):
+        self.assertEqual(scope_refs.refs_in("## 2. Item, color #fff, page#top, x##9", "acme/ops"), [])
+
+    def test_repo_and_issue_inputs(self):
+        self.assertEqual(scope_refs.parse_repo("https://github.com/acme/ops/"), "acme/ops")
+        self.assertEqual(scope_refs.parse_repo("acme/ops.git"), "acme/ops")
+        self.assertEqual(scope_refs.parse_ref("https://github.com/acme/ops/issues/42"), "acme/ops#42")
+        for bad in ("ops", "https://gitlab.com/a/b/c"):
+            with self.assertRaises(ValueError):
+                scope_refs.parse_repo(bad)
+        for bad in ("#42", "acme/ops", "acme/ops#1 acme/ops#2"):
+            with self.assertRaises(ValueError):
+                scope_refs.parse_ref(bad)
+
+    def test_only_task_items_count_with_their_sub_lines(self):
+        items = scope_refs.task_items(SCOPE, "acme/ops")
+        self.assertEqual([i["refs"] for i in items], [
+            ["acme/shop-api#11", "acme/shop-api#12", "acme/ops#1", "acme/ops#2"],
+            ["acme/shop-api#13", "acme/ops#1"], ["acme/shop-api#14"]])
+        self.assertEqual({i["section"] for i in items}, {"shop-api"})
+
+    def test_date_candidates_keep_the_order_of_the_texts(self):
+        found = scope_refs.date_candidates(["Weekly release (20261210)", "Release 20261217", "on 2026/12/10, 2026-13-01"])
+        self.assertEqual(found, ["2026-12-10", "2026-12-17"])
+
+
+class ReleaseTest(unittest.TestCase):
+    def fetched(self):
+        return {"acme/shop-api#50": pr("release_v8.17.4", "master", body=(
+                    "## Included PRs\n- #11 a\n- #12 b\n- acme/shop-api#13 c\n\n### Not included\n- #14 d\n\n"
+                    "## Deploy notes\n<!-- order -->\n1. Run #11 first\n\n## DB migration & rollback\nRedeploy 8.17.3")),
+                "acme/shop-api#51": pr("release_v8.18.0", "master"),
+                "acme/shop-web#60": pr("release_v1.2.2", "master", body="## Included PRs\n- #61"),
+                "acme/shop-web#61": pr("feat-61"),
+                "acme/shop-api#11": pr("feat-11", files=["db/migrate/1_add.rb", "app/x.rb"]),
+                "acme/shop-api#12": pr("feat-12", files=["lib/tasks/fill.rake"], truncated=True),
+                "acme/shop-api#13": pr("feat-13"), "acme/shop-api#14": pr("feat-14"),
+                "acme/shop-api#15": pr("feature.weekly-20261210", "staging"),
+                "acme/shop-api#16": dict(pr("feat-16"), state="OPEN", merged=False),
+                "acme/ops#1": issue("Fix login #9"), "acme/ops#2": issue(), "acme/ops#3": issue()}
+
+    def test_mentioned_release_pr_wins_over_a_newer_open_one(self):
+        chosen, warnings = rs.pick_release_prs(CFG, self.fetched(), ["acme/shop-api#50", "acme/shop-api#11"],
+                                               ["acme/shop-api#51", "acme/shop-web#60"])
+        self.assertEqual(chosen, {"acme/shop-api": "acme/shop-api#50", "acme/shop-web": "acme/shop-web#60"})
+        self.assertEqual(warnings, [])
+
+    def test_two_mentioned_release_prs_keep_the_highest_and_warn(self):
+        chosen, warnings = rs.pick_release_prs(CFG, self.fetched(), ["acme/shop-api#50", "acme/shop-api#51"], [])
+        self.assertEqual(chosen["acme/shop-api"], "acme/shop-api#51")
+        self.assertEqual(len(warnings), 1)
+
+    def test_release_info_reads_the_sections_of_the_body(self):
+        info = rs.release_info(CFG, "acme/shop-api#50", self.fetched()["acme/shop-api#50"])
+        self.assertEqual(info["included"], ["acme/shop-api#11", "acme/shop-api#12", "acme/shop-api#13"])
+        self.assertEqual((info["version"], info["key"], info["side"]), ("v8.17.4", "shop-api", "be"))
+        self.assertEqual(info["deploy"], "1. Run #11 first")
+        self.assertEqual(info["rollback"], "Redeploy 8.17.3")
+        self.assertEqual(rs.release_info(CFG, "acme/shop-web#60", self.fetched()["acme/shop-web#60"])
+                         ["missing_sections"], ["deploy", "rollback"])
+
+    def rows(self):
+        fetched = self.fetched()
+        items = scope_refs.task_items(SCOPE, "acme/ops") + [{"section": None, "refs": ["acme/ops#3", "acme/shop-api#15"]},
+                                                         {"section": None, "refs": ["acme/ops#2", "acme/shop-api#16"]}]
+        release = {"acme/shop-api": rs.release_info(CFG, "acme/shop-api#50", fetched["acme/shop-api#50"])}
+        rows = rs.build_rows(items, fetched, skip={"acme/shop-api#50"})
+        return {r["key"]: r for r in rs.classify(CFG, rows, release, fetched)}
+
+    def test_an_issue_in_two_items_is_one_row_with_all_their_prs(self):
+        rows = self.rows()
+        self.assertEqual(list(rows), ["acme/ops#1", "acme/ops#2", "acme/shop-api#14", "acme/ops#3"])
+        self.assertEqual(rows["acme/ops#1"]["related"], ["acme/shop-api#11", "acme/shop-api#12", "acme/shop-api#13"])
+        self.assertEqual(rows["acme/ops#1"]["prs_open_outside"], [])
+        self.assertEqual(rows["acme/ops#2"]["prs_open_outside"], ["acme/shop-api#16"])
+
+    def test_in_release_from_included_prs_and_migrations_from_files(self):
+        rows = self.rows()
+        one = rows["acme/ops#1"]
+        self.assertTrue(one["in_release"])
+        self.assertEqual(one["sides"], ["be"])
+        self.assertEqual(one["migrations"], {"acme/shop-api#11": ["db/migrate/1_add.rb"],
+                                             "acme/shop-api#12": ["lib/tasks/fill.rake"]})
+        self.assertEqual(one["files_truncated"], ["acme/shop-api#12"])
+
+    def test_pr_without_issue_is_its_own_row_and_container_prs_do_not_count(self):
+        rows = self.rows()
+        self.assertFalse(rows["acme/shop-api#14"]["in_release"])
+        self.assertEqual(rows["acme/shop-api#14"]["prs_other"], ["acme/shop-api#14"])
+        self.assertEqual(rows["acme/ops#3"]["prs_in_release"] + rows["acme/ops#3"]["prs_other"], [])
+        self.assertEqual(rows["acme/ops#3"]["sides"], [])
+
+
+class SitesTest(unittest.TestCase):
+    def release(self, *keys):
+        return {CFG["targets"][k]["repo"]: {"key": k, "side": CFG["targets"][k]["side"]} for k in keys}
+
+    def test_each_fe_site_lists_the_api_of_its_product_even_when_shared(self):
+        sites = rs.build_sites(CFG, self.release("shop-api", "shop-as", "shop-fc", "blog-api"))
+        self.assertEqual(sites, [
+            {"name": "shop-as", "fe": "acme/shop-web", "be": ["acme/shop-api"]},
+            {"name": "shop-fc", "fe": "acme/shop-fan", "be": ["acme/shop-api"]},
+            {"name": "blog-api", "fe": None, "be": ["acme/blog-api"], "unknown_side": None}])
+
+    def test_repo_outside_the_targets_is_a_site_with_unknown_side(self):
+        release = dict(self.release("blog-as"), **{"acme/tool": {"key": None, "side": None}})
+        sites = rs.build_sites(CFG, release)
+        self.assertEqual(sites[0], {"name": "blog-as", "fe": "acme/blog-web", "be": []})
+        self.assertEqual(sites[1]["unknown_side"], "acme/tool")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -51,7 +51,10 @@ why the change was made.
 
 Show the change working, as a before and after:
 
-- **Screenshot or video** — best, for anything visual. Use the files from the verify step.
+- **Screenshot or video** — best, for anything visual. Use the files from the verify step. The
+  agent cannot upload them: keep the Evidence line as text and add `Screenshot: attach <file name>
+  here`; the user attaches the file on GitHub and deletes that line. Never write a local path or
+  an image link to a local file.
 - **Test run** — next best: the Prove-It test failing before the fix and passing after, named as
   it is in the code, with the command that ran it.
 - **Output** — console or API output before and after.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `nxv:create-pr`: the PR flow that lived inside `/nxv:test` is now its own skill, so a plain
+  "open a PR" request gets the same body as `/nxv:test` (`references/pr-body-template.md`: Summary
+  as the smallest visual, Evidence before / after, Merge Danger, ticket link), the post-text check
+  and an English title and body. `/nxv:test` calls it when `pr.skill` is not set. It cannot upload
+  screenshots: the body carries a `Screenshot: attach <file>` line per image, and the reply lists
+  the files with their full paths for the user to attach.
 - `/nxv:model-advice`: check the `model` and `effort` of commands, skills and agents (the kit's
   own or a project's `.claude/` copies) against the rules in `references/model-and-effort.md`, and
   propose fixes in one table. Flags a `model:` on a skill Claude invokes itself (no effect), a

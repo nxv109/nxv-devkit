@@ -29,10 +29,8 @@ The code and its tests already exist, committed task by task. Do not write tests
      needed".
    - Nothing user-visible (backend-only, no UI) → skip verify, record "not verified: no UI", go
      to "3. Create the PR".
-4. **Create the PR:** the commits are already made — do not commit again. `HEAD` on the default
-   branch → create the branch at `HEAD` and push it; leave the local default branch as it is and
-   tell the user it is ahead of its remote. The PR covers every task in the range; Evidence lists
-   the verify screenshots and the tests the tasks added.
+4. **Create the PR:** the commits are already made, so step 3 commits nothing. The PR covers
+   every task in the range; Evidence lists the verify screenshots and the tests the tasks added.
 5. "4. Report the fix" does not apply.
 
 ## TDD loop
@@ -127,17 +125,11 @@ Agreed → once per repo with changes (`repos` lists them in a multi-repo layout
 
 - **`pr.skill` set** → invoke it via the `Skill` tool with `pr.args` filled in: `{ticket}` = the
   ticket id, `{repo}` = the repo alias or dir, `{type}` = `fix` for a bug, else the change type.
-- **Not set** → generic flow, following the project's own branch / commit / PR conventions
-  (CLAUDE.md, CONTRIBUTING) when they exist:
-  1. On the default branch → create a branch (`fix/<ticket>-<slug>` for a bug, `feat/…` otherwise).
-  2. Stage only the files this change touched — never `git add -A`.
-  3. Commit with a message per `${CLAUDE_PLUGIN_ROOT}/references/commit-message.md` that carries the ticket id.
-  4. Push, then `gh pr create --base <base_branch> --title "<type>(<ticket>): <title>" --body-file <file>`;
-     the body follows `${CLAUDE_PLUGIN_ROOT}/references/pr-body-template.md` — Summary as the
-     smallest visual of the change, Evidence before / after (the step 2 screenshots and the
-     Prove-It test red → green), Merge Danger (one-way or two-way door, blast radius) — and
-     links the ticket. Before creating the PR, run the post-text check on the body file
-     (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`) and fix every FAIL.
+- **Not set** → invoke `nxv:create-pr` via the `Skill` tool with the same `args` shape as
+  `pr.args`'s default (`{ticket} {repo} {type}`). It branches, commits, pushes, writes the body
+  from `${CLAUDE_PLUGIN_ROOT}/references/pr-body-template.md` and runs the post-text check. Hand it
+  the evidence in the conversation: the step 2 screenshots and the Prove-It test red → green.
+  It does not upload screenshots; its reply lists the files the user still attaches.
 
 PR title and body are always in English, whatever `language` says; when `pr.skill` opens the PR,
 check its text and rewrite it in English with `gh pr edit` if it is not.

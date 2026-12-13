@@ -2,6 +2,7 @@
 name: create-release-issue
 description: Create the GitHub issue that runs a Production release - title "[OPERATION] Release YYYY-MM-DD" (release.issue.title), a short body, and one issue Artifact per part (Target list with Migration / data and Client approval boxes, a PR checklist per release PR, Production deploy, Operation finish and Rollback per site), so the team ticks each step on the issue itself. Takes the repo to create the issue in and either one scope issue whose task list names the release items or a list of issues; asks the release date, shows a preview, creates nothing before a yes. Use whenever the user wants a release issue, release note issue, release checklist issue or operation issue for a release, e.g. "create the release issue", "make the release note for this release", "release checklist issue from the scope issue" - even if they never say "skill". Not for release PRs (prepare-release-pr), the pre-release review (review-release-pr) or tags (create-release-tag).
 argument-hint: "<repo-url> <scope-issue-url | issue urls...>"
+disable-model-invocation: true
 ---
 
 # Create release issue

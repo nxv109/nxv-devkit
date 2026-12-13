@@ -2,6 +2,7 @@
 name: create-release-tag
 description: Create the git tag and GitHub release of a project's repos (one repo, or the targets under `release:` in .claude/nxv-devkit.yml) after a release reached the production branch - tag X.Y.Z with the project's prefix on the exact production commit, title "Release vX.Y.Z", notes from a template (summary, changes grouped by type, deploy PR and approvers, migrations, env changes, rollback), label Latest, then Publish or Save draft. Covers both a merged release branch → production PR and hotfix PRs merged straight into production (next PATCH suggested). Shows a preview per repo before creating anything. Use whenever the user wants to tag a release, create or draft a GitHub release, write release notes, or finish a release after the merge into production, e.g. "create the release tag", "tag it after the release", "create a GitHub release", "tag api", "write the release notes", "publish release" — even if they never say "skill".
 argument-hint: "[targets] [version]"
+disable-model-invocation: true
 ---
 
 # Create release tag

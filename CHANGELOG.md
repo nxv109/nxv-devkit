@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Commands `/nxv:release-pr`, `/nxv:release-review`, `/nxv:release-tag` and `/nxv:release-issue`
+  run `prepare-release-pr`, `review-release-pr`, `create-release-tag` and `create-release-issue`.
+  The four skills now set `disable-model-invocation: true`: they run only when the user starts
+  them, never on a plain request. `prepare-release-pr` reads the `review-release-pr` file for its
+  checklist step instead of calling it as a skill. The four evals that checked these skills fire
+  on a plain request are removed.
 - `nxv:create-release-issue`: create the GitHub issue that runs a Production release instead of
   a release note spreadsheet. Input: the repo to create it in, and a scope issue (its task list)
   or a list of issues. It asks the release date (`YYYY-MM-DD` in the title and body), finds the

@@ -2,6 +2,7 @@
 name: prepare-release-pr
 description: Prepare the release PRs of a project's repos (one repo, or the targets under `release:` in .claude/nxv-devkit.yml). Arguments in order - base branch (optional), head branch (the branch to release), targets. No base - propose MAJOR / MINOR / PATCH from the diff against production, confirm per repo, cut release_vX.Y.Z from production and open head → release branch. With a base (staging, develop) - open head → base, no version step. Head is a release branch or `release` - open release branch → production. Each PR carries the release checklist. Use whenever the user wants to prepare, cut or open a release branch or release PR, or the weekly branch PR into staging or develop, e.g. "open the release PR", "prepare the release", "cut release_v", "open the weekly PR into staging", "open release_v into master", "release PR to master", "release api", "release all" — even if they never say "skill". Not for a go / no-go review (shipping-and-launch) or tagging after the merge (nxv:create-release-tag).
 argument-hint: "[base_branch] [head_branch | release] [targets]"
+disable-model-invocation: true
 ---
 
 # Prepare release PR
@@ -21,8 +22,7 @@ frontend targets, BE for APIs), run on `<production>...<head>` just before the P
 inside one PR body template. The skill never edits the body of a PR that already exists; that is
 review-release-pr's Step 4, and only with the user's go-ahead.
 
-Everything runs through `gh` against GitHub, never against a local checkout (local tags are often
-stale).
+Everything runs through `gh` against GitHub, never a local checkout (local tags are often stale).
 
 ## Project settings
 
@@ -125,9 +125,9 @@ was skipped by the user before Step 4 starts.
 
 ## Step 4 — Run the checklist (every flow)
 
-For each `ready` object, run `nxv:review-release-pr` on its head before anything is created:
-side FE for targets with `side: fe`, BE for `side: be` (do not ask; a target without a side: ask
-once), its Steps 1–3 with `--head`:
+For each `ready` object, before anything is created, run `nxv:review-release-pr` on its head: read
+`${CLAUDE_PLUGIN_ROOT}/skills/review-release-pr/SKILL.md` (not a Skill tool call), side FE for `side: fe`,
+BE for `side: be` (never ask; no side: ask once), its Steps 1–3 with `--head`:
 
 ```bash
 python3 $R/collect-review-context.py BE shop-api --head feature.weekly-20261119

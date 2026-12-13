@@ -57,6 +57,10 @@ that held up in day-to-day use.
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
 | `/nxv:model-advice` | Check the `model` and `effort` of commands, skills and agents against `references/model-and-effort.md` and propose fixes; flags a `model:` that has no effect and cheap-model work with no escalation path; edits frontmatter only after a yes |
 | `/nxv:setup` | Create the project's `.claude/nxv-devkit.yml`: reads the repo for the values it can (base branch, tracker, spec and plan folders, glossary), asks once, shows the file, writes it only after a yes and only with keys that differ from the defaults; refuses to overwrite without `--force` |
+| `/nxv:release-pr` | Open the release PRs (runs `nxv:prepare-release-pr`) |
+| `/nxv:release-review` | Run the FE / BE pre-release checklist on release PRs (runs `nxv:review-release-pr`) |
+| `/nxv:release-tag` | Tag and publish the GitHub release after the merge into production (runs `nxv:create-release-tag`) |
+| `/nxv:release-issue` | Create the issue that runs a Production release (runs `nxv:create-release-issue`) |
 
 Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,
 record the decision), `spec-driven-development`, `planning-and-task-breakdown`,
@@ -70,6 +74,9 @@ SessionStart hook suggests it once when the project has none — opt out with
 Release and PR-check skills (driven by the `release:` and `e2e:` sections of the project config;
 they need Python 3 and `gh`, plus PyYAML or `ruby` to read the YAML; `test-pr-e2e` also needs
 Node ≥ 20.12 and pnpm):
+
+The four release skills run only when you start them (`/nxv:release-*` above, or the skill's own
+`/nxv:<skill>`); Claude never starts them on its own, since each one writes to GitHub.
 
 | Skill | What it does |
 |-------|--------------|

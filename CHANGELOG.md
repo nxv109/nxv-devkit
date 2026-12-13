@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Forks: when a remote named `upstream` exists, `base_branch` now defaults to its default branch
+  (`upstream/HEAD`, then `upstream/main`, then `upstream/develop`) instead of `origin/HEAD`, so the
+  diff scope and merge base follow the repo that receives the PR. New key `pr.repo` names that
+  repo; when it is not the repo the branch is pushed to, `nxv:create-pr` runs
+  `gh pr create --repo <pr.repo> --head <push-owner>:<branch>`.
+- Review: `nxv:code-reviewer` lists, on one `Searched:` line, what it read or searched for every axis
+  with no finding, so "no issues" can be checked (`references/orchestration-patterns.md`). The
+  `/nxv:review` brief for the opus reviewer is now the diff command, the spec path and a pointer to
+  `nxv:code-review-and-quality` instead of a copy of the axes and the format.
+
 - `nxv:create-pr`: the PR flow that lived inside `/nxv:test` is now its own skill, so a plain
   "open a PR" request gets the same body as `/nxv:test` (`references/pr-body-template.md`: Summary
   as the smallest visual, Evidence before / after, Merge Danger, ticket link), the post-text check

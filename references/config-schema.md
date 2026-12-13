@@ -21,7 +21,7 @@ of the working directory). The plugin itself holds no project values.
 | `language` | Language for replies and for reports written to QA / tickets | the user's language |
 | `glossary` | Path to a terms glossary; when set, follow it for every technical / UI / domain term | none — keep technical / UI / domain terms in their original form (usually English) |
 | `suggest_claude_md` | `false` stops the session-start note that suggests a CLAUDE.md when the project has none (`nxv:project-claude-md`) | `true` |
-| `base_branch` | Branch that changes are compared against | `origin/HEAD`, then `main`, then `develop` |
+| `base_branch` | Branch that changes are compared against | the `upstream` remote's default branch (`upstream/HEAD`, then `upstream/main`, then `upstream/develop`) when a remote named `upstream` exists; else `origin/HEAD`, then `main`, then `develop` |
 | `requirements.path` | Where a project's requirement brief lives (`/nxv:discover`). Placeholder: `{slug}` | `docs/requirements/{slug}/brief.md` |
 | `spec.path` | Where a spec lives. Placeholders: `{screen}` (screen / feature code), `{slug}` | `docs/specs/{slug}/spec.md` |
 | `spec.screen_id` | Regex for screen / feature codes (e.g. `(SCR\|A\|B)-\d{3}`) | none — use the feature name |
@@ -40,6 +40,7 @@ of the working directory). The plugin itself holds no project values.
 | `agents.webperf` | Persona for `/nxv:webperf` | `nxv:web-performance-auditor` |
 | `layers` | List of code areas that have their own flow (see below) | `[]` |
 | `pr.skill` | Skill that opens PRs; called with `pr.args` | none — generic `gh pr create` flow in `/nxv:test` |
+| `pr.repo` | `owner/name` that receives the PR, for a fork where the branch is pushed to one repo and the PR goes to another | the repo of the remote `base_branch` names (`upstream` → the upstream repo, `origin` → the origin repo) |
 | `pr.args` | Argument template for `pr.skill`. Placeholders: `{ticket}`, `{repo}`, `{type}` | `{ticket} {repo} {type}` |
 | `verify.playwright_dir` | Directory whose `node_modules` holds the `playwright` package for ad-hoc verification; also the `nxv:test-pr-e2e` workspace | the repo root (`e2e` for `nxv:test-pr-e2e`) |
 

@@ -5,7 +5,7 @@
 language: en                      # reply / report language (e.g. en, vi, ja)
 glossary: docs/glossary.md        # optional terms glossary
 
-base_branch: origin/main
+base_branch: origin/main          # fork with an `upstream` remote: upstream/main (the default when it exists)
 # suggest_claude_md: false       # stop the session-start CLAUDE.md suggestion
 
 requirements:
@@ -44,6 +44,7 @@ layers:                           # optional, areas with their own flow
 
 pr:
   skill: ""                       # empty → generic gh pr create flow
+  # repo: owner/name              # fork: repo that receives the PR (default: the repo of base_branch's remote)
   args: "{ticket} {repo} {type}"
 
 verify:

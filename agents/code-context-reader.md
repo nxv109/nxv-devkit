@@ -48,7 +48,7 @@ Report each layer as `<name> (<language> · <framework>)`. If several layers are
 
 Steps:
 1. Resolve the target: a PR link / number → `gh pr view <n> --json headRefName,baseRefName,files` and `gh pr diff <n>`; a branch → that branch; nothing → the current branch.
-2. Base: `base_branch` from config, else `git rev-parse --abbrev-ref origin/HEAD`, else `origin/main`, else `origin/develop`. Merge base: `git merge-base HEAD <base>` (fallback: `HEAD~1`).
+2. Base: `base_branch` from config, else with an `upstream` remote `upstream/HEAD`, `upstream/main` or `upstream/develop` (first that exists), else `git rev-parse --abbrev-ref origin/HEAD`, else `origin/main`, else `origin/develop`. Merge base: `git merge-base HEAD <base>` (fallback: `HEAD~1`).
 3. Changed files: `git diff <merge-base>...HEAD --name-only`; stats: `--stat`.
 4. For each changed file: read it and summarize (do NOT quote raw code blocks).
 5. For each changed source file: find its related test file and summarize test coverage.

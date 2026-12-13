@@ -112,7 +112,7 @@ This repo has no `.claude/nxv-devkit.yml`, so every value is the kit's default.
 | Where the brief is saved (`requirements.path`) | `docs/requirements/{slug}/brief.md` |
 | Where the spec is saved (`spec.path`) | `docs/specs/{slug}/spec.md` |
 | Where the plan is saved (`plan.path`) | `docs/plans/{slug}/plan.md` |
-| Branch to compare against (`base_branch`) | `origin/HEAD`, then `main`, then `develop` |
+| Branch to compare against (`base_branch`) | `upstream`'s default branch when that remote exists, else `origin/HEAD`, then `main`, then `develop` |
 | Tracker (`trackers.default`) | `github` |
 | Who signs off a deviation (`spec.owner_role`) | `spec owner` |
 | How PRs are opened (`pr.skill`) | not set: `/nxv:test` uses `gh pr create` |

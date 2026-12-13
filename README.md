@@ -56,6 +56,7 @@ that held up in day-to-day use.
 | `/nxv:aidd-doc` | Generate a team-readable AIDD flow document (`docs/aidd-flow.md` by default) from the kit's commands and the project's config: main flow, bug flow, change-request flow, where each role signs off; reads the facts at run time and refuses to overwrite an existing file without `--force` |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
 | `/nxv:model-advice` | Check the `model` and `effort` of commands, skills and agents against `references/model-and-effort.md` and propose fixes; flags a `model:` that has no effect and cheap-model work with no escalation path; edits frontmatter only after a yes |
+| `/nxv:setup` | Create the project's `.claude/nxv-devkit.yml`: reads the repo for the values it can (base branch, tracker, spec and plan folders, glossary), asks once, shows the file, writes it only after a yes and only with keys that differ from the defaults; refuses to overwrite without `--force` |
 
 Bundled skills (`nxv:<name>`): `requirement-discovery`, `brainstorm` (compare options, recommend,
 record the decision), `spec-driven-development`, `planning-and-task-breakdown`,
@@ -120,6 +121,8 @@ Commit this to the project's `.claude/settings.json`. Each teammate still runs t
 ```
 
 ## Configure a project
+
+Run `/nxv:setup` in the project, or copy the sample by hand:
 
 ```bash
 cp <path to nxv-devkit>/templates/nxv-devkit.example.yml .claude/nxv-devkit.yml

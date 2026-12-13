@@ -72,8 +72,8 @@ class BuildTest(unittest.TestCase):
         from devkit.yaml_loader import read_yaml
         s, err = quiet_build(read_yaml(os.path.join(PLUGIN_ROOT, "templates", "nxv-devkit.example.yml")))
         self.assertEqual(err, "")
-        self.assertEqual(list(s["sites"]), ["shop-web", "shop-fan"])
-        self.assertEqual(s["sites"]["shop-fan"]["login_form"]["path"], "/signin")
+        self.assertEqual(list(s["sites"]), ["web", "admin"])
+        self.assertEqual(s["sites"]["admin"]["login_form"]["path"], "/signin")
 
     def test_site_of_repo(self):
         s = multi_site_settings()

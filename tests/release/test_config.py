@@ -113,7 +113,7 @@ class BuildTest(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             s = config.build(config.read_yaml(example), "/p")
         self.assertEqual(err.getvalue(), "")
-        self.assertEqual(s["targets"]["shop-api"]["staging"], ["staging1", "staging2"])
+        self.assertEqual(s["targets"]["api"]["staging"], ["staging1", "staging2"])
 
     def test_no_targets_and_no_remote_gives_none(self):
         root = tempfile.mkdtemp()

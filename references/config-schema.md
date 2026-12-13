@@ -80,7 +80,7 @@ of the wrong type is reported on stderr and replaced by its default; a target wi
 | `release.release_label` | Summary line of a release that came through `head_prefix` | `Scheduled release` |
 | `release.major_dependencies` | Dependencies whose major upgrade means a MAJOR release (`rails`) | `[]` |
 | `release.targets.<key>` | `repo` (`owner/name`, required), `side` (`fe` / `be`), `stack` (`node` / `rails`: which diff hints run), `staging` (list of branches standing for `staging_branch`) | the project's own GitHub repo (from `git remote`) |
-| `release.groups.product` / `.site` | For keys named `<product>-<site>`: names that expand to several products or sites (`both: [shop, blog]`) | `{}` |
+| `release.groups.product` / `.site` | For keys named `<product>-<site>`: names that expand to several products or sites (`both: [web, api]`) | `{}` |
 | `release.checklists.fe` / `.be` | Pre-release checklist per side; its `## N. Name` headings are the items | the plugin's `skills/review-release-pr/defaults/` |
 | `release.templates.pr_body` | Release PR body (`$facts $included $not_included $checklist $migrations`) | `skills/prepare-release-pr/defaults/pr-body-template.md` |
 | `release.templates.release_notes` | GitHub release notes (`$kind $date $source $level $previous_version $version $changes $release_pr $migrations $env_changes $compare_url`) | `skills/create-release-tag/defaults/release-notes-template.md` |
@@ -108,7 +108,7 @@ Account values live only in the workspace's `.env.stg` / `.env.local`, filled in
 | Site field | Meaning | Default |
 |-----|---------|---------|
 | `repo` | `owner/name` (required) | — |
-| `label` | Name in the PR comment title (`shop site`) | the site name |
+| `label` | Name in the PR comment title (`web app`) | the site name |
 | `env_prefix` | Prefix of its env vars: `<P>_URL`, `<P>_EMAIL`, `<P>_PASSWORD`, `<P>_MASK_TEXT`, `<P>_BASIC_AUTH_USER` / `_PASSWORD` | the name in upper case |
 | `local_dir` | Local clone of the repo, for local runs of a PR's head | none (no local runs) |
 | `dev_command` / `dev_env` | Dev server command and extra env; `{port}` and `{origin}` are filled in | `pnpm dev -p {port}` / `{}` |

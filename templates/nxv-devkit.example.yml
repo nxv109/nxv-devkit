@@ -22,9 +22,9 @@ plan:
 trackers:
   default: github                 # what a bare number means: github | redmine
   redmine:
-    label: redmine                # normalized ref: redmine#123
-    url: https://redmine.example.com
-    # cli: scripts/my-redmine-cli.sh   # optional, same interface as the bundled redmine.sh
+    label: ticket                 # normalized ref: ticket#123
+    url: https://tracker.example.com
+    # cli: scripts/my-tracker-cli.sh  # optional, same interface as the bundled redmine.sh
   github: true
 
 repos:                            # optional, multi-repo layouts only
@@ -59,15 +59,15 @@ e2e:                              # optional; nxv:test-pr-e2e
   busy_selector: .spinner
   process_notes: .claude/e2e/process-notes.md
   sites:                          # omit for a single frontend repo (its own repo is the site)
-    shop-web: {repo: acme/shop-web, label: shop site, local_dir: ../shop-web, stg_hosts: [stg.shop.example]}
-    shop-fan:
-      repo: acme/shop-fan
-      label: shop fan site
-      local_dir: ../shop-fan
+    web: {repo: acme/web, label: web app, local_dir: ../web, stg_hosts: [stg.example.com]}
+    admin:
+      repo: acme/admin
+      label: admin app
+      local_dir: ../admin
       login: true
       login_form: {path: /signin}
       dev_env: {NEXTAUTH_URL: "{origin}"}
-      stg_hosts: ["stg-*.shop.example"]
+      stg_hosts: ["stg-*.example.com"]
 
 release:                          # optional; nxv:prepare-release-pr, review-release-pr, create-release-tag
   production_branch: master
@@ -79,8 +79,8 @@ release:                          # optional; nxv:prepare-release-pr, review-rel
   release_label: Weekly release
   major_dependencies: [rails]
   targets:                        # omit for a single-repo project (its own repo is the target)
-    shop-web: {repo: acme/shop-web, side: fe, stack: node}
-    shop-api: {repo: acme/shop-api, side: be, stack: rails, staging: [staging1, staging2]}
+    web: {repo: acme/web, side: fe, stack: node}
+    api: {repo: acme/api, side: be, stack: rails, staging: [staging1, staging2]}
   groups:
     site: {both: [web, api]}
   checklists:

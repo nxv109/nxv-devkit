@@ -37,6 +37,9 @@ Same method as FE item 1 (see `fe-checklist.md`): read `merges.path`, and for ea
 resolution dropped, check the file at the PR head. `db/schema.rb` and `config/routes*.rb` are
 the usual victims. Also NG on a non-empty `conflicts_with_master` or `behind_by > 0`.
 
+- OK: no resolution, or every dropped line is back at head or was removed on purpose; nothing
+  conflicts with master and master has no commit the release lacks.
+
 ## 3. Caching
 
 Read: `hints.caching`. For each new or changed cache: what the cached data depends on (user,
@@ -132,6 +135,8 @@ Read: `env.vars`, `env.credentials`, `env.example_file`, and new keys in
 Same method as FE item 3: `secrets.values`, `secrets.sensitive_files`, plus a read of added
 lines in `config/` and `config/settings*.yml`. Also NG: a secret written to the logs (a new
 `Rails.logger` / `puts` line printing a password, token, card number or payment gateway password).
+
+- OK: nothing that looks real, and no secret written to the logs.
 
 ## 13. Policies
 

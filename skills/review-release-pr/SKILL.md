@@ -2,6 +2,7 @@
 name: review-release-pr
 description: Run the pre-release checklist on a project's release PRs (or a branch), comparing the head with the production branch, and write a Check Item / Result / Note table into the PR body. First argument FE (frontends, 7 items by default) or BE (APIs, 15 items by default - schema, migrations and table locking, caching, race conditions, queues, env, sensitive data, policies, public endpoints, skipped tests and silenced checks); a project can replace either checklist. Then targets from `release:` in .claude/nxv-devkit.yml or PR links; none = every open release branch → production PR of that side. Use whenever the user wants to check, review or run the checklist on a release PR or release branch before release, e.g. "review release PR", "check release FE", "BE checklist before the release", "check the release_v PR", "review before merging into master", "update the checklist in the PR" — even if they never say "skill". Not for reviewing an ordinary feature PR or a go / no-go call (code review / shipping-and-launch).
 argument-hint: "FE|BE [targets | PR links] [--head branch]"
+disable-model-invocation: true
 ---
 
 # Review release PR

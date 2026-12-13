@@ -31,11 +31,14 @@ DEFAULTS = {
     "checklists": {
         "fe": "skills/review-release-pr/defaults/fe-checklist.md",
         "be": "skills/review-release-pr/defaults/be-checklist.md",
+        "release_checks": "skills/create-release-issue/defaults/release-checks.md",
     },
     "templates": {
         "pr_body": "skills/prepare-release-pr/defaults/pr-body-template.md",
         "release_notes": "skills/create-release-tag/defaults/release-notes-template.md",
+        "release_issue": "skills/create-release-issue/defaults/release-issue-body.md",
     },
+    "issue": {"title": "[OPERATION] Release $date", "approval_label": "Client approval"},
     "process_notes": "",
 }
 _REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
@@ -59,6 +62,9 @@ def _clean(merged):
                  for name, members in given.items()}
         groups[kind] = {name: members for name, members in named.items() if members}
     merged["groups"] = groups
+    if "$date" not in merged["issue"]["title"]:
+        warn("release.issue.title must contain $date; using the default")
+        merged["issue"] = dict(merged["issue"], title=DEFAULTS["issue"]["title"])
     if merged["timezone"] and not _TIMEZONE.fullmatch(merged["timezone"]):
         warn("release.timezone must look like +09:00; using the machine's time zone")
         merged["timezone"] = ""

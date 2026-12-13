@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Collect what goes into a release issue. Read-only on GitHub.
+
+Usage:
+  collect-release-issue-context.py --repo https://github.com/acme/ops https://github.com/acme/ops/issues/42
+  collect-release-issue-context.py --repo acme/ops acme/app#12 https://github.com/acme/app/issues/15
+
+One issue = a scope issue: its task-list items (`- [ ]`) say what is in the release, with the
+PRs of each item written next to it. Several issues = the issues of the release themselves.
+Release PRs: the release branch -> production PRs the scope mentions, then the open ones of
+every target in release.targets.
+
+Writes <out>/context.json (input of render-release-issue.py; default
+<tmp>/nxv-release-issue/<repo>/) and prints a summary as JSON.
+"""
+import argparse
+import json
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True  # keep __pycache__ out of the plugin
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "lib")]
+
+import release_issue_github as gh  # noqa: E402
+import release_scope as rs  # noqa: E402
+import scope_refs  # noqa: E402
+from release import config  # noqa: E402
+from release.gh import GhError  # noqa: E402
+
+
+def read_scope(inputs, fetched):
+    """(scope or None, items, warnings) from the inputs."""
+    refs = [scope_refs.parse_ref(text) for text in inputs]
+    if len(refs) == 1:
+        ref = refs[0]
+        issue = fetched[ref]
+        if not issue:
+            sys.exit("Cannot read %s (not found, or no access with this gh login)." % ref)
+        items = scope_refs.task_items(issue.get("body", ""), ref.split("#")[0])
+        scope = {"ref": ref, "title": issue["title"], "url": issue["url"], "body": issue.get("body", "")}
+        if items:
+            return scope, items, []
+        return None, [{"section": None, "refs": [ref]}], [
+            "%s has no task-list item; it is taken as the only issue of the release" % ref]
+    return None, [{"section": None, "refs": [ref]} for ref in refs], []
+
+
+def scope_body(ref):
+    """Issue bodies are not in the GraphQL item fields; read the scope's own body by REST."""
+    repo, number = ref.split("#")
+    return gh.gh_json(["api", "repos/%s/issues/%s" % (repo, number)]) or {}
+
+
+def collect(cfg, target_repo, inputs):
+    warnings = []
+    first = [scope_refs.parse_ref(text) for text in inputs]
+    fetched = gh.fetch_refs(first)
+    if len(first) == 1 and fetched.get(first[0]):
+        fetched[first[0]]["body"] = scope_body(first[0]).get("body") or ""
+    scope, items, more = read_scope(inputs, fetched)
+    warnings += more
+    mentioned = scope_refs.refs_in(scope["body"], scope["ref"].split("#")[0]) if scope else []
+    wanted = [r for item in items for r in item["refs"]] + mentioned
+    open_release = [r for t in cfg["targets"].values() for r in gh.open_release_prs(cfg, t["repo"])]
+    fetched.update(gh.fetch_refs([r for r in dict.fromkeys(wanted + open_release) if r not in fetched]))
+    warnings += ["%s: not found, or no access with this gh login" % r for r in wanted if fetched.get(r) is None]
+
+    chosen, more = rs.pick_release_prs(cfg, fetched, mentioned, open_release)
+    warnings += more
+    release = {repo: rs.release_info(cfg, ref, fetched[ref]) for repo, ref in chosen.items()}
+    for repo, r in release.items():
+        if r["missing_sections"]:
+            warnings.append("%s: no %s section in the PR body" % (r["pr"], " / ".join(r["missing_sections"])))
+        if not r["key"]:
+            warnings.append("%s is not in release.targets: its side (fe / be) is unknown" % repo)
+
+    closed = ["%s %s (%s)" % (r["pr"], r["version"], r["state"].lower()) for r in release.values() if r["state"] != "OPEN"]
+    if closed:
+        warnings.append("release PRs not open, check they are this release: " + ", ".join(closed))
+    empty = [i for i in items if not i["refs"]]
+    if empty:
+        warnings.append("%d task items have no issue or PR reference and are left out: %s"
+                        % (len(empty), "; ".join(i.get("text", "")[:40] for i in empty[:5])))
+    rows = rs.build_rows(items, fetched, skip=set(chosen.values()))
+    issues = [row["key"] for row in rows if row["kind"] == "issue"]
+    xrefs, many = gh.cross_referencing_prs(issues)
+    warnings += ["%s has more than 100 cross-references: only the first 100 were read" % r for r in many]
+    new = [p for prs in xrefs.values() for p in prs if p not in fetched]
+    fetched.update(gh.fetch_refs(list(dict.fromkeys(new))))
+    for row in rows:
+        row["related"] += [p for p in xrefs.get(row["key"], [])
+                           if p not in row["related"] and fetched.get(p) and p not in chosen.values()]
+    rs.classify(cfg, rows, release, fetched)
+    warnings += ["%s is in the release but %s still open outside it" % (row["key"], ", ".join(row["prs_open_outside"]))
+                 for row in rows if row["in_release"] and row["prs_open_outside"]]
+    sources = {r.split("#")[0] for r in fetched if fetched[r]} | set(release)
+    private = gh.private_repos([target_repo] + sorted(sources - {target_repo}))
+    if private.get(target_repo) is False and any(private.get(r) for r in sources):
+        warnings.append("%s is public and the issue copies titles and deploy notes from private repos" % target_repo)
+    no_release = sorted({p.split("#")[0] for row in rows for p in row["prs_other"]} - set(release))
+    warnings += ["%s has PRs in scope but no release PR: they count as not in this release" % repo
+                 for repo in no_release]
+
+    texts = [scope["title"]] if scope else []
+    texts += [row.get("milestone") or "" for row in rows] + ([scope["body"]] if scope else [])
+    if scope:
+        scope.pop("body")
+    return {"target_repo": target_repo, "scope": scope, "rows": rows, "release": release,
+            "sites": rs.build_sites(cfg, release), "date_candidates": scope_refs.date_candidates(texts),
+            "warnings": warnings}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repo", required=True, help="repo the release issue is created in")
+    parser.add_argument("inputs", nargs="+", help="one scope issue, or the issues of the release")
+    parser.add_argument("--out", help="output directory")
+    args = parser.parse_args()
+    cfg = config.get()
+    try:
+        target_repo = scope_refs.parse_repo(args.repo)
+        context = collect(cfg, target_repo, args.inputs)
+    except (ValueError, GhError) as exc:
+        sys.exit(str(exc))
+    out = args.out or os.path.join(tempfile.gettempdir(), "nxv-release-issue", target_repo.replace("/", "__"))
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, "context.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(context, handle, ensure_ascii=False, indent=1)
+    rows = context["rows"]
+    print(json.dumps({
+        "context": path, "out": out, "target_repo": target_repo,
+        "scope": (context["scope"] or {}).get("ref"),
+        "in_release": sum(r["in_release"] for r in rows), "not_in_release": sum(not r["in_release"] for r in rows),
+        "release_prs": {repo: "%s %s (%s)" % (r["pr"], r["version"], r["state"].lower())
+                        for repo, r in context["release"].items()},
+        "sites": context["sites"], "date_candidates": context["date_candidates"],
+        "warnings": context["warnings"]}, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

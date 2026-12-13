@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Commands `/nxv:release-pr`, `/nxv:release-review`, `/nxv:release-tag` and `/nxv:release-issue`
+  run `prepare-release-pr`, `review-release-pr`, `create-release-tag` and `create-release-issue`.
+  The four skills now set `disable-model-invocation: true`: they run only when the user starts
+  them, never on a plain request. `prepare-release-pr` reads the `review-release-pr` file for its
+  checklist step instead of calling it as a skill. The four evals that checked these skills fire
+  on a plain request are removed.
+- `nxv:create-release-issue`: create the GitHub issue that runs a Production release instead of
+  a release note spreadsheet. Input: the repo to create it in, and a scope issue (its task list)
+  or a list of issues. It asks the release date (`YYYY-MM-DD` in the title and body), finds the
+  release PRs, puts each issue in or out of the release from their "Included PRs", and creates
+  one issue artifact per part: Target list (Migration / data and Client approval boxes), a PR
+  checklist per release PR, and Production deploy, Operation finish and Rollback per site, with
+  the order taken from the deploy notes. Preview first; a re-run adds only the missing
+  artifacts. New keys `release.issue.title`, `release.issue.approval_label`,
+  `release.checklists.release_checks`, `release.templates.release_issue`. The BE checklist's Merge Commit
+  Review and Sensitive Data items now have an `- OK:` line.
 - `/nxv:setup`: create the project's `.claude/nxv-devkit.yml` without hand-copying the sample. It
   reads the repo (remotes, spec / plan / requirement folders, glossary), asks once, shows the
   file and writes it only after a yes, with only the keys that differ from the defaults. Refuses

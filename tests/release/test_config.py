@@ -107,6 +107,27 @@ class BuildTest(unittest.TestCase):
         s, _ = self.build_quietly({"process_notes": "~/notes.md"})
         self.assertEqual(s["process_notes"], os.path.expanduser("~/notes.md"))
 
+    def test_release_issue_defaults(self):
+        s, _ = self.build_quietly({})
+        self.assertEqual(s["issue"], {"title": "[OPERATION] Release $date", "approval_label": "Client approval"})
+        self.assertEqual(s["checklists"]["release_checks"],
+                         os.path.join(PLUGIN_ROOT, "skills/create-release-issue/defaults/release-checks.md"))
+        self.assertEqual(s["templates"]["release_issue"],
+                         os.path.join(PLUGIN_ROOT, "skills/create-release-issue/defaults/release-issue-body.md"))
+
+    def test_release_issue_title_override_keeps_the_other_default(self):
+        s, err = self.build_quietly({"issue": {"title": "[OPERATION][Weekly] Release $date"},
+                                     "templates": {"release_issue": ".claude/release/issue.md"}})
+        self.assertEqual(err, "")
+        self.assertEqual(s["issue"]["title"], "[OPERATION][Weekly] Release $date")
+        self.assertEqual(s["issue"]["approval_label"], "Client approval")
+        self.assertEqual(s["templates"]["release_issue"], "/p/.claude/release/issue.md")
+
+    def test_release_issue_title_without_date_warns_and_keeps_default(self):
+        s, err = self.build_quietly({"issue": {"title": "Release"}})
+        self.assertEqual(s["issue"]["title"], "[OPERATION] Release $date")
+        self.assertIn("release.issue.title", err)
+
     def test_documented_example_loads_without_warnings(self):
         example = os.path.join(PLUGIN_ROOT, "templates", "nxv-devkit.example.yml")
         err = io.StringIO()

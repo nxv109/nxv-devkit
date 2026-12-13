@@ -31,6 +31,9 @@ Unsure whether it qualifies? Escalate.
   For diagnosis and implementation use `general-purpose`; for review use `nxv:code-reviewer`.
 - The brief names the task, the files to read, the acceptance criteria and what to return. It
   carries nothing from the session's own conclusions. A subagent never commits or stages files.
+  A review brief points at the work instead of copying it: the diff command, the ticket, spec or
+  plan path, findings already accepted, and "run `nxv:code-review-and-quality`, answer in your
+  Output Format". The persona and the skill hold the axes and the format, so one copy stays true.
 - Escalate once per bug or task. Still red afterwards → stop and report, as the command already
   says.
 - Check the subagent's report per "Trusting a subagent's report" in

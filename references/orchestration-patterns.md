@@ -190,7 +190,8 @@ so in your output.
 
 Ask for compact output so the report costs little: one row per site (`path:line — symbol — note`),
 one line per finding (`<ID> path:line: <Severity>: <problem>. <fix>.`), a totals line, and an explicit
-`No match.` / `No issues.` for an empty result. `nxv:code-context-reader` (`locate` mode) and
+`No match.` / `No issues.` for an empty result, plus a `Searched:` line saying what was looked at
+(the reviewer gives one per axis with no finding). `nxv:code-context-reader` (`locate` mode) and
 `nxv:code-reviewer` follow these shapes.
 
 ---

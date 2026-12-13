@@ -19,6 +19,10 @@ FINDING = re.compile(
 TOTALS = re.compile(r"^totals: (\d+) Critical · (\d+) Required · (\d+) Optional · (\d+) Nit$")
 LOCATE_ROW = re.compile(r"^- [\w./-]+:\d+(?:,\d+)* — `[^`]+`(?: — .+)?$")
 LOCATE_HEADER = re.compile(r"^(Defs|Callers|Refs|Imports|Tests|Sites):$")
+AXIS_SEARCHED = re.compile(
+    r"^Searched: (?:Correctness|Readability|Architecture|Security|Performance) — .+"
+    r"(?:; (?:Correctness|Readability|Architecture|Security|Performance) — .+)*$"
+)
 SEARCHED = re.compile(r"^Searched: `[^`]+` in .+\.(?: \d+ \w+(?:, \d+ \w+)*\.)?$")
 
 
@@ -57,6 +61,11 @@ class ReviewerOutputTest(unittest.TestCase):
 
     def test_empty_result_is_spelled_out(self):
         self.assertTrue(any("`No issues.`" in line for line in self.lines))
+
+    def test_axes_without_findings_name_what_was_searched(self):
+        searched = [line for line in self.lines if line.startswith("Searched:")]
+        self.assertEqual(len(searched), 1, "template needs one `Searched:` line for the axes with no finding")
+        self.assertRegex(searched[0], AXIS_SEARCHED)
 
 
 class LocateOutputTest(unittest.TestCase):

@@ -14,7 +14,8 @@ its "Create the PR" step; the user can also ask for it directly.
 
 Load the project config (`${CLAUDE_PLUGIN_ROOT}/references/config-schema.md`). You need:
 
-- `base_branch` (default `origin/HEAD`, then `main`, then `develop`): the PR's base;
+- `base_branch` (default: `upstream/HEAD`, then `upstream/main`, then `upstream/develop` when a remote named `upstream` exists, else `origin/HEAD`, then `main`, then `develop`): the PR's base;
+- `pr.repo` (default: the repo of the remote `base_branch` names): the repo that receives the PR;
 - `repos`: in a multi-repo layout, run the steps once per repo that has changes;
 - `pr.skill`: set to a skill other than this one → invoke it with `pr.args` filled in and stop; its
   text still follows "Rules" below;
@@ -66,11 +67,22 @@ and fix every FAIL before creating the PR.
 ## Step 3 — Create it
 
 ```bash
-gh pr create --base <base_branch> --title "<title>" --body-file <file>
+gh pr create --base <base> --title "<title>" --body-file <file>
 ```
 
-The base is `base_branch` without the `origin/` prefix. A PR for this branch already exists →
-`gh pr edit` its body instead of opening a second one. Never merge it, never mark it ready for
+`<base>` is `base_branch` without its remote prefix (`origin/` or `upstream/`).
+
+**Fork:** when `pr.repo` is not the repo the branch is pushed to (`git remote get-url <push remote>`;
+a base on `upstream` while you push to `origin`), name both sides, because `gh` would otherwise
+open the PR in the fork:
+
+```bash
+gh pr create --repo <pr.repo> --head <push-owner>:<branch> --base <base> --title "<title>" --body-file <file>
+```
+
+`<push-owner>` is the owner part of the push remote's URL. The branch has to be pushed to that
+remote first. A PR for this branch already exists →
+`gh pr edit` its body instead of opening a second one (`gh pr view --repo <pr.repo> <owner>:<branch>` finds it on a fork). Never merge it, never mark it ready for
 review on the user's behalf if it was opened as a draft.
 
 ## Step 4 — Hand over

@@ -200,7 +200,7 @@ in `references/error-triage-trees.md`.
 "It was already failing" is a claim, and it needs a run. Before calling a failure pre-existing, run the same failing tests at the branch point:
 
 ```bash
-base=$(git merge-base HEAD origin/<base_branch>)
+base=$(git merge-base HEAD <base_branch>)   # the remote ref, e.g. origin/main or upstream/main
 git worktree add --detach "$TMPDIR/pre-change" "$base"
 # install dependencies there if needed, run the same test command, note the result
 git worktree remove --force "$TMPDIR/pre-change"

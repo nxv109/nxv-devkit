@@ -63,11 +63,15 @@ def build_rows(items, fetched, skip):
 
 
 def classify(cfg, rows, release, fetched):
-    """Sets prs_in_release / prs_other / in_release / migrations / sides on every row."""
+    """Sets prs_in_release / prs_other / prs_infra / in_release / migrations / sides on every row.
+    PRs of release.issue.infra_repos go to prs_infra only: no release PR lists them."""
     included = {p for r in release.values() for p in r["included"]}
+    infra = set(cfg["issue"]["infra_repos"])
     for row in rows:
         own = [row["key"]] if row["kind"] == "pr" else []
         prs = [p for p in own + row["related"] if fetched.get(p) and not gh.is_container(cfg, fetched[p])]
+        row["prs_infra"] = [{"pr": p, "state": fetched[p]["state"]} for p in prs if p.split("#")[0] in infra]
+        prs = [p for p in prs if p.split("#")[0] not in infra]
         row["prs_in_release"] = [p for p in prs if p in included]
         row["prs_other"] = [p for p in prs if p not in included]
         row["prs_open_outside"] = [p for p in row["prs_other"] if fetched[p]["state"] == "OPEN"]

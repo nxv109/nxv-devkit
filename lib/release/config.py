@@ -38,7 +38,7 @@ DEFAULTS = {
         "release_notes": "skills/create-release-tag/defaults/release-notes-template.md",
         "release_issue": "skills/create-release-issue/defaults/release-issue-body.md",
     },
-    "issue": {"title": "[OPERATION] Release $date", "approval_label": "Client approval"},
+    "issue": {"title": "[OPERATION] Release $date", "approval_label": "Client approval", "infra_repos": []},
     "process_notes": "",
 }
 _REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
@@ -65,6 +65,11 @@ def _clean(merged):
     if "$date" not in merged["issue"]["title"]:
         warn("release.issue.title must contain $date; using the default")
         merged["issue"] = dict(merged["issue"], title=DEFAULTS["issue"]["title"])
+    infra = merged["issue"]["infra_repos"]
+    kept = [r for r in infra if isinstance(r, str) and _REPO.match(r)]
+    if len(kept) != len(infra):
+        warn("release.issue.infra_repos: only owner/repo names are kept")
+    merged["issue"] = dict(merged["issue"], infra_repos=kept)
     if merged["timezone"] and not _TIMEZONE.fullmatch(merged["timezone"]):
         warn("release.timezone must look like +09:00; using the machine's time zone")
         merged["timezone"] = ""

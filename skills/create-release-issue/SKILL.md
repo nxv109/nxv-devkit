@@ -22,7 +22,7 @@ Load the project config (`${CLAUDE_PLUGIN_ROOT}/references/config-schema.md`, se
 - `production_branch`, `release_branch`, `head_prefix`, `long_lived`: which PRs are release PRs,
   which only carry other PRs, and where production is back-merged;
 - `release.issue.title` (default `[OPERATION] Release $date`), `release.issue.approval_label`
-  (default `Client approval`);
+  (default `Client approval`), `release.issue.infra_repos` (repos whose PRs fill the Infra column);
 - `release.checklists.fe` / `.be` (pre-release checklist) and `.release_checks` (release checks),
   `release.templates.release_issue` (body);
 - `release.process_notes`: the team's rules; where it differs from this file, it wins;
@@ -63,7 +63,8 @@ Show the warnings; each needs the user's word before you go on:
 - a release PR that is merged or closed, or a repo with PRs in scope but no release PR: point to
   the right release PR, or carry on knowingly;
 - a release PR without a deploy or rollback section, task items with no reference, an issue in
-  the release with a PR still open outside it (the Target list flags it too);
+  the release with a PR still open outside it (the Target list flags it too), or with an infra PR
+  not merged;
 - the issue repo is public and the sources are private: the issue copies their titles and deploy
   notes, so ask before going on.
 

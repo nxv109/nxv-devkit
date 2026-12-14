@@ -95,6 +95,9 @@ def collect(cfg, target_repo, inputs):
     rs.classify(cfg, rows, release, fetched)
     warnings += ["%s is in the release but %s still open outside it" % (row["key"], ", ".join(row["prs_open_outside"]))
                  for row in rows if row["in_release"] and row["prs_open_outside"]]
+    warnings += ["%s is in the release but its infra PR %s is not merged" % (row["key"], ", ".join(
+                 p["pr"] for p in row["prs_infra"] if p["state"] != "MERGED"))
+                 for row in rows if row["in_release"] and any(p["state"] != "MERGED" for p in row["prs_infra"])]
     sources = {r.split("#")[0] for r in fetched if fetched[r]} | set(release)
     private = gh.private_repos([target_repo] + sorted(sources - {target_repo}))
     if private.get(target_repo) is False and any(private.get(r) for r in sources):

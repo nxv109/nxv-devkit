@@ -139,6 +139,20 @@ class ReleaseTest(unittest.TestCase):
                                              "acme/shop-api#12": ["lib/tasks/fill.rake"]})
         self.assertEqual(one["files_truncated"], ["acme/shop-api#12"])
 
+    def test_infra_prs_are_kept_apart_and_never_decide_the_release(self):
+        fetched = dict(self.fetched(), **{"acme/infra#70": pr("infra-70"),
+                                          "acme/infra#71": dict(pr("infra-71"), state="OPEN", merged=False)})
+        cfg = dict(CFG, issue=dict(CFG["issue"], infra_repos=["acme/infra"]))
+        items = [{"section": None, "refs": ["acme/ops#1", "acme/shop-api#11", "acme/infra#71"]},
+                 {"section": None, "refs": ["acme/ops#3", "acme/infra#70"]}]
+        release = {"acme/shop-api": rs.release_info(cfg, "acme/shop-api#50", fetched["acme/shop-api#50"])}
+        rows = {r["key"]: r for r in rs.classify(cfg, rs.build_rows(items, fetched, skip=set()), release, fetched)}
+        one, three = rows["acme/ops#1"], rows["acme/ops#3"]
+        self.assertEqual(one["prs_infra"], [{"pr": "acme/infra#71", "state": "OPEN"}])
+        self.assertEqual((one["in_release"], one["sides"], one["prs_open_outside"]), (True, ["be"], []))
+        self.assertEqual(three["prs_infra"], [{"pr": "acme/infra#70", "state": "MERGED"}])
+        self.assertEqual((three["in_release"], three["prs_other"], three["migrations"]), (False, [], {}))
+
     def test_pr_without_issue_is_its_own_row_and_container_prs_do_not_count(self):
         rows = self.rows()
         self.assertFalse(rows["acme/shop-api#14"]["in_release"])

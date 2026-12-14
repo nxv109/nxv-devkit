@@ -3,9 +3,11 @@
 
 Usage:
   render-release-issue.py --context <out>/context.json --plan <out>/deploy-plan.json --date 2026-12-10
+  render-release-issue.py --context <out>/context.json --date 2026-12-10   # round 1: no release PR yet
 
 The deploy plan is written by the skill from the deploy notes of the release PRs
-(references/deploy-plan.md). Writes <out>/issue-body.md, <out>/artifacts/NN.md and
+(references/deploy-plan.md). In round 1 (context "planned") there is none: the issue gets the
+Target list only, and the release PR table says "pending". Writes <out>/issue-body.md, <out>/artifacts/NN.md and
 <out>/manifest.json (input of create-release-issue.py), and prints the manifest.
 Exit 1 with the reasons when the date, the plan or the rendered text does not pass its checks.
 """
@@ -45,20 +47,28 @@ def check_date(text):
 
 
 def artifacts(context, plan, cfg):
-    return ([("1. Target list", render_target_list.render(context, cfg["issue"]["approval_label"]))]
-            + render_checklists.render(context, cfg) + render_operations.render(context, plan, cfg))
+    target = [("1. Target list", render_target_list.render(context, cfg["issue"]["approval_label"]))]
+    if context.get("planned"):
+        return target
+    return target + render_checklists.render(context, cfg) + render_operations.render(context, plan, cfg)
+
+
+def release_rows(context):
+    """The rows of the body's release PR table; "pending" in round 1, before the release PR is open."""
+    return ["| %s | %s | %s | %s |" % (repo, (r["side"] or "?").upper(), r["pr"] or "pending", r["version"] or "pending")
+            for repo, r in sorted(context["release"].items(), key=lambda kv: kv[1]["side"] != "be")]
 
 
 def body(context, cfg, date, names):
-    scope = context["scope"]
-    inside = sum(r["in_release"] for r in context["rows"])
-    scope_line = "%s · %d in this release, %d not." % (scope["ref"] if scope else "Issues given",
-                                                         inside, len(context["rows"]) - inside)
-    rows = ["| %s | %s | %s | %s |" % (repo, (r["side"] or "?").upper(), r["pr"], r["version"])
-            for repo, r in sorted(context["release"].items(), key=lambda kv: kv[1]["side"] != "be")]
+    scope, rows = context["scope"], context["rows"]
+    inside = sum(r["in_release"] for r in rows)
+    waiting = sum(bool(r.get("no_pr")) for r in rows) if context.get("planned") else 0
+    counts = ("%d planned for this release, %d with no PR yet" % (inside, waiting) if context.get("planned")
+              else "%d in this release" % inside)
+    scope_line = "%s · %s, %d not." % (scope["ref"] if scope else "Issues given", counts, len(rows) - inside - waiting)
     with open(cfg["templates"]["release_issue"], encoding="utf-8") as handle:
         template = Template(handle.read())
-    return template.substitute(date=date, scope=scope_line, release_prs="\n".join(rows),
+    return template.substitute(date=date, scope=scope_line, release_prs="\n".join(release_rows(context)),
                                tick=render_checklists.TICK, artifacts="\n".join("- " + n for n in names))
 
 
@@ -80,18 +90,25 @@ def problems(title, text_body, arts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--context", required=True)
-    parser.add_argument("--plan", required=True)
+    parser.add_argument("--plan", help="deploy-plan.json; not in round 1 (no release PR yet)")
     parser.add_argument("--date", required=True, help="release date, YYYY-MM-DD")
     parser.add_argument("--out", help="output directory (default: the context's)")
     args = parser.parse_args()
     cfg = config.get()
     with open(args.context, encoding="utf-8") as handle:
         context = json.load(handle)
-    with open(args.plan, encoding="utf-8") as handle:
-        plan = json.load(handle)
+    plan = None
+    if args.plan:
+        with open(args.plan, encoding="utf-8") as handle:
+            plan = json.load(handle)
     try:
         date = check_date(args.date)
-        errors = render_operations.validate(context, plan)
+        if context.get("planned"):
+            errors = [] if any(r["in_release"] for r in context["rows"]) else ["no PR written in the scope is planned"]
+        elif plan is None:
+            errors = ["--plan is required once the release PRs are open"]
+        else:
+            errors = render_operations.validate(context, plan)
         if not errors:
             arts = artifacts(context, plan, cfg)
             title = Template(cfg["issue"]["title"]).safe_substitute(date=date)
@@ -116,7 +133,7 @@ def main():
         boxes = len(re.findall(r"^- \[ \]", text, re.M))
         entries.append({"name": name, "file": path, "checkboxes": boxes, "chars": len(text)})
     manifest = {"repo": context["target_repo"], "title": title, "date": date, "body": "issue-body.md",
-                "artifacts": entries}
+                "release_rows": release_rows(context), "artifacts": entries}
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, ensure_ascii=False, indent=1)
     print(json.dumps(dict(manifest, out=out), ensure_ascii=False, indent=1))

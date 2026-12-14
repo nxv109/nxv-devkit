@@ -10,7 +10,8 @@ _URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/(?:iss
 _REF = re.compile(r"(?<![\w/#])(?:([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+))?#(\d+)\b", re.A)
 _REPO_URL = re.compile(r"^(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.A)
 _LABEL = re.compile(r"\[#\d+\](?=\()")
-_TASK = re.compile(r"^[-*] \[[ xX]\] (.*)$")
+_TASK = re.compile(r"^[-*] \[([ xX])\] (.*)$")
+_NOTE = re.compile(r"\([^()]*\)")
 _DATES = re.compile(r"(?<!\d)(20\d\d)[-/.]?(0[1-9]|1[0-2])[-/.]?(0[1-9]|[12]\d|3[01])(?!\d)", re.A)
 
 
@@ -24,6 +25,18 @@ def refs_in(text, repo):
     for m in _REF.finditer(without_urls):
         found.append((m.start(), "%s#%s" % (m.group(1) or repo, m.group(2))))
     return list(dict.fromkeys(ref for _, ref in sorted(found)))
+
+
+def _without_note_bare_refs(text):
+    """text with every bare #n inside a (...) note blanked out. Such a note names a PR of the item's
+    own repo ("(stacked on #3715)", "(#60: a PR open since before)"), not an issue of the scope's repo."""
+    bare = lambda m: m.group(0) if m.group(1) else " " * len(m.group(0))
+    return _NOTE.sub(lambda note: _REF.sub(bare, note.group(0)), text)
+
+
+def scope_mentions(body, repo):
+    """Every reference in a scope issue's body, with the same note rule as task_items."""
+    return refs_in(_without_note_bare_refs(body), repo)
 
 
 def parse_repo(text):
@@ -43,11 +56,12 @@ def parse_ref(text):
 
 
 def task_items(body, repo):
-    """Task-list items of a scope issue: [{"section", "text", "refs"}].
+    """Task-list items of a scope issue: [{"section", "text", "checked", "refs"}].
 
     Only `- [ ]` / `- [x]` lines count, with the indented lines under them; a list that is not a
     task list (a schedule, items deferred to a later release) is left out. `### ` headings name
-    the section of the items under them.
+    the section of the items under them. A bare #n inside a (...) note is not a ref; owner/repo#n
+    and URLs there still are.
     """
     items, section, current = [], None, None
     for line in body.splitlines():
@@ -56,15 +70,23 @@ def task_items(body, repo):
             continue
         task = _TASK.match(line)
         if task:
-            current = {"section": section, "text": task.group(1).strip(), "lines": [task.group(1)]}
+            current = {"section": section, "text": task.group(2).strip(), "checked": task.group(1) != " ",
+                       "lines": [task.group(2)]}
             items.append(current)
         elif current is not None and line.startswith((" ", "\t")) and line.strip():
             current["lines"].append(line.strip())
         elif line.strip():
             current = None
     for item in items:
-        item["refs"] = refs_in("\n".join(item.pop("lines")), repo)
+        item["refs"] = refs_in(_without_note_bare_refs("\n".join(item.pop("lines"))), repo)
     return items
+
+
+def item_warnings(items):
+    """Checked ([x]) task items: they still count toward the release, so the user confirms each."""
+    return ["%s: the task item is checked ([x]) but still counts toward the release; confirm it is part "
+            "of this release" % (item["refs"][0] if item["refs"] else item["text"][:40])
+            for item in items if item["checked"]]
 
 
 def date_candidates(texts):

@@ -41,7 +41,7 @@ def read_scope(inputs, fetched):
         items = scope_refs.task_items(issue.get("body", ""), ref.split("#")[0])
         scope = {"ref": ref, "title": issue["title"], "url": issue["url"], "body": issue.get("body", "")}
         if items:
-            return scope, items, []
+            return scope, items, scope_refs.item_warnings(items)
         return None, [{"section": None, "refs": [ref]}], [
             "%s has no task-list item; it is taken as the only issue of the release" % ref]
     return None, [{"section": None, "refs": [ref]} for ref in refs], []
@@ -61,7 +61,7 @@ def collect(cfg, target_repo, inputs):
         fetched[first[0]]["body"] = scope_body(first[0]).get("body") or ""
     scope, items, more = read_scope(inputs, fetched)
     warnings += more
-    mentioned = scope_refs.refs_in(scope["body"], scope["ref"].split("#")[0]) if scope else []
+    mentioned = scope_refs.scope_mentions(scope["body"], scope["ref"].split("#")[0]) if scope else []
     wanted = [r for item in items for r in item["refs"]] + mentioned
     open_release = [r for t in cfg["targets"].values() for r in gh.open_release_prs(cfg, t["repo"])]
     fetched.update(gh.fetch_refs([r for r in dict.fromkeys(wanted + open_release) if r not in fetched]))
@@ -84,6 +84,12 @@ def collect(cfg, target_repo, inputs):
         warnings.append("%d task items have no issue or PR reference and are left out: %s"
                         % (len(empty), "; ".join(i.get("text", "")[:40] for i in empty[:5])))
     rows = rs.build_rows(items, fetched, skip=set(chosen.values()))
+    planned = not release
+    if planned:
+        release = rs.planned_release(cfg, rows, fetched)
+        warnings.append("no release PR is open yet: round 1 creates the issue with the Target list only, every "
+                        "PR written in the scope planned; once the release PRs are open, collect again and "
+                        "create with --issue N --refresh")
     issues = [row["key"] for row in rows if row["kind"] == "issue"]
     xrefs, many = gh.cross_referencing_prs(issues)
     warnings += ["%s has more than 100 cross-references: only the first 100 were read" % r for r in many]
@@ -93,6 +99,7 @@ def collect(cfg, target_repo, inputs):
         row["related"] += [p for p in xrefs.get(row["key"], [])
                            if p not in row["related"] and fetched.get(p) and p not in chosen.values()]
     rs.classify(cfg, rows, release, fetched)
+    warnings += rs.no_pr_warnings(rows, planned)
     warnings += ["%s is in the release but %s still open outside it" % (row["key"], ", ".join(row["prs_open_outside"]))
                  for row in rows if row["in_release"] and row["prs_open_outside"]]
     warnings += ["%s is in the release but its infra PR %s is not merged" % (row["key"], ", ".join(
@@ -110,7 +117,7 @@ def collect(cfg, target_repo, inputs):
     texts += [row.get("milestone") or "" for row in rows] + ([scope["body"]] if scope else [])
     if scope:
         scope.pop("body")
-    return {"target_repo": target_repo, "scope": scope, "rows": rows, "release": release,
+    return {"target_repo": target_repo, "scope": scope, "rows": rows, "release": release, "planned": planned,
             "sites": rs.build_sites(cfg, release), "date_candidates": scope_refs.date_candidates(texts),
             "warnings": warnings}
 
@@ -137,8 +144,9 @@ def main():
         "context": path, "out": out, "target_repo": target_repo,
         "scope": (context["scope"] or {}).get("ref"),
         "in_release": sum(r["in_release"] for r in rows), "not_in_release": sum(not r["in_release"] for r in rows),
-        "release_prs": {repo: "%s %s (%s)" % (r["pr"], r["version"], r["state"].lower())
-                        for repo, r in context["release"].items()},
+        "planned": context["planned"],
+        "release_prs": {repo: "%s %s (%s)" % (r["pr"], r["version"], r["state"].lower()) if r["pr"]
+                        else "none yet (planned)" for repo, r in context["release"].items()},
         "sites": context["sites"], "date_candidates": context["date_candidates"],
         "warnings": context["warnings"]}, ensure_ascii=False, indent=1))
 

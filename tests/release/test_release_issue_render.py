@@ -24,7 +24,7 @@ def row(key, sides, in_release=True, migrations=None, kind="issue", title="Fix #
     inside = [p for s in sides for p in prs[s]] if in_release else []
     return {"key": key, "kind": kind, "title": title, "url": "u", "in_release": in_release, "sides": sides,
             "prs_in_release": inside, "prs_other": [] if in_release else ["acme/shop-api#19"],
-            "migrations": migrations or {}, "files_truncated": [], "related": inside, "sections": [],
+            "migrations": migrations or {}, "files_truncated": [], "related": inside, "sections": [], "no_pr": False,
             "prs_infra": [{"pr": p, "state": s} for p, s in infra]}
 
 
@@ -157,6 +157,48 @@ class ReviewFixesTest(unittest.TestCase):
         one = rollback.split("### 1. ")[1].split("### 2. ")[0]
         self.assertLess(one.index("revert PR of blog-api"), one.index("revert PR of shop-api"))
         self.assertNotIn("Order:", rollback.split("### 2. ")[1])
+
+
+NO_PR = dict(row("acme/ops#5", [], in_release=False, title="Add audit log"), prs_other=[], no_pr=True)
+PLANNED = dict(CONTEXT, planned=True, rows=CONTEXT["rows"] + [NO_PR], release={
+    repo: dict(r, pr=None, url=None, state="PLANNED", version=None, deploy="", rollback="")
+    for repo, r in CONTEXT["release"].items()})
+
+
+class PlannedTest(unittest.TestCase):
+    """Round 1: no release PR yet."""
+
+    def test_round_one_is_the_target_list_only_with_no_plan(self):
+        arts = render.artifacts(PLANNED, None, CFG)
+        self.assertEqual([n for n, _ in arts], ["1. Target list"])
+        self.assertIn("## Planned for this release (4)", arts[0][1])
+        self.assertIn("no release PR is open yet", arts[0][1])
+        body = render.body(PLANNED, CFG, "2026-12-10", ["1. Target list"])
+        self.assertIn("| acme/shop-api | BE | pending | pending |", body)
+        self.assertEqual(render.problems("[OPERATION] Release 2026-12-10", body, arts), [])
+
+    def test_issue_with_no_pr_is_planned_apart_without_a_box(self):
+        text = tl.render(PLANNED, "Client approval")
+        planned_no_pr = text.split("## Planned, no PR yet (1)")[1].split("## Not in this release (1)")[0]
+        self.assertIn("acme/ops/issues/5) Add audit log · no PR yet", planned_no_pr)
+        self.assertNotIn("- [ ]", planned_no_pr)
+        self.assertIn("acme/ops/issues/4)", text.split("## Not in this release (1)")[1])
+        body = render.body(PLANNED, CFG, "2026-12-10", ["1. Target list"])
+        self.assertIn("4 planned for this release, 1 with no PR yet, 1 not.", body)
+
+    def test_unreadable_refs_are_named_in_the_line_of_the_row(self):
+        unread = dict(row("acme/ops#6", [], in_release=False), prs_other=[], unread=["acme/infra#60"])
+        text = tl.render(dict(PLANNED, rows=PLANNED["rows"] + [unread]), "Client approval")
+        line = [l for l in text.splitlines() if "acme/ops/issues/6)" in l][0]
+        self.assertIn("not readable with this gh login: infra [#60](https://github.com/acme/infra/issues/60)", line)
+
+    def test_round_two_keeps_an_issue_with_no_pr_out_of_the_release(self):
+        text = tl.render(dict(CONTEXT, rows=CONTEXT["rows"] + [NO_PR]), "Client approval")
+        self.assertNotIn("Planned, no PR yet", text)
+        self.assertIn("Add audit log · no PR yet", text.split("## Not in this release (2)")[1])
+
+    def test_release_rows_name_the_release_pr_once_it_is_open(self):
+        self.assertIn("| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |", render.release_rows(CONTEXT))
 
 
 class IssueTest(unittest.TestCase):

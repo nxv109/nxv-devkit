@@ -109,7 +109,8 @@ class BuildTest(unittest.TestCase):
 
     def test_release_issue_defaults(self):
         s, _ = self.build_quietly({})
-        self.assertEqual(s["issue"], {"title": "[OPERATION] Release $date", "approval_label": "Client approval"})
+        self.assertEqual(s["issue"], {"title": "[OPERATION] Release $date", "approval_label": "Client approval",
+                                      "infra_repos": []})
         self.assertEqual(s["checklists"]["release_checks"],
                          os.path.join(PLUGIN_ROOT, "skills/create-release-issue/defaults/release-checks.md"))
         self.assertEqual(s["templates"]["release_issue"],
@@ -122,6 +123,11 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(s["issue"]["title"], "[OPERATION][Weekly] Release $date")
         self.assertEqual(s["issue"]["approval_label"], "Client approval")
         self.assertEqual(s["templates"]["release_issue"], "/p/.claude/release/issue.md")
+
+    def test_release_issue_infra_repos_keep_owner_repo_names_only(self):
+        s, err = self.build_quietly({"issue": {"infra_repos": ["acme/infra", "infra", "", "acme/tf-live"]}})
+        self.assertEqual(s["issue"]["infra_repos"], ["acme/infra", "acme/tf-live"])
+        self.assertIn("release.issue.infra_repos", err)
 
     def test_release_issue_title_without_date_warns_and_keeps_default(self):
         s, err = self.build_quietly({"issue": {"title": "Release"}})

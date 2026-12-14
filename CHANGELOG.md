@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `nxv:create-release-issue`: Infra column after FE in the Target list, with the issue's PRs in the
+  repos of the new key `release.issue.infra_repos`; a PR not merged is marked, and the collect step
+  warns when an issue in the release has one. Infra PRs never decide whether an issue is in the
+  release.
 - Commands `/nxv:release-pr`, `/nxv:release-review`, `/nxv:release-tag` and `/nxv:release-issue`
   run `prepare-release-pr`, `review-release-pr`, `create-release-tag` and `create-release-issue`.
   The four skills now set `disable-model-invocation: true`: they run only when the user starts

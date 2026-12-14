@@ -19,12 +19,13 @@ CFG = multi_repo_settings()
 CFG["checklists"] = dict(CFG["checklists"], be=os.path.join(PLUGIN_ROOT, "skills/review-release-pr/defaults/be-checklist.md"))
 
 
-def row(key, sides, in_release=True, migrations=None, kind="issue", title="Fix #3 login"):
+def row(key, sides, in_release=True, migrations=None, kind="issue", title="Fix #3 login", infra=()):
     prs = {"be": ["acme/shop-api#11"], "fe": ["acme/shop-web#21"]}
     inside = [p for s in sides for p in prs[s]] if in_release else []
     return {"key": key, "kind": kind, "title": title, "url": "u", "in_release": in_release, "sides": sides,
             "prs_in_release": inside, "prs_other": [] if in_release else ["acme/shop-api#19"],
-            "migrations": migrations or {}, "files_truncated": [], "related": inside, "sections": []}
+            "migrations": migrations or {}, "files_truncated": [], "related": inside, "sections": [],
+            "prs_infra": [{"pr": p, "state": s} for p, s in infra]}
 
 
 def release(repo, key, side, version):
@@ -36,8 +37,8 @@ def release(repo, key, side, version):
 CONTEXT = {
     "target_repo": "acme/ops", "scope": {"ref": "acme/ops#42", "title": "t", "url": "u"},
     "rows": [row("acme/ops#1", ["be"], migrations={"acme/shop-api#11": ["db/migrate/1_add.rb"]}),
-             row("acme/ops#2", ["be", "fe"]), row("acme/ops#3", ["fe"]),
-             row("acme/ops#4", [], in_release=False), row("acme/shop-api#14", ["be"], kind="pr", title="Bump gem")],
+             row("acme/ops#2", ["be", "fe"], infra=[("acme/infra#70", "MERGED"), ("acme/infra#71", "OPEN")]),
+             row("acme/ops#3", ["fe"]), row("acme/ops#4", [], in_release=False, infra=[("acme/infra#72", "MERGED")]), row("acme/shop-api#14", ["be"], kind="pr", title="Bump gem")],
     "release": {"acme/shop-api": release("acme/shop-api", "shop-api", "be", "v8.17.4"),
                 "acme/shop-web": release("acme/shop-web", "shop-as", "fe", "v1.2.2"),
                 "acme/shop-fan": release("acme/shop-fan", "shop-fc", "fe", "v1.3.5")},
@@ -61,6 +62,16 @@ class TargetListTest(unittest.TestCase):
         self.assertEqual([re.search(r"\[#(\d+)\]", l).group(1) for l in table], ["2", "1", "14", "3"])
         self.assertIn("## Not in this release (1)", self.text)
         self.assertIn("[#4](https://github.com/acme/ops/issues/4) Fix acme/ops#3 login · PRs: shop-api", self.text)
+
+    def test_infra_column_after_fe_lists_the_infra_prs_and_marks_the_unmerged(self):
+        table = [l for l in self.text.splitlines() if l.startswith("|")]
+        self.assertEqual(table[0], "| # | Issue | Side | BE | FE | Infra | Migration / data |")
+        cells = {re.search(r"\[#(\d+)\]", l).group(1): [c.strip() for c in l.split(" | ")] for l in table[2:]}
+        self.assertEqual(cells["2"][5], "infra [#70](https://github.com/acme/infra/pull/70) "
+                                        "[#71](https://github.com/acme/infra/pull/71) (open)")
+        self.assertEqual(cells["1"][5], "—")
+        self.assertIn("· PRs: shop-api [#19](https://github.com/acme/shop-api/pull/19) · "
+                      "infra [#72](https://github.com/acme/infra/pull/72)", self.text)
 
     def test_every_check_cell_jumps_to_a_box_of_the_same_row(self):
         links = re.findall(r"\[%s\]\(#user-content-([\w-]+)\)" % re.escape(tl.CHECK), self.text)

@@ -2,6 +2,7 @@
 
 GitHub renders no checkbox inside a table cell, so the table only links down: its Migration /
 data cell jumps to the row's box in "Migration / data (Dev)". Rows on both BE and FE come first.
+The Infra column lists the row's PRs in release.issue.infra_repos, marked when not merged.
 """
 import render_links as rl
 
@@ -38,6 +39,18 @@ def _prs_of_side(row, release, side):
     return "<br>".join("%s %s" % (rl.short(r), " ".join(links)) for r, links in groups.items()) or "—"
 
 
+def _infra(row):
+    groups = {}
+    for p in row.get("prs_infra") or []:
+        mark = "" if p["state"] == "MERGED" else " (%s)" % p["state"].lower()
+        groups.setdefault(p["pr"].split("#")[0], []).append(rl.link(p["pr"], "pr") + mark)
+    return groups
+
+
+def _infra_cell(row):
+    return "<br>".join("%s %s" % (rl.short(r), " ".join(v)) for r, v in _infra(row).items()) or "—"
+
+
 def _file_kind(files):
     return "migration" if any(f.endswith(".sql") or "migrat" in f for f in files) else "data script"
 
@@ -64,11 +77,11 @@ def render(context, approval_label):
              "of a release PR. Issues on both BE and FE come first." % (scope["ref"] if scope else
                                                                        "the %d issues given" % len(context["rows"])),
              "", "## In this release (%d)" % len(rows), "",
-             "| # | Issue | Side | BE | FE | Migration / data |", "|---|---|---|---|---|---|"]
+             "| # | Issue | Side | BE | FE | Infra | Migration / data |", "|---|---|---|---|---|---|---|"]
     for n, row in enumerate(rows, 1):
-        lines.append("| %d | %s | %s | %s | %s | [%s](#user-content-%s) |" % (
-            n, _issue_cell(row), _side_label(row),
-            _prs_of_side(row, release, "be"), _prs_of_side(row, release, "fe"), CHECK, rl.anchor(row["key"])))
+        lines.append("| %d | %s | %s | %s | %s | %s | [%s](#user-content-%s) |" % (
+            n, _issue_cell(row), _side_label(row), _prs_of_side(row, release, "be"),
+            _prs_of_side(row, release, "fe"), _infra_cell(row), CHECK, rl.anchor(row["key"])))
     lines += ["", "## Migration / data (Dev)",
               "One box per issue of the table, same number; \"%s\" in the table jumps here. Migrations and "
               "data scripts are found from the PR files (db/migrate, migrations, .sql, rake tasks). Tick once "
@@ -90,6 +103,7 @@ def render(context, approval_label):
         groups = {}
         for pr in row["prs_other"]:
             groups.setdefault(pr.split("#")[0], []).append(rl.link(pr, "pr"))
+        groups.update(_infra(row))
         prs = " · ".join("%s %s" % (rl.short(r), " ".join(v)) for r, v in groups.items())
         lines.append("- %s %s%s" % (rl.link(row["key"], _kind(row)), _title(row),
                                     " · PRs: " + prs if prs else " · no PR yet"))

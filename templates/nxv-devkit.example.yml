@@ -89,4 +89,5 @@ release:                          # optional; nxv:prepare-release-pr, review-rel
     pr_body: .claude/release/pr-body-template.md
   issue:                          # nxv:create-release-issue
     title: "[OPERATION][Weekly] Release $date"
+    infra_repos: [acme/infra]
   process_notes: .claude/release/process-notes.md

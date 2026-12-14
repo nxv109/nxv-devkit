@@ -187,6 +187,66 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(rows["acme/ops#3"]["sides"], [])
 
 
+class PlannedTest(unittest.TestCase):
+    """Round 1: no release PR is open yet, so every PR written in the scope is planned."""
+
+    def test_every_scope_pr_is_planned_by_its_repo_and_cross_references_are_not(self):
+        fetched = dict(ReleaseTest().fetched(), **{
+            "acme/infra#70": pr("infra-70"), "acme/shop-api#17": dict(pr("feat-17"), state="CLOSED", merged=False),
+            "acme/shop-web#22": pr("feat-22")})
+        cfg = dict(CFG, issue=dict(CFG["issue"], infra_repos=["acme/infra"]))
+        items = [{"section": None, "refs": ["acme/ops#1", "acme/shop-api#11", "acme/shop-web#61", "acme/infra#70"]},
+                 {"section": None, "refs": ["acme/ops#2", "acme/shop-api#15", "acme/shop-api#17"]},
+                 {"section": None, "refs": ["acme/shop-api#14"]}]
+        rows = rs.build_rows(items, fetched, skip=set())
+        planned = rs.planned_release(cfg, rows, fetched)
+        self.assertEqual(sorted(planned), ["acme/shop-api", "acme/shop-web"])
+        self.assertEqual(planned["acme/shop-api"]["included"], ["acme/shop-api#11", "acme/shop-api#14"])
+        self.assertEqual((planned["acme/shop-api"]["pr"], planned["acme/shop-api"]["state"],
+                          planned["acme/shop-api"]["side"]), (None, "PLANNED", "be"))
+        rows[0]["related"].append("acme/shop-web#22")  # a cross-referencing PR, added after the plan
+        by_key = {r["key"]: r for r in rs.classify(cfg, rows, planned, fetched)}
+        self.assertEqual(by_key["acme/ops#1"]["sides"], ["be", "fe"])
+        self.assertEqual(by_key["acme/ops#1"]["prs_open_outside"], [])
+        self.assertEqual(by_key["acme/ops#1"]["prs_other"], ["acme/shop-web#22"])
+        self.assertFalse(by_key["acme/ops#2"]["in_release"])
+        self.assertTrue(by_key["acme/shop-api#14"]["in_release"])
+
+
+class NoPrTest(unittest.TestCase):
+    """An issue of the scope with no PR yet (a container PR does not count)."""
+
+    def rows(self):
+        return ReleaseTest().rows()
+
+    def test_only_rows_without_any_pr_count_as_no_pr(self):
+        rows = self.rows()
+        self.assertEqual([k for k, r in rows.items() if r["no_pr"]], ["acme/ops#3"])
+
+    def test_round_one_lists_them_as_planned_with_no_pr(self):
+        warnings = rs.no_pr_warnings(list(self.rows().values()), planned=True)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("acme/ops#3", warnings[0])
+        self.assertIn("Planned, no PR yet", warnings[0])
+
+    def test_round_two_says_they_are_not_in_this_release(self):
+        warnings = rs.no_pr_warnings(list(self.rows().values()), planned=False)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("acme/ops#3", warnings[0])
+        self.assertIn("not in this release", warnings[0])
+
+    def test_a_pr_the_gh_login_cannot_read_is_not_no_pr(self):
+        fetched = dict(ReleaseTest().fetched(), **{"acme/infra#60": None})
+        items = [{"section": None, "refs": ["acme/ops#2", "acme/infra#60"]}]
+        rows = rs.classify(CFG, rs.build_rows(items, fetched, skip=set()), {}, fetched)
+        self.assertEqual((rows[0]["unread"], rows[0]["no_pr"]), (["acme/infra#60"], False))
+        self.assertEqual(rs.no_pr_warnings(rows, planned=True), [])
+
+    def test_no_warning_when_every_row_has_a_pr(self):
+        rows = [r for r in self.rows().values() if not r["no_pr"]]
+        self.assertEqual(rs.no_pr_warnings(rows, planned=True), [])
+
+
 class SitesTest(unittest.TestCase):
     def release(self, *keys):
         return {CFG["targets"][k]["repo"]: {"key": k, "side": CFG["targets"][k]["side"]} for k in keys}

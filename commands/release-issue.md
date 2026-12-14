@@ -1,6 +1,6 @@
 ---
 description: Create the GitHub issue that runs a Production release from a scope issue or a list of issues - asks the release date, then one artifact per part (target list, PR checklists, deploy, finish and rollback per site).
-argument-hint: "<repo-url> <scope-issue-url | issue urls...>"
+argument-hint: "<repo-url> <scope-issue-url | issue urls...> [--issue N]"
 disable-model-invocation: true
 model: opus
 effort: high

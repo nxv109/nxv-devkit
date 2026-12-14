@@ -1,5 +1,8 @@
 """Artifact "1. Target list": a table to read, then the boxes to tick.
 
+In round 1 (context "planned", no release PR open yet) the rows are the PRs written in the
+scope; the list is rewritten in round 2 from the release PRs' "Included PRs".
+
 GitHub renders no checkbox inside a table cell, so the table only links down: its Migration /
 data cell jumps to the row's box in "Migration / data (Dev)". Rows on both BE and FE come first.
 The Infra column lists the row's PRs in release.issue.infra_repos, marked when not merged.
@@ -64,6 +67,18 @@ def _found(row):
     return "none detected: confirm no migration or data script is needed"
 
 
+def _outside_line(row):
+    groups = {}
+    for pr in row["prs_other"]:
+        groups.setdefault(pr.split("#")[0], []).append(rl.link(pr, "pr"))
+    groups.update(_infra(row))
+    prs = " · ".join("%s %s" % (rl.short(r), " ".join(v)) for r, v in groups.items())
+    unread = " ".join(rl.repo_link(r, "issue") for r in row.get("unread") or [])
+    return "- %s %s%s%s" % (rl.link(row["key"], _kind(row)), _title(row),
+                            " · PRs: " + prs if prs else "" if unread else " · no PR yet",
+                            " · not readable with this gh login: " + unread if unread else "")
+
+
 def ordered(rows):
     inside = [r for r in rows if r["in_release"]]
     return sorted(inside, key=lambda r: _ORDER.get(tuple(r["sides"]), 3))
@@ -71,12 +86,17 @@ def ordered(rows):
 
 def render(context, approval_label):
     release, rows = context["release"], ordered(context["rows"])
+    scope, planned = context["scope"], context.get("planned")
     outside = [r for r in context["rows"] if not r["in_release"]]
-    scope = context["scope"]
-    lines = ["Scope: %s. An issue is in this release when one of its PRs is listed under \"Included PRs\" "
-             "of a release PR. Issues on both BE and FE come first." % (scope["ref"] if scope else
-                                                                       "the %d issues given" % len(context["rows"])),
-             "", "## In this release (%d)" % len(rows), "",
+    waiting = [r for r in outside if r.get("no_pr")] if planned else []
+    outside = [r for r in outside if r not in waiting]
+    rule = ("Planned: no release PR is open yet, so an issue is planned when the scope names one of its PRs. "
+            "This list is rewritten from the release PRs once they are open; a ticked box stays ticked."
+            if planned else "An issue is in this release when one of its PRs is listed under \"Included PRs\" "
+            "of a release PR.")
+    lines = ["Scope: %s. %s Issues on both BE and FE come first." % (
+                 scope["ref"] if scope else "the %d issues given" % len(context["rows"]), rule),
+             "", "## %s (%d)" % ("Planned for this release" if planned else "In this release", len(rows)), "",
              "| # | Issue | Side | BE | FE | Infra | Migration / data |", "|---|---|---|---|---|---|---|"]
     for n, row in enumerate(rows, 1):
         lines.append("| %d | %s | %s | %s | %s | %s | [%s](#user-content-%s) |" % (
@@ -97,14 +117,13 @@ def render(context, approval_label):
               "both sides are deployed and checked.", ""]
     lines += ["- [ ] %s %s%s" % (rl.link(r["key"], _kind(r)), _title(r), " (BE + FE)" if len(r["sides"]) > 1 else "")
               for r in rows]
+    if waiting:
+        lines += ["", "## Planned, no PR yet (%d)" % len(waiting),
+                  "In the scope, with no PR yet. Their boxes come in round 2, once a release PR includes their PRs; "
+                  "an issue still without a PR then is not in this release.", ""]
+        lines += [_outside_line(r) for r in waiting]
     lines += ["", "## Not in this release (%d)" % len(outside),
-              "No PR of these issues is in a release PR. Check they are meant to wait.", ""]
-    for row in outside:
-        groups = {}
-        for pr in row["prs_other"]:
-            groups.setdefault(pr.split("#")[0], []).append(rl.link(pr, "pr"))
-        groups.update(_infra(row))
-        prs = " · ".join("%s %s" % (rl.short(r), " ".join(v)) for r, v in groups.items())
-        lines.append("- %s %s%s" % (rl.link(row["key"], _kind(row)), _title(row),
-                                    " · PRs: " + prs if prs else " · no PR yet"))
+              "No PR of these issues is %s. Check they are meant to wait." % (
+                  "both written in the scope and readable" if planned else "in a release PR"), ""]
+    lines += [_outside_line(r) for r in outside]
     return "\n".join(lines)

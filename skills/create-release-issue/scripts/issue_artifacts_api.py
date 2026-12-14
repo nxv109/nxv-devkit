@@ -51,5 +51,14 @@ def list_artifacts(repo, number):
     return found.get("artifacts", []) if isinstance(found, dict) else found
 
 
+def get_artifact(repo, number, artifact):
+    return _call("GET", "repos/%s/issues/%d/artifacts/%d" % (repo, number, artifact))
+
+
+def update_artifact(repo, number, artifact, body):
+    """A new version of the artifact; GitHub keeps the old one in its history."""
+    return _call("PATCH", "repos/%s/issues/%d/artifacts/%d" % (repo, number, artifact), {"body": body})
+
+
 def create_artifact(repo, number, name, body):
     return _call("POST", "repos/%s/issues/%d/artifacts" % (repo, number), {"name": name, "body": body})

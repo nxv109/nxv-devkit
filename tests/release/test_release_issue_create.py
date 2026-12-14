@@ -25,8 +25,8 @@ ARTS = [("1. Target list", "a"), ("2.1 PR checklist - shop-api - BE", "b"), ("3.
 class FakeGh:
     """Answers gh api calls; `fail` maps the number of a write call (1 = first write) to its stderr."""
 
-    def __init__(self, existing=(), fail=None, open_titles=(), body=BODY, title=MANIFEST["title"]):
-        self.calls, self.fail, self.existing = [], fail or {}, list(existing)
+    def __init__(self, existing=(), fail=None, open_titles=(), body=BODY, title=MANIFEST["title"], art_bodies=None):
+        self.calls, self.fail, self.existing, self.art_bodies = [], fail or {}, list(existing), art_bodies or {}
         self.open_titles, self.body, self.title, self.writes_seen = list(open_titles), body, title, 0
 
     def __call__(self, args, stdin=None):
@@ -38,6 +38,9 @@ class FakeGh:
                 return subprocess.CompletedProcess(args, 1, "", self.fail[self.writes_seen])
         if path.endswith("/artifacts?per_page=100"):
             out = [{"name": name, "number": i, "html_url": "a/%d" % i} for i, name in enumerate(self.existing, 1)]
+        elif method == "GET" and "/artifacts/" in path:
+            n = int(path.rsplit("/", 1)[1])
+            out = {"number": n, "name": self.existing[n - 1], "body": self.art_bodies.get(n, "")}
         elif "issues?state=open" in path:
             out = [{"number": 7 + i, "title": t} for i, t in enumerate(self.open_titles)]
         elif method == "GET":
@@ -130,6 +133,50 @@ class CreateTest(unittest.TestCase):
         self.assertEqual(gh.writes(), [])
         self.assertIn("left as it is", result["body"])
         self.assertIn("Release next week", result["warning"])
+
+    def test_refresh_rewrites_an_unticked_artifact_and_fills_the_round_one_body(self):
+        round_one = ("| Repo | Side | Release PR | Version |\n|---|---|---|---|\n"
+                     "| acme/shop-api | BE | pending | pending |\n\nOwner: Ann\n- [1. Target list](a/1)\n")
+        manifest = dict(MANIFEST, release_rows=["| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |"])
+        gh = FakeGh(existing=["1. Target list"], body=round_one, art_bodies={1: "- [ ] planned"})
+        with mock.patch.object(api, "run_gh", gh):
+            result = create.run(manifest, BODY, ARTS, number=42, refresh=True)
+        writes = gh.writes()
+        self.assertEqual(writes[0], ("PATCH", "repos/acme/ops/issues/42/artifacts/1", {"body": "a"}))
+        self.assertEqual([w[2]["name"] for w in writes if w[0] == "POST"], [n for n, _ in ARTS[1:]])
+        body = writes[-1][2]["body"]
+        self.assertIn("| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |", body)
+        self.assertNotIn("pending", body)
+        self.assertIn("Owner: Ann", body)
+        self.assertLess(body.index("- [1. Target list](a/1)"), body.index("- [2.1 PR checklist - shop-api - BE]("))
+        self.assertLess(body.index("- [2.1 PR checklist"), body.index("- [3. Production deploy]("))
+        self.assertEqual(result["refreshed"], ["1. Target list"])
+
+    def test_refresh_leaves_a_ticked_or_unchanged_artifact(self):
+        gh = FakeGh(existing=["1. Target list", "2.1 PR checklist - shop-api - BE"],
+                    art_bodies={1: "- [x] migration run", 2: "b\n"})
+        with mock.patch.object(api, "run_gh", gh):
+            result = create.run(MANIFEST, BODY, ARTS, number=42, refresh=True)
+        self.assertFalse([w for w in gh.writes() if "/artifacts/" in w[1]])
+        self.assertEqual(result["not_refreshed"], [
+            {"name": "1. Target list", "reason": "a ticked box is not in the new text: migration run"}])
+        self.assertEqual(result["refreshed"], [])
+
+    def test_refresh_keeps_a_ticked_box_whose_line_is_unchanged(self):
+        arts = [("1. Target list", "- [ ] **1.** acme/ops#1 — none\n- [ ] **2.** acme/ops#5 — none\n")]
+        gh = FakeGh(existing=["1. Target list"], art_bodies={1: "- [x] **1.** acme/ops#1 — none\n"})
+        with mock.patch.object(api, "run_gh", gh):
+            result = create.run(MANIFEST, BODY, arts, number=42, refresh=True)
+        patch = [w for w in gh.writes() if "/artifacts/" in w[1]][0][2]["body"]
+        self.assertEqual(patch, "- [x] **1.** acme/ops#1 — none\n- [ ] **2.** acme/ops#5 — none\n")
+        self.assertEqual(result["refreshed"], ["1. Target list"])
+
+    def test_refresh_dry_run_says_what_it_would_rewrite(self):
+        gh = FakeGh(existing=["1. Target list"], art_bodies={1: "- [ ] planned"})
+        with mock.patch.object(api, "run_gh", gh):
+            result = create.run(MANIFEST, BODY, ARTS, number=42, dry_run=True, refresh=True)
+        self.assertEqual(gh.writes(), [])
+        self.assertEqual(result["would_refresh"], ["1. Target list"])
 
     def test_dry_run_writes_nothing(self):
         gh = FakeGh(existing=["1. Target list"])

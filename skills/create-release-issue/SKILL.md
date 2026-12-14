@@ -52,7 +52,8 @@ python3 $S/collect-release-issue-context.py --repo <repo> <scope-or-issues...>
 It writes `context.json` into `out` (default `<tmp>/nxv-release-issue/<owner>__<repo>/`; the
 `out` of the summary is the `<out>` of the next steps) and prints a summary: rows in and not in the release, the release PR of
 each repo (scope mentions first, else the open release PR), the sites, date candidates and
-warnings. Rules it applies: only task-list items of the scope count; an issue is in the release
+warnings. Rules it applies: only task-list items of the scope count, and a bare `#n` inside a `(...)`
+note of an item is not a reference (it names a PR of the item's own repo); an issue is in the release
 when one of its PRs (written with it in the scope, or cross-referencing it) is under "Included
 PRs" of a release PR; a scope PR with no issue is a row of its own.
 
@@ -65,6 +66,8 @@ Show the warnings; each needs the user's word before you go on:
 - a release PR without a deploy or rollback section, task items with no reference, an issue in
   the release with a PR still open outside it (the Target list flags it too), or with an infra PR
   not merged;
+- a checked `- [x]` task item: it still counts, so confirm it is in this release or remove its
+  row from `context.json`;
 - the issue repo is public and the sources are private: the issue copies their titles and deploy
   notes, so ask before going on.
 

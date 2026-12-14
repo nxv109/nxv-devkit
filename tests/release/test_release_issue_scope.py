@@ -75,6 +75,32 @@ class RefsTest(unittest.TestCase):
             ["acme/shop-api#13", "acme/ops#1"], ["acme/shop-api#14"]])
         self.assertEqual({i["section"] for i in items}, {"shop-api"})
 
+    def test_checked_item_still_counts_and_is_warned(self):
+        items = scope_refs.task_items(SCOPE, "acme/ops")
+        self.assertEqual([i["checked"] for i in items], [False, True, False])
+        warnings = scope_refs.item_warnings(items)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("acme/shop-api#13", warnings[0])
+        self.assertIn("checked", warnings[0])
+
+    def test_bare_ref_in_a_note_is_not_a_ref(self):
+        body = ("- [ ] acme/infra#7 → acme/infra#8(ALLe、#7の上に積んだPR)\n"
+                "  - #53 IAM: trim roles(#60: a PR already open before)\n"
+                "- [X] acme/web#8 (hotfix, acme/web#9, https://github.com/acme/web/pull/10)\n")
+        items = scope_refs.task_items(body, "acme/ops")
+        self.assertEqual(items[0]["refs"], ["acme/infra#7", "acme/infra#8", "acme/ops#53"])
+        self.assertEqual(items[1]["refs"], ["acme/web#8", "acme/web#9", "acme/web#10"])
+        self.assertEqual([w.split(":")[0] for w in scope_refs.item_warnings(items)], ["acme/web#8"])
+
+    def test_scope_mentions_skip_bare_refs_in_notes(self):
+        body = "- container PRs (home #3734, villa acme/villa#1049) deploy with the worker\n- release PR: #50\n"
+        self.assertEqual(scope_refs.scope_mentions(body, "acme/ops"), ["acme/villa#1049", "acme/ops#50"])
+
+    def test_bare_ref_outside_a_note_still_counts(self):
+        items = scope_refs.task_items("- [ ] acme/shop-api#11\n  - #1 (migration)\n", "acme/ops")
+        self.assertEqual(items[0]["refs"], ["acme/shop-api#11", "acme/ops#1"])
+        self.assertEqual(scope_refs.item_warnings(items), [])
+
     def test_date_candidates_keep_the_order_of_the_texts(self):
         found = scope_refs.date_candidates(["Weekly release (20261210)", "Release 20261217", "on 2026/12/10, 2026-13-01"])
         self.assertEqual(found, ["2026-12-10", "2026-12-17"])

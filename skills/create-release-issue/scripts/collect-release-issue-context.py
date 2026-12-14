@@ -41,7 +41,7 @@ def read_scope(inputs, fetched):
         items = scope_refs.task_items(issue.get("body", ""), ref.split("#")[0])
         scope = {"ref": ref, "title": issue["title"], "url": issue["url"], "body": issue.get("body", "")}
         if items:
-            return scope, items, []
+            return scope, items, scope_refs.item_warnings(items)
         return None, [{"section": None, "refs": [ref]}], [
             "%s has no task-list item; it is taken as the only issue of the release" % ref]
     return None, [{"section": None, "refs": [ref]} for ref in refs], []
@@ -61,7 +61,7 @@ def collect(cfg, target_repo, inputs):
         fetched[first[0]]["body"] = scope_body(first[0]).get("body") or ""
     scope, items, more = read_scope(inputs, fetched)
     warnings += more
-    mentioned = scope_refs.refs_in(scope["body"], scope["ref"].split("#")[0]) if scope else []
+    mentioned = scope_refs.scope_mentions(scope["body"], scope["ref"].split("#")[0]) if scope else []
     wanted = [r for item in items for r in item["refs"]] + mentioned
     open_release = [r for t in cfg["targets"].values() for r in gh.open_release_prs(cfg, t["repo"])]
     fetched.update(gh.fetch_refs([r for r in dict.fromkeys(wanted + open_release) if r not in fetched]))

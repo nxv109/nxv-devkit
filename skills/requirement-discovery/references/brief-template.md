@@ -29,7 +29,7 @@ Confirmed. Update mode removes the marker when an answer confirms the line.
 |------|----------------|------------------|--------|
 
 ## 4. Key Flows
-1. **[Flow name]** — [role] [steps in a few lines, as a real moment]
+1. **[Flow name]**: [role] [steps in a few lines, as a real moment]
 
 ## 5. Function List
 | ID | Function | Role(s) | Priority | Done when | Status |

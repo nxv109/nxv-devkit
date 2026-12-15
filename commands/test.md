@@ -101,7 +101,7 @@ Pick the platform by the bug's environment (the Environment field from `/nxv:bug
 - Desktop / tablet browser → **Playwright**: Chromium for Chrome·Edge, WebKit for Safari·iPad
 - iOS / Android / WebView → **Simulator**: iOS Simulator (`xcrun simctl`), Android emulator (`adb`)
 
-Ask with `AskUserQuestion`: "Verify the fix on <platform>?" — the option matching the environment
+Ask with `AskUserQuestion`: "Verify the fix on <platform>?", with the option matching the environment
 marked (Recommended), plus an option for the other platform and "Skip verify".
 
 How to verify: re-run the exact Steps to reproduce on the fixed local build, compare against
@@ -120,7 +120,7 @@ Result:
 
 ### 3. Create the PR
 
-Ask with `AskUserQuestion`: "Create the PR now?" — Create PR (Recommended) / Not yet.
+Ask with `AskUserQuestion`: "Create the PR now?" Options: Create PR (Recommended) / Not yet.
 Agreed → once per repo with changes (`repos` lists them in a multi-repo layout):
 
 - **`pr.skill` set** → invoke it via the `Skill` tool with `pr.args` filled in: `{ticket}` = the

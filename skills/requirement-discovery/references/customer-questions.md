@@ -33,10 +33,10 @@ Strong:
 > Q-004 (Section 5 / F-007, blocks F-007 and the data NFR): After a customer cancels an order,
 > should the shop still be able to see it?
 > A) Yes, for 1 year, then it is deleted automatically (recommended: the kickoff notes say shops
-> settle disputes within months) — shops can answer disputes; we store more personal data.
-> B) Yes, forever — simplest for shops; personal data grows without limit and may conflict with
+> settle disputes within months): shops can answer disputes; we store more personal data.
+> B) Yes, forever: simplest for shops; personal data grows without limit and may conflict with
 > privacy rules.
-> C) No, it disappears at once — least data kept; shops cannot answer disputes about it.
+> C) No, it disappears at once: least data kept; shops cannot answer disputes about it.
 
 ## When the answer comes back
 

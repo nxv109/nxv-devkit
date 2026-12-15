@@ -155,7 +155,9 @@ Then one line per target with nothing to review (no open release PR, or the erro
 Every PR carries its checklist. When called from nxv:prepare-release-pr (`--head`), stop after
 Step 3: that skill puts `checklist.md` into the PR it opens.
 
-Never edit an existing PR's body without the user's explicit go-ahead. When the review was on
+Check `checklist.md` with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <checklist.md>` first and fix every FAIL in the
+notes you wrote (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`). Never edit an existing PR's
+body without the user's explicit go-ahead. When the review was on
 existing PRs, ask once with AskUserQuestion whether to write the tables into those PRs (update /
 do not update); a request to review is not that go-ahead. On yes, for each PR:
 

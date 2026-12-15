@@ -112,7 +112,9 @@ python3 $S/render-release-issue.py --context <out>/context.json --plan <out>/dep
 
 In round 1, leave out `--plan`. It writes `issue-body.md`, `artifacts/NN.md` and `manifest.json`, or exits 1 with the reasons
 (a plan that does not fit the sites, a bare `#n`, an artifact name GitHub refuses: only letters,
-digits, spaces, `.`, `-`, `_`). Fix the plan and run it again.
+digits, spaces, `.`, `-`, `_`). Fix the plan and run it again. Then check `issue-body.md` and each
+`artifacts/NN.md` with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <file>`: fix every FAIL, and reword a WARN
+only in text you wrote into the plan; a PR title or deploy note is quoted as written.
 
 Then one AskUserQuestion: target repo, title, the counts (in / not in the release, release PRs,
 sites) and every order taken as "no order written"; in round 1, say the issue gets the Target

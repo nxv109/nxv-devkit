@@ -117,7 +117,8 @@ decision record lands in the brief's Decisions section.
 Write a **draft** from `references/brief-template.md` next to the final path, as `brief.draft.md`
 (the final name with `.draft` before `.md`). Customer questions follow
 `references/customer-questions.md`: business language, what the customer would experience under
-each option, what the question blocks.
+each option, what the question blocks. Then run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <draft>` and fix every
+FAIL (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`): the customer reads this file.
 
 Then dispatch one fresh subagent with `references/builder-check-prompt.md`, pointing it at the
 draft: a developer who must plan from the brief without talking to anyone lists where they would

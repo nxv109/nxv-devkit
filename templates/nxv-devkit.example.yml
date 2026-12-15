@@ -7,6 +7,7 @@ glossary: docs/glossary.md        # optional terms glossary
 
 base_branch: origin/main          # fork with an `upstream` remote: upstream/main (the default when it exists)
 # suggest_claude_md: false       # stop the session-start CLAUDE.md suggestion
+# writing_rules: false           # stop the session-start writing rules for replies and dialogs
 
 requirements:
   path: "docs/requirements/{slug}/brief.md"   # requirement brief from /nxv:discover

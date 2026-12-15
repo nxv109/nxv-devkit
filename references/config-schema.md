@@ -21,6 +21,7 @@ of the working directory). The plugin itself holds no project values.
 | `language` | Language for replies and for reports written to QA / tickets | the user's language |
 | `glossary` | Path to a terms glossary; when set, follow it for every technical / UI / domain term | none — keep technical / UI / domain terms in their original form (usually English) |
 | `suggest_claude_md` | `false` stops the session-start note that suggests a CLAUDE.md when the project has none (`nxv:project-claude-md`) | `true` |
+| `writing_rules` | `false` stops the session-start writing rules for replies and `AskUserQuestion` dialogs (`references/replies-and-questions.md`) | `true` |
 | `base_branch` | Branch that changes are compared against | the `upstream` remote's default branch (`upstream/HEAD`, then `upstream/main`, then `upstream/develop`) when a remote named `upstream` exists; else `origin/HEAD`, then `main`, then `develop` |
 | `requirements.path` | Where a project's requirement brief lives (`/nxv:discover`). Placeholder: `{slug}` | `docs/requirements/{slug}/brief.md` |
 | `spec.path` | Where a spec lives. Placeholders: `{screen}` (screen / feature code), `{slug}` | `docs/specs/{slug}/spec.md` |

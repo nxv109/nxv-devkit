@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Writing that reads as machine-made, beyond posted text. New `references/replies-and-questions.md`
+  for replies in chat and `AskUserQuestion` dialogs (answer first, no opener or closing recap, a
+  dialog that stands alone with descriptions that say what happens next, quoted dialog text shown in
+  `language`). A new SessionStart hook (startup, `/clear`, compaction) puts a short form of it into
+  every session, so commands and skills do not repeat it; opt out with `writing_rules: false`.
+  `grilling-rounds.md` uses `**Q1. <title>**`. The post-text check adds WARN rules for "not X but Y" frames, significance
+  claims ("serves as", "plays a key role"), hedges, unnamed sources, a closing summary line,
+  decorative emoji and Title Case in headings, and em dashes past a density; Vietnamese and Japanese
+  slop words and more -ing riders; and FAILs a curly quote inside code. The check now also runs on
+  the requirement brief, the release checklist notes, the release issue and commit messages. The
+  code-smell baseline gains Comments (restating, narrating or praising comments). Three evals get a
+  `no-chat-filler` grader. Output templates (PR body, PR check comment title, brief, customer
+  questions) drop their em dashes.
+
 - `nxv:create-release-issue`: Infra column after FE in the Target list, with the issue's PRs in the
   repos of the new key `release.issue.infra_repos`; a PR not merged is marked, and the collect step
   warns when an issue in the release has one. Infra PRs never decide whether an issue is in the

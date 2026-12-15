@@ -70,6 +70,9 @@ record the decision), `spec-driven-development`, `planning-and-task-breakdown`,
 `project-claude-md` (draft a CLAUDE.md from the repo plus behavioral coding guidelines; a
 SessionStart hook suggests it once when the project has none — opt out with
 `suggest_claude_md: false`).
+A second SessionStart hook (on startup, `/clear` and compaction) puts the short writing rules for
+replies and `AskUserQuestion` dialogs into every session, so no command has to repeat them; opt out
+with `writing_rules: false`.
 
 Release and PR-check skills (driven by the `release:` and `e2e:` sections of the project config;
 they need Python 3 and `gh`, plus PyYAML or `ruby` to read the YAML; `test-pr-e2e` also needs
@@ -170,6 +173,11 @@ Changes apply after `/reload-plugins` or a new session.
 - **A subagent's report is pasted into the caller's context.** Give it a fixed compact shape (one
   row or finding per line, a totals line, an explicit empty result) and keep its template matching
   that shape — `tests/plugin/test_agent_output_formats.py` checks the two bundled ones.
+- **A prompt's style becomes the output's style.** Write templates, examples and quoted dialogs the
+  way the output should read: sentence-case headings, a colon or comma where an em dash would go,
+  bold only where it matters. Rules for what the user reads: `references/replies-and-questions.md`
+  (chat and `AskUserQuestion`, summed up by `hooks/session-writing-rules.sh`; change both together)
+  and `references/post-text-tells.md` (posted text, with its checker).
 - **A hook must never break a session.** Set a `timeout`, start with
   `command -v <runtime> >/dev/null 2>&1 || exit 0;`, and on error print one line to stderr and exit
   0 — no stack trace. `tests/plugin/test_hook_commands.py` checks the first two.

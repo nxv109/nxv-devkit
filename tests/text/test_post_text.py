@@ -30,14 +30,14 @@ QA_REPORT = """1. **Cause:**
 - https://github.com/acme/shop-web/pull/123
 """
 
-PR_COMMENT = """## \u2705 Check passed \u2014 shop fan site (STG)
+PR_COMMENT = """## \u2705 Check passed: shop fan site (STG)
 
 Environment: STG (https://stg.shop.example)
 
 1. \u2705 Settings \u2192 change the email address \u2192 "Send" is disabled while it is empty.
    Evidence: 01a_Email_change_confirmation_asks_for_the_current_password.mov
 2. \u2705 The login page part: `/login?email_switched=true` shows the notice, and closing it removes the query.
-   - \u2796 Not checked: the switch itself needs the API PR \u2014 it is not on STG yet.
+   - \u2796 Not checked: the switch itself needs the API PR, which is not on STG yet.
 
 <details><summary>Screens</summary>
 See <https://stg.shop.example/login>.
@@ -95,6 +95,7 @@ class AssistantResidueTest(unittest.TestCase):
                      "Feel free to ask if anything is unclear.\n", "As an AI, I cannot run the app.\n",
                      "Hy v\u1ecdng th\u00f4ng tin n\u00e0y h\u1eefu \u00edch.\n",
                      "N\u1ebfu b\u1ea1n c\u1ea7n th\u00eam th\u00f4ng tin, h\u00e3y b\u00e1o nh\u00e9.\n",
+                     "Tuy\u1ec7t v\u1eddi, \u0111\u00e2y l\u00e0 b\u1ea3n s\u1eeda.\n", "C\u00e2u h\u1ecfi r\u1ea5t hay, m\u00ecnh tr\u1ea3 l\u1eddi ngay.\n",
                      "\u4fee\u6b63\u3057\u307e\u3057\u305f\u3002\u304a\u5f79\u306b\u7acb\u3066\u308c\u3070\u5e78\u3044\u3067\u3059\u3002\n"):
             with self.subTest(text=text):
                 self.assertEqual(failing(pt.check(text)), ["chat-residue"])
@@ -121,6 +122,7 @@ class AssistantResidueTest(unittest.TestCase):
     def test_lead_in_line_only_warns(self):
         for text in ("Here is the fix report:\n1. **Cause:**\n",
                      "D\u01b0\u1edbi \u0111\u00e2y l\u00e0 b\u00e1o c\u00e1o:\n1. **Nguy\u00ean nh\u00e2n:**\n",
+                     "Sau đây là báo cáo:\n1. **Nguyên nhân:**\n",
                      "\u4ee5\u4e0b\u306f\u4fee\u6b63\u5185\u5bb9\u3067\u3059\u3002\n1. **\u539f\u56e0:**\n"):
             with self.subTest(text=text):
                 findings = pt.check(text)
@@ -140,6 +142,69 @@ class StyleWarningTest(unittest.TestCase):
         slop = [f for f in findings if f["rule"] == "slop-word"]
         self.assertEqual(len(slop), 1)
         self.assertIn("2x", slop[0]["message"])
+
+    def test_vietnamese_and_japanese_slop_words_warn(self):
+        for text in ("Giải pháp toàn diện và liền mạch.\n", "包括的な対応を行いました。\n"):
+            with self.subTest(text=text):
+                findings = pt.check(text)
+                self.assertEqual(failing(findings), [])
+                self.assertEqual(warned(findings), ["slop-word"])
+
+    def test_more_riders_warn(self):
+        for text in ("The cache was rebuilt, highlighting the gain.\n",
+                     "Đã sửa lỗi, góp phần ổn định hệ thống.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(warned(pt.check(text)), ["ing-rider"])
+
+    def test_phrase_tells_warn_never_fail(self):
+        cases = {
+            "This is not just a fix but a redesign.\n": "negative-parallel",
+            "Không chỉ sửa lỗi mà còn tăng tốc.\n": "negative-parallel",
+            "The module serves as the entry point.\n": "inflation",
+            "The cache plays a key role in speed.\n": "inflation",
+            "Bộ đệm đóng vai trò quan trọng.\n": "inflation",
+            "It's important to note that the date moved.\n": "hedge",
+            "Cần lưu ý rằng ngày phát hành đã đổi.\n": "hedge",
+            "Experts agree the new flow is faster.\n": "vague-source",
+            "Fixed the export.\nOverall, the release is ready.\n": "closing-summary",
+            "Đã sửa.\nTóm lại, bản phát hành đã sẵn sàng.\n": "closing-summary",
+            "## 🚀 Release notes\n": "heading-emoji",
+            "- ✨ Faster export\n": "heading-emoji",
+            "## Key Findings And Next Steps\n": "title-case",
+        }
+        for text, rule in cases.items():
+            with self.subTest(text=text):
+                findings = pt.check(text)
+                self.assertEqual(failing(findings), [])
+                self.assertEqual(warned(findings), [rule])
+
+    def test_plain_lines_near_the_tells_pass(self):
+        text = ("## ✅ Check passed: shop (STG)\n- ❌ Login failed on Safari\n- 🔴 Blocker\n## Merge danger\n"
+                "## What's Changed\n### Cross-Site Scripting (XSS)\nNames reject underscores and dots.\nThe overall time fell to 2 s.\n"
+                "It is not the cache: the query is slow.\n")
+        self.assertEqual(pt.check(text), [])
+
+    def test_em_dashes_warn_only_past_the_density(self):
+        dense = "Fixed it — the cache. It was old — stale. Now — fresh. Done — ok.\n"
+        findings = [f for f in pt.check(dense) if f["rule"] == "em-dash"]
+        self.assertEqual(len(findings), 1)
+        self.assertIn("4", findings[0]["message"])
+        self.assertEqual(pt.check("One — two. Three — four.\n"), [])
+        rows = "| a | — |\n| b | — |\n| c | — |\n| d | — |\n"
+        self.assertEqual(pt.check(rows), [])
+        boxes = "".join("- [ ] **%d.** acme/ops#%d — none\n" % (n, n) for n in range(1, 6))
+        self.assertEqual(pt.check(boxes), [])
+
+
+class CurlyQuoteTest(unittest.TestCase):
+    def test_curly_quotes_in_code_fail(self):
+        for text in ("Run `git commit -m “fix”` again.\n", "```bash\necho ‘hi’\n```\n"):
+            with self.subTest(text=text):
+                self.assertEqual(failing(pt.check(text)), ["curly-quote"])
+
+    def test_curly_quotes_in_prose_and_plain_blocks_pass(self):
+        text = "The “Send” button.\n\n```\nError: can’t connect\n```\n\n```text\n“ok”\n```\n"
+        self.assertEqual(pt.check(text), [])
 
 
 class CodeReferenceTest(unittest.TestCase):

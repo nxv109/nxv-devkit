@@ -31,8 +31,8 @@ A reader who stops here should know the outcome. Everything below is support.
 
 ## When short is not enough
 
-Short is the default: one line per item, fragments are fine. Switch to full sentences — even inside a
-format that asks for one line or a word limit — when a fragment could be misread:
+Short is the default: one line per item, fragments are fine. Switch to full sentences (even inside a
+format that asks for one line or a word limit) when a fragment could be misread:
 
 1. **Security.** Data exposure, an auth bypass, a leaked secret: say what can happen and to whom.
 2. **Something that cannot be undone.** Deleted or migrated data, a one-way deploy, a sent message:
@@ -44,6 +44,13 @@ format that asks for one line or a word limit — when a fragment could be misre
 
 After that item, go back to short. Whatever the length, never drop *not*, *never*, *no*, *only* or
 *except*, and keep every number, unit and error text exact.
+
+## No filler
+
+What reads as machine-written makes the reader trust the facts less. Leave out an opener that
+announces the report, a closing summary of what was just said, significance claims ("plays a key
+role"), unnamed sources ("experts agree") and slop words; the full list, with a checker for posted
+text, is in `post-text-tells.md`. Replies and questions in the session: `replies-and-questions.md`.
 
 ## Evidence stays exact
 

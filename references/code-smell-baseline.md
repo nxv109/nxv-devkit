@@ -35,5 +35,9 @@ Each smell reads *what it is* → *how to fix*:
   the walk behind one method on the first object.
 - **Middle Man** — a class or function that mostly delegates onward. → Remove it and call the real
   target directly.
+- **Comments** — a comment that restates the line below it, narrates the change ("updated to fix
+  the bug", "added new validation") or praises the code ("robust, seamless handling"). → Delete
+  it, or replace it with the *why* the code cannot show; a narrating comment is wrong after the
+  next change.
 - **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it
   inherits. → Drop the inheritance and use composition.

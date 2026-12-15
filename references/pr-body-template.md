@@ -17,9 +17,9 @@ short, and use the project's `glossary` terms.
 
 ## Merge Danger
 
-**Door:** <one-way | two-way> — <why, one line>
-**Blast radius:** <one or two words> — <what else could be hit>
-**Docs:** <updated in this PR | stale: <doc> — <who updates it>>   (only when a contract changed)
+**Door:** <one-way | two-way> (<why, one line>)
+**Blast radius:** <one or two words> (<what else could be hit>)
+**Docs:** <updated in this PR | stale: <doc>, updated by <who>>   (only when a contract changed)
 
 Ticket: <link>
 ```

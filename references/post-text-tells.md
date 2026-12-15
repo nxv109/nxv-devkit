@@ -34,16 +34,35 @@ and why when you ask before posting. Reword a WARN, or keep it when the plain fa
 - **Code, for readers who do not read code** [code-ref, with `--no-code`]: a file path, a call
   `name()`, a camelCase or snake_case identifier, inline code or a code block. Say the screen, the
   action and the result instead.
+- **Curly quotes in code** [curly-quote]: `“` `”` `‘` `’` inside inline code or a fenced block tagged
+  with a language (`bash`, `json`, `sql`…). A pasted command breaks. Untagged and `text` blocks pass,
+  since they often quote an app's own message.
 
 ## WARN: reword unless it is the plain fact
 
 - **Lead-in** [lead-in]: a first line that announces the content ("Here is the fix report:",
   "Dưới đây là…", "以下は…"). Start with the content.
 - **Slop words** [slop-word]: seamless, robust, comprehensive, crucial, pivotal, leverage, streamline,
-  elevate, empower, cutting-edge, state-of-the-art, holistic, delve, realm, myriad, plethora, … Each
-  stands in for a fact: "robust" for the failure case it survives, "seamless" for the steps it saves.
-- **-ing rider** [ing-rider]: ", ensuring a smooth start" tacked onto a fact. Give the effect its own
-  sentence, or drop it.
+  elevate, empower, cutting-edge, state-of-the-art, holistic, delve, realm, myriad, plethora, …;
+  Vietnamese "toàn diện", "liền mạch", "then chốt", "mạnh mẽ", "nâng tầm", "hãy cùng"; Japanese
+  包括的, シームレス, 画期的. Each stands in for a fact: "robust" for the failure case it survives,
+  "seamless" for the steps it saves.
+- **-ing rider** [ing-rider]: ", ensuring a smooth start", ", highlighting…", ", underscoring…",
+  ", góp phần…" tacked onto a fact. Give the effect its own sentence, or drop it.
+- **"Not X but Y"** [negative-parallel]: "not just a fix but a redesign", "không chỉ… mà còn". Say Y.
+- **Significance claims** [inflation]: "serves as", "stands as", "plays a key role", "underscores
+  the", "paves the way", "đóng vai trò quan trọng". Use "is", or say what it changes for the reader.
+- **Asides and hedges** [hedge]: "it's important to note", "based on available information",
+  "cần lưu ý rằng", "と言えるでしょう". State the point.
+- **Unnamed sources** [vague-source]: "experts agree", "best practices suggest", "widely regarded",
+  "nhiều người cho rằng". Name the source, or drop the claim.
+- **Closing summary** [closing-summary]: a line opening with "In conclusion,", "Overall,", "Tóm lại,",
+  "Nhìn chung,", "まとめると". The reader just read it.
+- **Heading tells** [heading-emoji, title-case]: a decorative emoji (🚀 ✨ 📌) at the start of a heading
+  or list item; a heading in Title Case ("Key Findings And Next Steps"). Use sentence case. Status
+  marks (✅ ❌ ⚠️ ➖ 🔴) pass; a proper name in Title Case is the plain fact.
+- **Em dashes** [em-dash]: more than 3, or more than one per 150 words, outside table rows and
+  checkbox rows. Use a period, comma, colon or parentheses.
 - **Exclamation marks** [exclamation] in a report.
 - **Email addresses** [email]: a test account or a person's address; post it only when it is meant
   to be public.
@@ -54,6 +73,11 @@ and why when you ask before posting. Reword a WARN, or keep it when the plain fa
   the source, write the plainer line.
 - **"Tested OK"** for something that was not run.
 - **The same promise twice** in one post, in different words.
+- **Bold on every label**: a list where each item opens with "**Label:** text" reads as generated.
+  Fixed formats that ask for it (the QA report's numbered parts) are the exception.
+- **Lists of three by habit**: two items stay two, five stay five.
 
 Adapted from taste-skill's copy tells (see NOTICE): the residue, slop-word, rider and lead-in ideas,
-narrowed to posts about code changes.
+narrowed to posts about code changes. The "not X but Y", significance, hedge, unnamed-source, closing,
+heading and em dash tells follow the patterns listed in Wikipedia's "Signs of AI writing" guide
+(WikiProject AI Cleanup).

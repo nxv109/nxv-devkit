@@ -39,6 +39,15 @@ Wrap at 72 characters, `-` for bullets.
 - Attribution trailers (`Co-Authored-By` and the like) follow the user's and project's own rules;
   this file neither adds nor removes them.
 
+## Check before committing
+
+Write the message to a file, run
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <file>`, then commit
+with `git commit -F <file>`. History cannot be edited once it is pushed. Fix every FAIL, except an
+`ai-trace` FAIL on a trailer that the user's or the project's own rules ask for: that one stays.
+Reword every WARN: "robust", "comprehensive", "seamless" or ", ensuring…" in a commit tell the
+reader nothing the diff does not (rules in `${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`).
+
 ## Examples
 
 ```

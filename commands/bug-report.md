@@ -96,7 +96,7 @@ Keep the section numbering as is; an empty section is deleted entirely.
 3. **Check**: save the report to a scratchpad file and run the post-text check (`nxv:issue-tracker` §3)
    with `--no-code`. Fix every FAIL (a file, function or variable name → the behavior it causes).
 4. **Confirm**: show the report, ask with `AskUserQuestion`: "Post the report to <ref>?"
-   — Post (Recommended) / Edit first / Don't post.
+   Options: Post (Recommended) / Edit first / Don't post.
 5. **Post**: the report verbatim, with exactly the command in `nxv:issue-tracker` §3 — only add a note /
    comment, do NOT change status, assignee or any other field.
 6. **Report back**: 1 line with the ticket / comment link. Error (401 / 403 / 404, `gh` not

@@ -9,9 +9,9 @@ paths, the test account's email or name, or anything from `.env.*`.
 
 | Outcome | Title |
 |---|---|
-| Every check item passed | `## ✅ Check passed — <site label> (<env>)` |
-| At least one item failed | `## ❌ Check failed — <site label> (<env>)` |
-| Nothing failed, but an item could not be completed (blocked by the environment, data or account) | `## ⚠️ Check incomplete — <site label> (<env>)` |
+| Every check item passed | `## ✅ Check passed: <site label> (<env>)` |
+| At least one item failed | `## ❌ Check failed: <site label> (<env>)` |
+| Nothing failed, but an item could not be completed (blocked by the environment, data or account) | `## ⚠️ Check incomplete: <site label> (<env>)` |
 
 `<site label>`: the collect script's `site_label` (`e2e.sites.<site>.label`). `<env>`: `STG` or
 `local`.
@@ -22,7 +22,7 @@ meant to run that was blocked at run time.
 ## Body
 
 ```md
-## ✅ Check passed — shop fan site (STG)
+## ✅ Check passed: shop fan site (STG)
 
 Environment: STG (https://stg.shop.example)
 
@@ -55,7 +55,7 @@ Rules:
   is an indented sub-bullet (`- ✅ …`) with its own Evidence line.
 - **Checked first, not checked after**: in a step checked only in part, the ✅ / ❌ line and its
   Evidence come first, and what was not checked follows as a sub-bullet
-  `- ➖ Not checked: <what> — <reason>`. A step not run at all is one line:
+  `- ➖ Not checked: <what> (<reason>)`. A step not run at all is one line:
   `N. ➖ Not checked: <reason>`. A step blocked at run time is `N. ⚠️ <what blocked it>`.
 - **Evidence line**: one file name per item, as plain text (no backticks): the screenshot or the
   video, never both.

@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+- `/nxv:bug-analyze`: new step 4, "Reproduce on the app", between the spec cross-check and the code
+  trace. It runs the Steps to reproduce on the real app: Playwright for web, `adb` or `xcrun simctl`
+  for native and WebView, the sample app for an SDK. It ends with reproduced, not reproduced or not
+  runnable here, each with its evidence or reason; not reproduced is a sign-off point. It is skipped
+  when the spec check shows QA misread a clear spec or finds recorded intent. The old "Reproduce in
+  code" is now step 5, "Locate in code", and uses the evidence from step 4. Cross-platform gains a
+  "Verified in step 4" item. The command still writes no code.
+- `/nxv:bug-analyze` step 1 states the **Bug** and the **Fix goal** in one sentence each, and stops
+  to ask when the reading is ambiguous: six named signs (no value in Observed or Expected, a missing
+  step or precondition, Observed equal to Expected, several symptoms, a word with two readings, an
+  Expected that is a wish). Each question names the reading the command holds, so "yes" confirms it;
+  an Expected that is new behavior points to `/nxv:cr`. The closing "In short" opens with the two
+  sentences.
+- `/nxv:bug-analyze` step 3 handles a missing spec. No file at `spec.path` → look in the ticket, then
+  ask for a path or URL; a spec outside the repo is read through a connector or pasted by the user
+  and quoted with its link. No spec at all → "no spec" (distinct from "spec silent"), the Expected
+  from step 1 is the only source, and the command suggests neither `/nxv:spec` nor a CR; the spec
+  deviation step is skipped. With a spec, a deviation still ends in "CR owed" and `/nxv:cr`.
+- `/nxv:bug-analyze` step 6 compares fixes. A fixable bug gets at least 3 options when the bug
+  allows (at the cause, at the caller or boundary, a guard at the input or UI, config or data), in a
+  table with impact range read from the code. The chosen option must meet the Fix goal and remove the
+  cause; among those it has the smallest impact range, then the fewest files, then the easiest to
+  revert, and each loser gets a line. A bug that cannot be fixed gets a reason written at the level of
+  behavior (kind, what blocks it, who unblocks it, workaround) and no options; after sign-off the
+  command stops without asking about `/nxv:test` and posts nothing.
+- `/nxv:bug-analyze` step 7 checks the dimensions the code branches on or shares (OS, browser engine,
+  WebView, breakpoint, layer, each client of an SDK or backend) instead of a fixed platform list. A
+  table answers, per platform, whether the bug occurs and whether the chosen fix changes behavior,
+  with the basis (`file:line`) and a status: Verified, Inferred or To verify. The To verify list is
+  the smallest set that covers each distinct code path, each item with device, steps and expected
+  result, and it is passed to `/nxv:test`.
+- `/nxv:test` step 2 builds a run list: the bug's own environment first, then each item of the To
+  verify list from `/nxv:bug-analyze`. With more than one run it asks once (Run all / Bug's
+  environment only / Skip verify) and verifies each on the fixed build with a screenshot named by
+  platform. A run that cannot happen here is kept as "not verified" with its reason and the others
+  go on; the PR evidence lists those runs. Without a list it behaves as before.
+
 - Writing that reads as machine-made, beyond posted text. New `references/replies-and-questions.md`
   for replies in chat and `AskUserQuestion` dialogs (answer first, no opener or closing recap, a
   dialog that stands alone with descriptions that say what happens next, quoted dialog text shown in

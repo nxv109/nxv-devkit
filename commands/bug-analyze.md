@@ -1,5 +1,5 @@
 ---
-description: Analyze a QA bug before fixing — understanding, scope, spec cross-check, fix proposal. Stop and wait for sign-off, do NOT write code.
+description: Analyze a QA bug before fixing — understanding, scope, spec cross-check, reproduction on the app, fix proposal. Stop and wait for sign-off, do NOT write code.
 argument-hint: "<pasted bug | ticket id | GitHub issue (URL · owner/repo#N · alias#N) | short description> [screen:<code>]"
 model: opus
 effort: high
@@ -31,54 +31,147 @@ the ticket or spec supports one, and the field stays open until the user answers
 
 ## Action — follow this exact order, do NOT write or modify code at any step
 
-1. **Understanding** — restate the bug in your own words. Any field empty or ambiguous
-   → ask before going further.
+1. **Understanding** — state two things in one sentence each, from the ticket and its
+   attachments:
+   - **Bug**: on <screen>, in <environment>, when <action>, <observed> happens instead of
+     <expected>.
+   - **Fix goal**: after the fix, <expected behavior> holds and <what must not change> stays as
+     it is. Taken from QA's Expected; step 3 checks it against the spec.
+
+   Look up facts first (ticket, attachments, glossary). Then check for ambiguity. The reading is
+   ambiguous when any of these holds:
+   - Observed or Expected names no value, message or screen state ("wrong", "does not work").
+   - The steps skip an action or leave out a precondition (data, account, role).
+   - Observed equals Expected, or either contradicts the steps or an attachment.
+   - The ticket holds several symptoms, which may be several bugs.
+   - A word has two readings (a date range with the end day in or out).
+   - Expected is a wish and not a behavior ("faster", "nicer"), which may be a CR.
+
+   Ambiguous → STOP before step 2 and ask in one round per `grilling-rounds.md`. Each question
+   is a yes-sentence naming the reading you hold ("I read it as: the 30th is missing from the
+   results. Right?"), with the other readings as options and a recommended answer. Do not ask
+   what the ticket or code already answers. When the answers show the Expected is new behavior,
+   stop: it is a new requirement, not a bug. Point to `/nxv:cr` when a spec exists, else say so
+   and leave it to the user. Not ambiguous → state both sentences and go on.
 2. **Scope** — which side does the bug belong to: which repo / `layers[]` entry (frontend,
    backend, native iOS·Android, SDK…) or the QA environment? Show evidence in the code, do not guess.
-3. **Spec cross-check** — quote the exact relevant spec lines (with `file:line`).
+3. **Spec cross-check** — find the spec, then quote the exact relevant lines (with `file:line`).
    Answer directly: is QA's bug description CORRECT, or did QA misread the spec?
-   Spec says nothing about this case → state "spec silent" explicitly.
+   - *Spec at `spec.path`*: use it.
+   - *Not there*: look in the ticket (links, attachments), then ask the user in one question: a
+     path, a URL, or "none". A spec outside the repo (Confluence, Notion, Google Docs, Figma, a
+     wiki): read it through a connector when one is connected, otherwise ask the user to paste the
+     relevant part. Quote it with its source link in place of `file:line`. A README or any other
+     document is not a spec.
+   - *No spec*: write "no spec" (not "spec silent"). The Expected agreed in step 1 is the only
+     source; take it as the target and go on. Do not suggest `/nxv:spec` or a CR.
+   - *Spec found but silent on this case*: state "spec silent" explicitly.
+
    **Recorded intent** — before calling the current behavior wrong, look for a record that it is
    deliberate: a test whose name states the rule, the commit that wrote the line (`git log -S`,
    `git blame`), a comment naming a constraint, an ADR. Found → quote it with its source and make
-   it a sign-off point (keep the decision, or change it with a CR); do not call it a bug on your own.
-4. **Reproduce in code** — trace the real path through the source, point to the line causing
-   the bug. Cannot pin one line → list 3–5 ranked hypotheses instead, each falsifiable: "If <X>
+   it a sign-off point (keep the decision, or change it with a CR when a spec exists); do not call
+   it a bug on your own.
+4. **Reproduce on the app** — run the Steps to reproduce on the real app and compare with
+   Observed. This changes nothing in the project: no code edit, no file added to the repo.
+   Skip it, and say why, when step 3 found that QA misread a clear spec, or found recorded
+   intent for the current behavior. Pick the method by the Environment field and the scope
+   from step 2:
+   - *Web* (desktop · tablet browser): Playwright on the site where QA saw it when the ticket
+     names one (staging, for example, from the project's `e2e` sites), else on the local build.
+     On a shared site, ask before any step that creates, changes or deletes data. Browser MCP if
+     connected; otherwise a temporary script in the scratchpad
+     using the `playwright` package in `<verify.playwright_dir>/node_modules`. Chromium for
+     Chrome·Edge, WebKit for Safari·iPad. Keep a screenshot, the console errors and the failing
+     requests.
+   - *Native · WebView*: look for a device with `adb devices` (Android: emulator or USB device)
+     or `xcrun simctl list devices booted` (iOS Simulator, macOS only). Ask which build to use
+     (flavor, scheme, version) and ask before installing it or clearing app data. Keep a
+     screenshot (`adb exec-out screencap -p`, `xcrun simctl io booted screenshot`) and the log
+     (`adb logcat`).
+   - *SDK*: through the sample app or a test harness; ask the user where it is. Do not invent one.
+   - *Backend with no UI or client path to run*: skip this step, step 5 covers it.
+
+   End with exactly one result: **reproduced** (with the evidence), **not reproduced** (with the
+   reason: QA wrong, other environment, other data, build differs), or **not runnable here** (with
+   the reason: no device, no build, no site, tool missing). Not reproduced is a sign-off point.
+   Never write "reproduced" or "tested OK" unless it was run.
+5. **Locate in code** — trace the real path through the source, point to the line causing
+   the bug. Use the evidence from step 4 (console error, failing request, log line) to narrow it.
+   Cannot pin one line → list 3–5 ranked hypotheses instead, each falsifiable: "If <X>
    is the cause, then <changing Y> makes the bug disappear / <changing Z> makes it worse." The
    user may re-rank them; `/nxv:test` confirms the top one with a red test before fixing. Do not
    present a guess as the cause. Add **Why now**: the commit that introduced it (`git log -S`,
    `git bisect`), or "broken since written, path never exercised before".
-5. **Fix proposal** — the simplest one that is still correct. Include: which files change, regression
-   risk, which screens share that code. If it CANNOT be fixed, give the
-   reason.
-6. **Cross-platform** — split into two separate items:
-   - *Inferable from code*: which platforms are affected (Windows · macOS ·
-     WebView · iOS · Android), and why.
-   - *Needs the user to verify on a real device*: list concretely what to test, and where.
+6. **Fix proposal** — decide first whether the bug can be fixed.
+   - *Cannot be fixed* (by this team, in this repo, now): give no options. State the reason
+     at the level of behavior, so it can go to the ticket as written. Name its kind:
+     the cause sits outside our code (OS, browser, third-party SDK, another team's backend),
+     with the evidence; it needs a product or spec decision not yet made; it cannot be
+     reproduced or the evidence is too thin (say what is missing); or the cost and risk are out of
+     proportion (say what it would touch). Then: what blocks it, who or what unblocks it, and a
+     workaround, or "none".
+   - *Can be fixed*: find the ways to fix it, at least 3 when the bug allows. Spread them across
+     levels: at the cause, at the caller or boundary, a guard at the input or UI, config or data.
+     With fewer real options, list those and say why there are no more; do not pad. Compare in a
+     table: option · what changes · removes the cause or hides the symptom · impact range ·
+     regression risk. Impact range is read from the code (callers, screens sharing it, data or API
+     contract, platforms), not guessed.
+   - *Choose*: an option qualifies only if it meets the Fix goal and removes the cause from step 5
+     (when step 5 left hypotheses, it targets the top one; say so). Among those, pick the one with
+     the smallest impact range. Tie → fewer files, then the one easiest to revert. Give one line on
+     why each of the others lost. An option that deviates from the spec is marked and goes to
+     step 8. The chosen option is a sign-off point; the user may pick another.
+7. **Cross-platform** — find where the platform matters, from the code and the option chosen in
+   step 6. Check only the dimensions the code branches on or shares: OS · browser engine
+   (Chromium · WebKit) · WebView · breakpoint (desktop · tablet · phone) · layer (frontend,
+   native, SDK, backend); for an SDK or backend, each client that uses it. Look for platform
+   branches (OS checks, `#if`, user-agent checks, media queries, per-platform files) on the bug's
+   path and on the fix's path, and cite `file:line`.
 
-   NEVER write "tested OK on <platform>" unless it was actually run.
-7. **Spec deviation** — if the fix must deviate from the spec or design: stop, state the
-   deviation + reason clearly, write "CR owed" for the user to confirm with the `spec.owner_role`;
-   once confirmed, `/nxv:cr` writes it into the spec.
+   Answer two questions per platform: does the bug occur there, and does the chosen fix change
+   behavior there. Put it in a table: platform · bug occurs · fix changes it · basis · status.
+   Status describes the "bug occurs" answer and is one of:
+   - *Verified*: run in step 4, with the device or environment name.
+   - *Inferred*: from the code, with the evidence. A shared path with no platform branch is
+     "same code path, expected the same", still Inferred.
+   - *To verify*: neither run nor settled by the code.
+
+   "Fix changes it" is always Inferred, since the fix is not written yet; `/nxv:test` verifies it.
+
+   Then list **To verify** as the smallest set that covers each distinct code path, not every
+   device. Each item: device · OS · browser · breakpoint, the steps, the expected result. It is the
+   retest list for `/nxv:test` and for the fix report.
+
+   NEVER write "tested OK on <platform>" unless it was actually run. Step 6 said it cannot be
+   fixed → fill only the "bug occurs" column.
+8. **Spec deviation** — only when a spec exists (step 3). If the fix must deviate from the spec
+   or design: stop, state the deviation + reason clearly, write "CR owed" for the user to confirm
+   with the `spec.owner_role`; once confirmed, `/nxv:cr` writes it into the spec. No spec → skip
+   this step.
 
 ## Constraints
 
 - Read source files via the `agents.code_reader` agent, do not use `Read` directly.
 - Reply in `language`; when `glossary` is set, follow it for technical / UI / domain terms.
 - Write it for a reader who was not in the session, per
-  `${CLAUDE_PLUGIN_ROOT}/references/plain-writing.md`: open with "In short".
+  `${CLAUDE_PLUGIN_ROOT}/references/plain-writing.md`: open with "In short", whose first two
+  lines are the agreed **Bug** and **Fix goal** from step 1.
 - End with a NUMBERED list of the points the user needs to sign off on, each with your
   recommended answer and worded so "yes" accepts it (format: `grilling-rounds.md`), then STOP.
 
 ## After sign-off
 
-Once the user has signed off on every point (or no points remain to sign off), ask with
+Step 6 said the bug cannot be fixed → STOP after sign-off: do not ask about `/nxv:test`, and do not
+post anything to the ticket. The written reason stays in the analysis for the user to paste.
+
+Otherwise, once the user has signed off on every point (or no points remain to sign off), ask with
 `AskUserQuestion`: "Run `/nxv:test` to fix it now?"
 
 - **Run /nxv:test (Recommended)** → invoke the `nxv:test` skill via the `Skill` tool. `args` include:
   the normalized ticket ref, screen, environment (device / OS / browser), the agreed fix
-  direction (files to change + test cases to write). `/nxv:test` uses this conclusion directly, without
-  re-analyzing.
+  direction (files to change + test cases to write), the **To verify** list from step 7.
+  `/nxv:test` uses this conclusion directly, without re-analyzing.
 - **Not yet** → STOP, remind the user to type `/nxv:test` when ready.
 
 NEVER invoke another bug-triage skill on your own (one that re-runs triage and investigation

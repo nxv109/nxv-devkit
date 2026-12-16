@@ -1,6 +1,6 @@
 ---
 description: Run TDD workflow — write failing tests, implement, verify. For bugs, use the Prove-It pattern. Then review, verify on Playwright/Simulator, open the PR and report the fix.
-argument-hint: "[task to do | conclusion agreed in /nxv:bug-analyze: ticket ref, screen, environment, fix direction | after-build]"
+argument-hint: "[task to do | conclusion agreed in /nxv:bug-analyze: ticket ref, screen, environment, fix direction, platforms to verify | after-build]"
 model: sonnet
 ---
 
@@ -10,7 +10,7 @@ Invoke the `nxv:test-driven-development` skill.
 (missing file or key → defaults). Below, `layers`, `repos`, `pr.*`, `verify.*` refer to it.
 
 `$ARGUMENTS` describes the work. When called from `/nxv:bug-analyze` it carries the
-ticket ref, screen, environment and the agreed fix — use them as-is, do not
+ticket ref, screen, environment, the agreed fix and the **To verify** list — use them as-is, do not
 re-analyze the bug.
 
 ## After `/nxv:build`: `$ARGUMENTS` starts with `after-build`
@@ -97,26 +97,43 @@ Write 1 line: `Review: run — <reason>` or `Review: skipped — <reason>`. Revi
 
 ### 2. Verify on Playwright or Simulator
 
-Pick the platform by the bug's environment (the Environment field from `/nxv:bug-analyze` or the ticket):
+After `/nxv:build` (`after-build`), the platform and what to check are set in the section above;
+this run list is for bug fixes and other tasks.
+
+Build the run list:
+1. The bug's own environment (the Environment field from `/nxv:bug-analyze` or the ticket), always
+   first.
+2. Each item of the **To verify** list in `$ARGUMENTS` (from step 7 of `/nxv:bug-analyze`), except
+   one that repeats item 1. No list (the task did not come from `/nxv:bug-analyze`, or it left
+   none) → item 1 only.
+
+Pick the tool per item by its platform:
 - Desktop / tablet browser → **Playwright**: Chromium for Chrome·Edge, WebKit for Safari·iPad
 - iOS / Android / WebView → **Simulator**: iOS Simulator (`xcrun simctl`), Android emulator (`adb`)
 
-Ask with `AskUserQuestion`: "Verify the fix on <platform>?", with the option matching the environment
-marked (Recommended), plus an option for the other platform and "Skip verify".
+Ask with `AskUserQuestion`:
+- One run → "Verify the fix on <platform>?", with the option matching the environment marked
+  (Recommended), plus an option for the other platform and "Skip verify".
+- More than one run → "Verify the fix on these <n> runs: <platform names>?" with Run all
+  (Recommended) / Bug's environment only / Skip verify.
 
-How to verify: re-run the exact Steps to reproduce on the fixed local build, compare against
-Expected, take a screenshot as evidence.
+How to verify: per run, on the fixed local build, run its steps (item 1: the ticket's Steps to
+reproduce), compare against its expected result (item 1: Expected), and take a screenshot named by
+platform as evidence.
 - Playwright: browser MCP if connected; otherwise a temporary script in the scratchpad,
   using the `playwright` package installed in `<verify.playwright_dir>/node_modules`. Do not add
   a spec to the project's E2E suite.
 - Simulator: screenshot with `xcrun simctl io booted screenshot <file>` or
   `adb exec-out screencap -p > <file>`.
-- Missing tool / cannot boot → tell the user, do NOT record it as verified.
+- A run that cannot happen here (real device only, iOS Simulator off macOS, no device or build,
+  tool missing, cannot boot) → tell the user, do NOT record it as verified, keep it as
+  "not verified: <device>, <reason>" and go on with the other runs.
 
-Result:
-- **OK** → step 3
-- **Fail** → go back to Prove-It with the case just found, then redo from step 1
-- **User chose to skip** → step 3, state clearly "not verified"
+Result, per run: OK, Fail or not run.
+- **Any Fail** → go back to Prove-It with the case just found, then redo from step 1
+- **All runs OK** → step 3
+- **Some not run, or the user chose to skip** → step 3, state clearly "not verified" with that
+  list
 
 ### 3. Create the PR
 
@@ -128,7 +145,8 @@ Agreed → once per repo with changes (`repos` lists them in a multi-repo layout
 - **Not set** → invoke `nxv:create-pr` via the `Skill` tool with the same `args` shape as
   `pr.args`'s default (`{ticket} {repo} {type}`). It branches, commits, pushes, writes the body
   from `${CLAUDE_PLUGIN_ROOT}/references/pr-body-template.md` and runs the post-text check. Hand it
-  the evidence in the conversation: the step 2 screenshots and the Prove-It test red → green.
+  the evidence in the conversation: the step 2 screenshots, the runs not verified with their
+  reasons, and the Prove-It test red → green.
   It does not upload screenshots; its reply lists the files the user still attaches.
 
 PR title and body are always in English, whatever `language` says; when `pr.skill` opens the PR,

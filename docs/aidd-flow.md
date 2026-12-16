@@ -31,7 +31,7 @@ flowchart TD
 | Verify and open the PR | `/nxv:test after-build` | The commits made by `build` | Review, verification screenshots from Playwright / Simulator, PR | Whoever runs the command answers two questions: where to verify, and whether to open the PR |
 | Review on its own | `/nxv:review` | Staged changes or recent commits | Review report: Critical, Required, Optional, Nit | Whoever runs the command decides what to fix |
 | Decide before production | `/nxv:ship` | The current change | A GO or NO-GO decision with a rollback plan | Whoever runs the command; a Critical finding means NO-GO by default unless they accept the risk |
-| Analyze a bug | `/nxv:bug-analyze` | The QA bug ticket | Analysis: scope, spec cross-check, cause or hypotheses, fix proposal | Whoever runs the command signs off each point of the numbered list |
+| Analyze a bug | `/nxv:bug-analyze` | The QA bug ticket | Analysis: scope, spec cross-check, reproduction on the app, cause or hypotheses, fix proposal | Whoever runs the command signs off each point of the numbered list |
 | Fix the bug | `/nxv:test` | The conclusion from `bug-analyze` | A test that reproduces the bug (red), the fix, a green test, PR | Whoever runs the command confirms: where to verify, whether to open the PR |
 | Report to QA | `/nxv:bug-report` | The PR or the fixed ticket | Four-section report: Cause, Solution, Impact range, PR; posted to the ticket | Whoever runs the command confirms before it is posted |
 | Change request | `/nxv:cr` | The text of the CR | A "before and after" table on the spec, impact range, size small or large | Whoever runs the command signs off; only then is the spec changed and a row added to `Change History` |

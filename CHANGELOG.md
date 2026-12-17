@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Replies name tickets, PRs and commits as clickable links. New "Links" rules in
+  `references/replies-and-questions.md` and one line in the session writing-rules hook: write
+  `[#123](url)` (or `[owner/repo#123](url)` across repos) instead of a bare `#123`, a full URL in
+  dialogs and commit footers, and never guess a host. The normalized ref of `issue-tracker` stays
+  an internal id. Nothing checks chat yet; the rule alone is in place.
 - `/nxv:bug-analyze`: new step 4, "Reproduce on the app", between the spec cross-check and the code
   trace. It runs the Steps to reproduce on the real app: Playwright for web, `adb` or `xcrun simctl`
   for native and WebView, the sample app for an SDK. It ends with reproduced, not reproduced or not

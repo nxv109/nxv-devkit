@@ -45,6 +45,20 @@ Format:
   one in every paragraph is a tell.
 - Straight quotes in code and commands. A curly quote (“ ” ‘ ’) breaks a pasted command.
 
+Links:
+
+- Every ticket, issue, PR or commit a reply names is a link the user can click. In chat a bare
+  `#123`, `owner/repo#123`, `redmine#123` or short SHA is plain text.
+- Write `[#123](url)`, or `[owner/repo#123](url)` when the reply names more than one repo. The url:
+  `https://github.com/<owner>/<repo>/issues/<n>`, `/pull/<n>` for a PR, `/commit/<sha>` for a commit;
+  Redmine is `trackers.redmine.url` plus `/issues/<n>`.
+- Take host and `<owner>/<repo>` from `git remote get-url origin` (or `pr.repo`), or from the `url`
+  field `gh` returns. The normalized ref of `issue-tracker` is an id for the commands, not the text
+  the user reads.
+- Where markdown does not render (an `AskUserQuestion` dialog, a commit footer) write the full URL.
+- Host unknown (no Redmine url in the config): ask once, or write the number with "(URL unknown)".
+  Never guess a host.
+
 The word lists of `post-text-tells.md` (slop words, -ing riders, chat residue, hedges) apply here by
 eye. No checker runs on chat: read the reply once as the user and drop any sentence whose loss
 they would not notice.
@@ -54,7 +68,8 @@ they would not notice.
 While the dialog is open it may be all the user sees: the text above it can be hidden.
 
 1. The question stands alone. It names what is being decided and its target: the repo, the PR
-   or issue number, the file, the version. "Post the fix report to #452?", not "Post it?".
+   or issue number (as a full URL, see Links), the file, the version. "Post the fix report to
+   https://github.com/acme/shop-web/issues/452?", not "Post it?".
 2. Ask directly. "Create the PR now?", not "Would you like me to go ahead and create the PR?".
 3. A label is 1 to 5 words and names the action: "Create PR", "Not yet", "Edit the plan".
 4. A description says what happens next, not why the option is good: what runs, what gets

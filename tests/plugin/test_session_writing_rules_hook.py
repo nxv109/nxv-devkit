@@ -28,6 +28,11 @@ class SessionWritingRulesHookTest(unittest.TestCase):
         self.assertIn(os.path.join(PLUGIN_ROOT, "references", "replies-and-questions.md"), result.stdout)
         self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "references", "replies-and-questions.md")))
 
+    def test_tells_the_model_to_link_refs_instead_of_bare_numbers(self):
+        out = run_hook(self.dir).stdout
+        self.assertIn("never a bare #123", out)
+        self.assertIn("[#123](url)", out)
+
     def test_stays_short_since_it_loads_every_session(self):
         self.assertLess(len(run_hook(self.dir).stdout), MAX_CHARS)
 

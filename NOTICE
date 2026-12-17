@@ -125,6 +125,22 @@ idea; no text or code was copied, so no license text is bundled for them:
   skills/     persona-walkthrough
   agents/     persona-user.md
 
+improve-skill takes ideas from the two projects below. Each rule was written anew from the idea
+and the verdict script was written for the JSON of `claude plugin eval`; no text or code was
+copied, so no license text is bundled for them:
+
+  darwin-skill (https://github.com/alchaincyf/darwin-skill, commit 92669bd), Copyright (c) 2026
+      alchaincyf, MIT License: a baseline against the plain model before any edit, one hypothesis
+      per round, the edit order (delete, reword, move, add), keep only what runs prove with a tie
+      going to the shorter file, a held-out case, evidence levels, the verdict from a script,
+      a log that keeps reverted hypotheses
+  skill_forge_zy (https://github.com/ZeyuDong1/skill_forge_zy, commit fcdc656), Copyright (c)
+      2026 Zeyu Dong, MIT License: learning notes as "their clause, what ours lacks, evidence",
+      a patch and never a rewrite, both sides of a verdict run in the same pass, what is taken is
+      rewritten into the skill and upstream changes arrive only through a new review
+
+  skills/     improve-skill
+
 Original to nxv-devkit:
 
   commands/   bug-analyze.md, bug-report.md, test.md (review → verify → PR → report part)

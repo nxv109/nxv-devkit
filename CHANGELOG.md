@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- New skill `nxv:improve-skill` for maintainers (`/nxv:improve-skill <skill | command> [source]`, not
+  invoked by the model). It improves one kit skill or command from a named source: a peer skill on
+  GitHub, a `/nxv:retro` report, an upstream triage report or a note. It runs only in a checkout of
+  the kit. It first makes sure the target has a dev case with content graders and a held-out case,
+  and writes them when missing. Then a baseline with and without the plugin (`claude plugin eval
+  --ablation with-without`), up to three rounds of one hypothesis each (delete before reword before
+  move before add), and the held-out case at the end. `compare-eval-runs.py` gives the verdict from
+  the saved results: a grader that moves by one run is noise, two or more passes gained keeps the
+  edit, a tie is kept only when the file got shorter, anything else is reverted. Kept edits are
+  staged and never committed; every round goes to `evals/improvement-log.md`. Ideas from
+  darwin-skill and skill_forge_zy (see `NOTICE`), both now on the upstream watch list.
+
 ## 0.5.0 — 2026-12-17
 
 - New skill `nxv:persona-walkthrough` and agent `nxv:persona-user`: a simulated user tries a

@@ -89,3 +89,15 @@ sources:
       plugins/atk/shared/plain-writing.md: [references/plain-writing.md]
       plugins/atk/shared/diagram-conventions.md: [references/plain-writing.md]
     new_items: [plugins/atk/skills/]
+
+  - repo: alchaincyf/darwin-skill
+    baseline: 92669bd   # recorded in NOTICE
+    watch:
+      SKILL.md: [skills/improve-skill/]
+      references/eval-protocol.md: [skills/improve-skill/]
+      scripts/darwin.py: [skills/improve-skill/scripts/compare-eval-runs.py]
+
+  - repo: ZeyuDong1/skill_forge_zy
+    baseline: fcdc656   # recorded in NOTICE
+    watch:
+      SKILL.md: [skills/improve-skill/]

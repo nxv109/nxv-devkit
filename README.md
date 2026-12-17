@@ -55,6 +55,7 @@ that held up in day-to-day use.
 | `/nxv:handoff` | Compact the session into a handoff document for a fresh agent (system temp dir by default); a script redacts secrets and personal data before writing and refuses to overwrite an existing file without `--force`; gaps read `Not captured in this session` instead of a guess |
 | `/nxv:aidd-doc` | Generate a team-readable AIDD flow document (`docs/aidd-flow.md` by default) from the kit's commands and the project's config: main flow, bug flow, change-request flow, where each role signs off; reads the facts at run time and refuses to overwrite an existing file without `--force` |
 | `/nxv:retro` | Retrospective on how the kit served a session (current or `session:<id>`) → up to 5 kit improvement proposals; the report holds no project or personal information (saved in `~/.config/nxv-devkit/retro/`, optional issue with `repo:<owner/name>`) |
+| `/nxv:improve-skill` | Maintainers, in a checkout of the kit: improve one skill or command from a named source (a peer skill on GitHub, a `/nxv:retro` report, an upstream triage report, a note) and keep only the edits that `claude plugin eval` runs prove. Baseline with and without the plugin, one hypothesis per round, a script gives keep or revert from the grader results (a tie is kept only when the file got shorter), a held-out case at the end; kept edits are staged, never committed |
 | `/nxv:model-advice` | Check the `model` and `effort` of commands, skills and agents against `references/model-and-effort.md` and propose fixes; flags a `model:` that has no effect and cheap-model work with no escalation path; edits frontmatter only after a yes |
 | `/nxv:setup` | Create the project's `.claude/nxv-devkit.yml`: reads the repo for the values it can (base branch, tracker, spec and plan folders, glossary), asks once, shows the file, writes it only after a yes and only with keys that differ from the defaults; refuses to overwrite without `--force` |
 | `/nxv:release-pr` | Open the release PRs (runs `nxv:prepare-release-pr`) |
@@ -185,6 +186,10 @@ Changes apply after `/reload-plugins` or a new session.
   0 — no stack trace. `tests/plugin/test_hook_commands.py` checks the first two.
 - **Measure before claiming a saving.** Run the same eval case before and after
   (`claude plugin eval . --no-publish --ablation none --runs 3 --case <name>`) and compare cost per run.
+- **Prove a skill edit with runs, not by reading it.** `/nxv:improve-skill <skill | command> [source]` runs the
+  target's eval cases before and after each edit and reverts what the graders do not back
+  (`skills/improve-skill/scripts/compare-eval-runs.py`, tested in `tests/plugin`). Rounds are logged in
+  `evals/improvement-log.md`, reverted ones too, so a failed idea is not tried twice.
 
 ## Release (maintainers)
 

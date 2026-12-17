@@ -44,6 +44,8 @@ of the working directory). The plugin itself holds no project values.
 | `pr.repo` | `owner/name` that receives the PR, for a fork where the branch is pushed to one repo and the PR goes to another | the repo of the remote `base_branch` names (`upstream` → the upstream repo, `origin` → the origin repo) |
 | `pr.args` | Argument template for `pr.skill`. Placeholders: `{ticket}`, `{repo}`, `{type}` | `{ticket} {repo} {type}` |
 | `verify.playwright_dir` | Directory whose `node_modules` holds the `playwright` package for ad-hoc verification; also the `nxv:test-pr-e2e` workspace | the repo root (`e2e` for `nxv:test-pr-e2e`) |
+| `walkthrough.persona_path` | Where a persona file of `nxv:persona-walkthrough` lives (who the simulated user is, their data and goals); committed, so runs can be compared. Placeholder: `{name}` | `docs/personas/{name}.md` |
+| `walkthrough.dir` | Local folder for walkthrough runs (screenshots and `report.md`, one subfolder per run); the skill adds it to `.git/info/exclude` | `.walkthrough` |
 
 ### `layers[]`
 

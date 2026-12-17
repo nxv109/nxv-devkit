@@ -51,6 +51,10 @@ pr:
 verify:
   playwright_dir: e2e             # also the nxv:test-pr-e2e workspace (local only)
 
+walkthrough:                      # optional; nxv:persona-walkthrough
+  persona_path: "docs/personas/{name}.md"   # committed persona files
+  dir: .walkthrough               # runs: screenshots and report.md (local only)
+
 e2e:                              # optional; nxv:test-pr-e2e
   staging_branch: staging
   locale: ja-JP

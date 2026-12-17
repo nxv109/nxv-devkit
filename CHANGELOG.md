@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- New skill `nxv:persona-walkthrough` and agent `nxv:persona-user`: a simulated user tries a
+  running app and the developers get a report. The user is a persona file
+  (`walkthrough.persona_path`, default `docs/personas/{name}.md`) with its own data and goals
+  written as wants, never as feature names. The agent knows the app only from the screen: its brief
+  holds no spec or code, and it has no search, write or web tools. Three passes: the goals, a sweep
+  of the screens left over with odd input, and a cross-check of the spec for features the user
+  never found. Drivers: a browser tool for web, `adb` for Android, a simulator plus a touch tool for
+  iOS; with none of them the skill says "not runnable here" and writes nothing from the code. It
+  asks before clearing app data, before a release build or production, and before changing rotation
+  or dark mode. The report (`<walkthrough.dir>/<run>/report.md`, default `.walkthrough`, kept out of
+  git) counts actions and direct actions per goal, ranks findings Blocker / High / Medium / Nit with
+  a screenshot and steps each, and lists what a simulated user cannot judge.
 - Replies name tickets, PRs and commits as clickable links. New "Links" rules in
   `references/replies-and-questions.md` and one line in the session writing-rules hook: write
   `[#123](url)` (or `[owner/repo#123](url)` across repos) instead of a bare `#123`, a full URL in

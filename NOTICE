@@ -101,6 +101,30 @@ third_party_licenses/aiteamkit-MIT.txt. Rewritten as short rules, not copied:
   references/ plain-writing.md (from shared/plain-writing, diagram-conventions),
               pr-body-template.md (Docs line)
 
+The persona walkthrough takes ideas from the projects below. Each rule was written anew from the
+idea; no text or code was copied, so no license text is bundled for them:
+
+  djalmajr/skills (https://github.com/djalmajr/skills, commit 58d84be), ux-flows: findings quote
+      the screen and give a number only when it is shown, entered data checked where it
+      reappears, setup problems kept apart from findings
+  user-testing-agents (https://github.com/Dekic648/user-testing-agents, commit a4f6187), MIT
+      License: rank from three facts (on the goal's path, a way through, every time), a give-up
+      threshold per persona
+  claude-chrome-user-testing (https://github.com/ncklrs/claude-chrome-user-testing, commit
+      be80a88), Copyright (c) 2025 Nick Jensen, MIT License: persona traits that change what the
+      user does, staying confused when the persona would be
+  DroidAgent (https://github.com/coinse/droidagent, commit d893fe6): a progress check inside a
+      goal, system dialogs and leaving the app under test
+  claude-persona (https://github.com/takechanman1228/claude-persona, commit d646e80),
+      Copyright (c) 2026 takechanman1228, MIT License: removing what the persona could not know
+  agent-device (https://github.com/callstack/agent-device, commit 3c5bf9d), Copyright (c) 2026
+      Callstack, MIT License, and auto-mobile (https://github.com/kaeawc/auto-mobile, commit
+      7a2df422), Apache License 2.0: driver notes (settle before reading the tree, the keyboard
+      check, non-ASCII input, touch on iOS through a test runner)
+
+  skills/     persona-walkthrough
+  agents/     persona-user.md
+
 Original to nxv-devkit:
 
   commands/   bug-analyze.md, bug-report.md, test.md (review → verify → PR → report part)

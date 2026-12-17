@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-17
 
 - New skill `nxv:persona-walkthrough` and agent `nxv:persona-user`: a simulated user tries a
   running app and the developers get a report. The user is a persona file

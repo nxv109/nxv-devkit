@@ -49,8 +49,9 @@ Findings from the sweep (odd input, back, rotation, dark mode), same fields as a
 ## Missing for this user
 
 ## Limits
-- The user was simulated. It reads every word on a screen, does not get bored and knows common UI
-  conventions, so real users will have more trouble than this report shows, not less.
+- The user was simulated. Even when told to behave like the persona, it reads more carefully,
+  tires less and forgives more than a person, and it knows common UI conventions. Real users will
+  have more trouble than this report shows, not less.
 - Not judged: animation and smoothness, touch feel, sound and vibration, real elapsed time.
 - Screens not reached: <list, each with the reason>
 - Driver limits in this run: <tool misses, text that could not be typed, blocked screenshots>
@@ -64,4 +65,6 @@ Findings from the sweep (odd input, back, rotation, dark mode), same fields as a
 - Opinions about looks or usefulness with nothing observed behind them go under "Worked well" or
   "Missing for this user" as the persona's view, never under Blockers or High.
 - Leave out a section that has nothing in it, except "Limits".
+- A pass with no findings is reported as what it covered (the goals run, the screens reached),
+  never as "the app has no problems".
 - Never write the test account, its password or any personal data seen on the device.

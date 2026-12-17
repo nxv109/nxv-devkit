@@ -8,8 +8,13 @@
   written as wants, never as feature names. The agent knows the app only from the screen: its brief
   holds no spec or code, and it has no search, write or web tools. Three passes: the goals, a sweep
   of the screens left over with odd input, and a cross-check of the spec for features the user
-  never found. Drivers: a browser tool for web, `adb` for Android, a simulator plus a touch tool for
-  iOS; with none of them the skill says "not runnable here" and writes nothing from the code. It
+  never found. The persona's "How they behave" lines (how much they read, when they give up, their
+  habits) change what the user does on a screen, and the agent stays confused where that person
+  would be. Values the user entered are checked wherever the app shows them again. A finding quotes
+  the screen and is ranked from three facts: on a goal's path, a way through, every time. Drivers:
+  a browser tool for web; for Android a mobile driver tool connected to the session, else `adb`
+  (ASCII input only); for iOS a mobile driver tool or `idb`. With none of them the skill says "not
+  runnable here" and writes nothing from the code. It
   asks before clearing app data, before a release build or production, and before changing rotation
   or dark mode. The report (`<walkthrough.dir>/<run>/report.md`, default `.walkthrough`, kept out of
   git) counts actions and direct actions per goal, ranks findings Blocker / High / Medium / Nit with

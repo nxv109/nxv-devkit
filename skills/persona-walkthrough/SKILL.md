@@ -49,7 +49,8 @@ Find the persona files (glob `walkthrough.persona_path` with `*` for `{name}`).
 
 - The argument names one: read it. Several exist and none is named: ask which.
 - None exists: draft one with the user from `references/persona-template.md`. Ask who the user is,
-  why they open the app, what they bring and what matters to them. The requirement brief and the
+  why they open the app, what they bring, what matters to them and how they behave (how much they
+  read, when they give up). The requirement brief and the
   spec may be read to see which wants the app is meant to serve; their feature names stay out of
   the goals. Show the draft and save it only after an explicit yes.
 - An existing file: check each goal against the template's "Writing goals". A goal that names a
@@ -60,8 +61,8 @@ Find the persona files (glob `walkthrough.persona_path` with `*` for `{name}`).
 | Target | Driver | Needs |
 |---|---|---|
 | A URL | A browser tool connected to the session | Playwright MCP, Chrome DevTools MCP or Claude in Chrome |
-| An Android package | `adb` | A device or emulator in state `device`, the build installed |
-| An iOS bundle id | Simulator plus a tool that can touch | `xcrun simctl` alone only launches and takes screenshots |
+| An Android package | A mobile driver tool connected to the session, else `adb` | A device or emulator in state `device`, the build installed; raw `adb` types ASCII only |
+| An iOS bundle id | A mobile driver tool or `idb` | `xcrun simctl` alone only launches and takes screenshots |
 
 Read `references/drivers.md` for the platform, run its probe, and record the device or browser,
 the OS, the screen size and the app version. No target in the arguments: propose one from the repo
@@ -127,7 +128,11 @@ No spec: skip the step and say so in the report.
 ### Step 6: Check the evidence
 
 - Open (Read) the screenshot of every Blocker and High finding. Keep the finding only when the
-  picture shows what it says.
+  picture shows what it says: the labels and messages it quotes, and every number it gives.
+- Remove what the persona could not have known: a finding that names a feature, a screen or a
+  term that appears on none of the screens reached came from outside the run.
+- A rank needs its three facts (on a goal's path, a way through, every time). Lower a Blocker
+  whose goal ended `done`.
 - Remove what the driver caused: a tool miss reported as an app problem, text the driver could not
   type, a screenshot the screen blocked. List these under Limits.
 - Goals table: Direct is never above Actions; a `gave up` row names the screen.

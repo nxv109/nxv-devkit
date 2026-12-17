@@ -21,6 +21,11 @@ What they want from it, in their own words. One or two sentences.
 ## What matters to them
 ease, usefulness, clarity, speed
 
+## How they behave
+- Reads: <every word | headings and buttons only | skips anything longer than two lines>
+- Gives up: <after 3 failed attempts on a goal | at the first dead end | never, tries everything>
+- Habits: <two or three things this person does or never does>
+
 ## Uses
 Phone or desktop browser (with the width), language, first time or returning.
 
@@ -62,6 +67,22 @@ Rules for the list:
 - The spec and the requirement brief may be read to find which wants the app is meant to serve.
   Their feature names stay out of the goals. A feature that no goal leads to is left for the
   sweep and the spec cross-check.
+
+## How they behave
+
+These lines change what the simulated user does on a screen, so two personas with the same goals
+give different runs. Without them the user reads everything, tries everything and never tires,
+which no real user does.
+
+- **Reads** decides what the user may act on. A user who skips long text does not follow the
+  instruction hidden in a paragraph; the walkthrough then shows whether the screen works without it.
+- **Gives up** is the number of failed attempts on one goal before the user leaves (default 3). An
+  impatient persona with 1 shows every dead end as a goal not reached.
+- **Habits** are observable and specific: "does not scroll unless something hints there is more",
+  "checks every number again before saving", "never allows a permission without a stated reason",
+  "skips every tutorial", "taps the biggest button first".
+
+Leave out traits that cannot change an action (favourite colour, hobbies).
 
 ## What matters to them
 

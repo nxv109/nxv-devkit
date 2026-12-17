@@ -22,6 +22,9 @@ ticket, its comments or its attachments.
 - `<owner>/<repo>` comes from the git remote, never hardcoded:
   `git -C <dir> remote get-url origin | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##'`
 - Ambiguous (unknown URL, alias not in `repos`, GitHub disabled) → ask the user.
+- The normalized form is an id for the commands. When a ref is shown to the user, show it as a
+  link (`[#123](url)`), not as the bare id: see "Links" in
+  `${CLAUDE_PLUGIN_ROOT}/references/replies-and-questions.md`.
 
 ## 2. Read
 

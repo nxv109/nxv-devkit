@@ -1,7 +1,7 @@
 ---
 name: create-pr
 description: Open a pull request for the current change on GitHub - branch, stage only this change's files, commit, push, then `gh pr create` with a body written from the plugin's PR body template (Summary as the smallest visual of the change, Evidence before / after, Merge Danger with door and blast radius, the ticket link), checked by the post-text check and always in English. Screenshots are never uploaded by the skill - the body names each one and the user attaches it. Use whenever the user wants a pull request opened, e.g. "open a PR", "create the pull request", "raise a PR for this fix", "push this and open a PR" - even when they never say "skill" and the change came from outside /nxv:test. Not for release PRs (use prepare-release-pr) and not for checking a PR in a browser (use test-pr-e2e).
-argument-hint: "[ticket] [repo] [type]"
+argument-hint: "[ticket] [repo] [type] [base:<branch>]"
 ---
 
 # Create a pull request
@@ -23,13 +23,15 @@ Load the project config (`${CLAUDE_PLUGIN_ROOT}/references/config-schema.md`). Y
 
 ## Input
 
-`[ticket] [repo] [type]`, all optional; `/nxv:test` passes them in the same order as `pr.args`.
+`[ticket] [repo] [type] [base:<branch>]`, all optional; `/nxv:test` passes them in the same order as `pr.args`.
 
 - **ticket**: an issue ref (`<owner>/<repo>#<n>`, a GitHub issue URL, a Redmine URL). Missing →
   take it from the branch name, the commits or the conversation; still none → ask once. A change
   with no ticket says "Ticket: none".
 - **type**: `fix` for a bug, else `feat`, `refactor`, `perf`, `docs`, `chore`. Missing → read it
   off the diff.
+- **base** (`base:<branch>`): the PR's base, in place of `base_branch` (`/nxv:fix-conflict` passes the
+  target it merged into).
 
 The evidence comes from the conversation: the red and green test runs, the verify screenshots,
 what was and was not verified. Nothing there → say so in the body, never invent it.
@@ -70,7 +72,8 @@ and fix every FAIL before creating the PR.
 gh pr create --base <base> --title "<title>" --body-file <file>
 ```
 
-`<base>` is `base_branch` without its remote prefix (`origin/` or `upstream/`).
+`<base>` is the `base:` input when given, else `base_branch` without its remote prefix (`origin/`
+or `upstream/`).
 
 **Fork:** when `pr.repo` is not the repo the branch is pushed to (`git remote get-url <push remote>`;
 a base on `upstream` while you push to `origin`), name both sides, because `gh` would otherwise

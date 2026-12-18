@@ -178,8 +178,8 @@ on it, so open the PR without asking again. Pass the concrete branch from the co
 python3 $S/create-release-branch-and-pr.py --repo acme/shop-web --head release_v1.2.2 --checklist <checklist.md>
 ```
 
-PR title: `Release v1.2.2`. Other flows: the title GitHub would suggest for the branch:
-`feature.weekly-20261119` gives `Feature.weekly 20261119`. It is safe to re-run: it reuses a
+PR title: `Release v1.2.2` (to production), `Release v1.2.2 from feature.weekly-20261119` (release
+flow), `Release feature.weekly-20261119 to staging` (direct flow). It is safe to re-run: it reuses a
 release branch that still equals production and reports an existing open PR into the same base
 instead of opening a second one. Report any refusal; do not work around it by deleting or
 force-updating branches.

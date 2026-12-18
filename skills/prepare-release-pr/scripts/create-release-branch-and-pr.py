@@ -47,12 +47,15 @@ class Refused(Exception):
     pass
 
 
-def pr_title(cfg, head, flow):
-    """Release vX.Y.Z into production; otherwise what GitHub suggests for the branch:
-    feature.weekly-20261119 -> Feature.weekly 20261119."""
+def pr_title(cfg, head, flow, base=None, version=None):
+    """The title names where the release goes:
+    to_master -> Release v1.2.2 (production), release -> Release v1.2.2 from <head>,
+    direct -> Release <head> to <base> (staging, develop)."""
     if flow == "to_master":
         return "Release v%s" % semver.fmt(branches.release_branch_version(cfg, head))
-    return head[:1].upper() + head[1:].replace("-", " ")
+    if flow == "release":
+        return "Release v%s from %s" % (version, head)
+    return "Release %s to %s" % (head, base)
 
 
 def cut_release_branch(cfg, repo, version, dry_run, result):
@@ -105,7 +108,7 @@ def prepare(cfg, repo, head, base, version, checklist, dry_run):
         result.update(pr_action="existing", pr_number=existing[0]["number"], pr_url=existing[0]["url"])
         return result
 
-    title = pr_title(cfg, head, flow)
+    title = pr_title(cfg, head, flow, base, result.get("version"))
     body = release_pr_body.build(cfg, repo, head, base, flow, result.get("version"),
                                  result.get("master_sha"), checklist)
     result["pr_title"] = title

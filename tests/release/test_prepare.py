@@ -107,8 +107,17 @@ class CheckArgsTest(unittest.TestCase):
 
     def test_to_master_title(self):
         self.assertEqual(create.pr_title(self.cfg, "release_v1.2.3", "to_master"), "Release v1.2.3")
-        self.assertEqual(create.pr_title(self.cfg, "feature.weekly-20261119", "direct"),
-                         "Feature.weekly 20261119")
+
+    def test_direct_title_names_the_target_branch(self):
+        for base in ("staging", "develop", "staging2"):
+            self.assertEqual(
+                create.pr_title(self.cfg, "feature.weekly-20261119", "direct", base=base),
+                "Release feature.weekly-20261119 to %s" % base)
+
+    def test_release_title_names_version_and_head(self):
+        self.assertEqual(
+            create.pr_title(self.cfg, "feature.weekly-20261119", "release", version="1.2.3"),
+            "Release v1.2.3 from feature.weekly-20261119")
 
 
 if __name__ == "__main__":

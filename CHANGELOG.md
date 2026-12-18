@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `nxv:prepare-release-pr`: the PR title now says where the release goes. Direct flow (staging,
+  develop): `Release feature.weekly-20261119 to staging`. Release flow: `Release v1.2.2 from
+  feature.weekly-20261119`. The PR into production stays `Release v1.2.2`. Before, the first two
+  were the branch name reworded (`Feature.weekly 20261119`) and did not show the target.
 - New skill `nxv:improve-skill` for maintainers (`/nxv:improve-skill <skill | command> [source]`, not
   invoked by the model). It improves one kit skill or command from a named source: a peer skill on
   GitHub, a `/nxv:retro` report, an upstream triage report or a note. It runs only in a checkout of

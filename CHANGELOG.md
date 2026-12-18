@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `/nxv:review <PR>` now tells a first review from a re-review. `review-mode.py` reads your
+  reviews on the PR and its commits with `gh`: no review of yours gives a full review that does
+  not repeat points open threads already raised; commits after your last review give a re-review
+  of `SINCE..HEAD` only, one status per comment of yours (`Fixed as asked`, `Fixed differently,
+  equivalent`, `Partly`, `Not fixed`) backed by the line at HEAD and a test; no commit since gives
+  the list of your open threads. The review opens with a `Mode:` line; `full` forces a full review.
 - `nxv:prepare-release-pr`: the PR title now says where the release goes. Direct flow (staging,
   develop): `Release feature.weekly-20261119 to staging`. Release flow: `Release v1.2.2 from
   feature.weekly-20261119`. The PR into production stays `Release v1.2.2`. Before, the first two

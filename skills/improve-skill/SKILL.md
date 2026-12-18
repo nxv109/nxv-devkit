@@ -52,7 +52,9 @@ drives a device) stays "Not verified: on a real project" until a person has run 
    thing than the dev cases. Its result is not opened before step 5.
 3. Write what is missing per `references/eval-cases.md`. A source that proposes behavior no case
    covers needs a case for that behavior too, and the case must fail at the baseline: an edit
-   with no failing grader behind it has nothing to prove.
+   with no failing grader behind it has nothing to prove. The case starts from what the real
+   request started from: a prompt that hands over what that session had to find proves nothing.
+   A situation no case can rebuild (a real PR, network, a device) goes under "Not verified".
 4. Count the runs the pass needs: baseline dev cases x 3 runs x 2 arms plus 3 for the held-out
    case, each round dev cases x 3, acceptance 3.
 
@@ -81,7 +83,7 @@ It prints the passes per grader without and with the plugin, and a `LIFT:` line:
 | LIFT | Meaning | Next |
 |------|---------|------|
 | `NEGATIVE` | the target makes these cases worse | delete rounds only; still negative after them: report "consider retiring it" |
-| `NONE` | plain Claude already does this | say so and ask: write a harder case, try delete rounds, or stop |
+| `NONE` | plain Claude already does this, given what the case hands it | say so and ask: write a harder case, try delete rounds, or stop |
 | `POSITIVE`, some grader fails | it helps and has gaps | step 3 |
 | `POSITIVE`, every grader passes every run | nothing to fix on these cases | a delete round, or back to step 1.3 for behavior no case covers |
 
@@ -180,7 +182,7 @@ Rounds:
   1. <hypothesis> | <delete / reword / move / add> | <KEEP / REVERT> | passes <a> -> <b> | lines <a> -> <b>
 Held-out: <BETTER / TIE / WORSE>, passes <a> -> <b>
 Verified: <level>, <n> cases, <n> runs each
-Not verified: <kinds of request no case covers, other models, a real project>
+Not verified: <kinds of request no case covers or can rebuild, other models, a real project>
 Not tried: <items dropped for no evidence>
 ```
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `nxv:improve-skill` writes a case from the input the real session started with. When a source
+  says the session began with a link or a bare question and the agent had to fetch the rest, a
+  case that pastes the fetched data in (even when the source's own test suggests it) proves
+  nothing; a start no case can rebuild (a real PR, network, a device) is reported as "Not
+  verified: case cannot reproduce <what>" with the check that can prove it. `/nxv:retro` now
+  names that starting input in each proposal's `Test:` line.
 - `/nxv:review <PR>` now tells a first review from a re-review. `review-mode.py` reads your
   reviews on the PR and its commits with `gh`: no review of yours gives a full review that does
   not repeat points open threads already raised; commits after your last review give a re-review

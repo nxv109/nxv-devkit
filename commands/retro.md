@@ -85,7 +85,9 @@ valid result. Each:
 - Evidence: <what happened, generic per the privacy rule>
 - Where: <kit-relative path> → <section heading>
 - Change: <the edit — rule text, before → after, or the script behavior>
-- Test: <eval case, unit test, or manual check that proves it>
+- Test: <eval case, unit test, or manual check that proves it; the input the session started from
+  (a PR link, a pasted diff) and what the agent had to find itself, since a case that hands that
+  over proves nothing>
 - Confidence: Confirmed (the kit text clearly caused it) | Plausible (name what would settle it)
 ```
 

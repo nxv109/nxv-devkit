@@ -20,6 +20,12 @@ with content graders, `evals/brainstorm-fires-on-tradeoff/` for a prose case.
 - Words a user would type. Best source first: a real request (a retro report, a ticket), a
   scenario the maintainer describes, the target's own text. When every case comes from the
   target's text, say so in the report: such cases cannot find what the text never mentions.
+- The input the real request had, and no more. When the source says the session began with a
+  link, a ticket id or a bare question and the agent had to fetch the rest (threads, diffs, logs),
+  the prompt holds only that start. Pasting the fetched data in hands over the step the source is
+  about, even when the source's own test suggests it. A start a case cannot rebuild (a real PR,
+  network, a device) gets no case: report it as "Not verified: case cannot reproduce <what>" and
+  name the check that can prove it instead (a unit test of the fetch, a run on a real project).
 - A task plain Claude can get wrong. A task it gets right every time shows `LIFT: NONE` and
   proves nothing. Seed the trap the target exists for: a bug among correct lines, a requirement
   with a hidden fork, a ticket missing one fact.

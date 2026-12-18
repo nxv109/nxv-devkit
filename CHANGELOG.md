@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New command `/nxv:fix-conflict <PR | feature branch> [target]` (skill `nxv:fix-conflict`, run
+  only when you type it). It pulls the target and the feature, cuts `fix-conflict/<feature>` from
+  the target and merges the feature into it, so the feature branch never receives the target's
+  code. Before editing, it shows a plan per conflicted file (what each side changed, the
+  resolution: keep both, combine, take one side, regenerate a lockfile or generated file, rename a
+  migration) and waits for a yes. After resolving, it checks that no marker is left and that no
+  change of either side was dropped, names the files both sides changed that merged without a
+  conflict, and runs the project's tests, lint and build. Then it finishes the merge and opens the
+  PR with `nxv:create-pr`. A merge with no conflict stops with nothing created.
+- `nxv:create-pr` takes `base:<branch>` to open the PR against a branch other than `base_branch`.
 - `nxv:improve-skill` writes a case from the input the real session started with. When a source
   says the session began with a link or a bare question and the agent had to fetch the rest, a
   case that pastes the fetched data in (even when the source's own test suggests it) proves

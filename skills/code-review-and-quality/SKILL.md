@@ -214,7 +214,7 @@ Say what the verification does not cover: a passing unit suite says nothing abou
 
 ### Re-review After a Fix
 
-Code written to answer a review is the least-checked code in the change. After Critical / Required findings are fixed:
+Code written to answer a review is the least-checked code in the change. A PR you reviewed on GitHub that got new commits → `scripts/review-mode.py <PR>`, then `references/re-review.md`. After Critical / Required findings are fixed in this session:
 
 1. Re-run the narrowest check that covers the fix.
 2. Re-review only the files the fix touched and their callers, keeping the finding IDs: `R1 closed, R2 still open, R3 new`.

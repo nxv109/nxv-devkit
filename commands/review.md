@@ -1,15 +1,28 @@
 ---
 description: Conduct a five-axis code review — correctness, readability, architecture, security, performance — plus a Spec axis against the ticket or spec
+argument-hint: "[PR URL | owner/repo#n] [full]"
 model: sonnet
 effort: high
 ---
 
 Invoke the `nxv:code-review-and-quality` skill.
 
+**A PR given** (`$ARGUMENTS` holds a PR URL or `owner/repo#n`, `full` forces a first review): run
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/code-review-and-quality/scripts/review-mode.py <PR> [--full]`
+and open the review with `Mode: <MODE>, <REASON>`.
+- `first`: review the whole PR as below. Read its review threads first
+  (`gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`): do not raise a point a thread
+  already raised, and list the open threads on one `Threads:` line.
+- `re-review`: review only `SINCE..HEAD` per
+  `${CLAUDE_PLUGIN_ROOT}/skills/code-review-and-quality/references/re-review.md`, not the five axes
+  over the whole PR.
+- `up-to-date`: no commit since your review. List your threads still open and stop.
+- Exit 2: say why in one line, then review the whole PR.
+
 **Route first.** Judge the change against `${CLAUDE_PLUGIN_ROOT}/references/model-escalation.md`. If it is
 high-risk and you have an Agent tool, spawn one `nxv:code-reviewer` subagent with `model: opus`
 instead of reviewing here. Its brief is short: the diff command, the ticket, spec or plan path, any
-finding the user already accepted, and "run `nxv:code-review-and-quality` and answer in your Output
+finding the user already accepted, the mode line with `SINCE..HEAD` for a re-review, and "run `nxv:code-review-and-quality` and answer in your Output
 Format". The axes, floor guard, categories and output format are in the skill and the agent file, so
 do not paste them. Check its report per "Trusting a
 subagent's report" in `${CLAUDE_PLUGIN_ROOT}/references/orchestration-patterns.md`, then give it to

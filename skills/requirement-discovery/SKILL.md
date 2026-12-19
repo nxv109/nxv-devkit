@@ -78,12 +78,12 @@ field the customer works in as an open question in Step 2.
 Until the goal is understood, ask **open questions with no options and no recommended answer**,
 one per message, each built on the last answer. A menu at this stage steers the user towards your
 assumptions. Cover, as territory and not as a script: the problem today, who feels it, why now,
-what success looks like, and **anti-goals** (what would make this a failure even if it works).
+what success looks like and the signal that would show it, and **anti-goals** (what would make
+this a failure even if it works).
 
-When an answer is convention or buzzword ("scalable", "like other apps", "modern"), ask: "If you
-did not have to justify it to anyone, what would you actually want?"
-
-Questions the user cannot answer for the customer go to Q&A; keep going.
+When the ask names a solution ("a dashboard", "an app"), ask what goes wrong today without it, and
+for whom. When an answer is convention or buzzword ("scalable", "like other apps", "modern"), ask:
+"If you did not have to justify it to anyone, what would you actually want?"
 
 When the user is the customer and asks you to propose instead of answering: write one
 hypothesis for that point, marked Assumed with its reason, and ask only "what is wrong in it?".
@@ -191,7 +191,7 @@ questions. Features blocked by an open row wait or start with that part stubbed,
 
 ## Verification
 
-- [ ] The why (problem, users, success, anti-goals) is stated in the user's own terms
+- [ ] The why (problem, users, success and its signal, anti-goals) is in the user's own terms
 - [ ] Every Must function has a role, a priority and a "done when"
 - [ ] Every Assumed item has its reason; every open point is a Q&A row with `Section` and `Blocks`
 - [ ] Out of scope lists items with reasons

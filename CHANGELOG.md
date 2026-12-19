@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `/nxv:spec` runs a value check in its first round (`spec-driven-development/references/value-check.md`).
+  With a requirement brief, the Objective names the brief goal and function the feature serves,
+  and a feature that serves no goal is flagged first: add the goal to the brief, park it, or spec
+  it anyway. Without a brief, the Objective states the user's problem, who hits it and when, the
+  outcome and the signal that shows it, and what is not done; a request that names only a
+  solution ("add an Export button") gets a question about what the user is trying to do, with a
+  guess as the recommended answer. Success criteria trace to that outcome or goal. Changes with
+  no user-visible behavior skip the check.
+- `/nxv:discover`: when the ask names a solution ("a dashboard"), Step 2 asks what goes wrong
+  today without it and for whom. Success and each brief goal now name the signal that shows
+  them (a number, or what a user can do that they cannot today).
 - `/nxv:discover` names the project's domain from the requirement in Step 1 (for example
   "consumer personal finance") and asks you to confirm or correct it; the brief gets a Domain
   line. Next to the builder check, a domain check now reads the draft brief as an analyst who

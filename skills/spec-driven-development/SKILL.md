@@ -33,7 +33,7 @@ SPECIFY ──→ PLAN ──→ TASKS ──→ IMPLEMENT
 
 ### Phase 1: Specify
 
-Start with a high-level vision. Clarify in grilling rounds (`${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`) until requirements are concrete: each round asks every question that can be answered now, numbered, with your recommended answer; questions that depend on an open answer wait for a later round; facts you can look up (code, config, existing behavior) you look up instead of asking. For a feature with screens, the first round also asks for their design (Figma link, mockups, screenshots); none yet → specify behavior and put the design in Open Questions. Phase 1 is done when no open decision remains and the human has confirmed the shared understanding.
+Start with a high-level vision. Clarify in grilling rounds (`${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`) until requirements are concrete: each round asks every question that can be answered now, numbered, with your recommended answer; questions that depend on an open answer wait for a later round; facts you can look up (code, config, existing behavior) you look up instead of asking. For a feature with screens, the first round also asks for their design (Figma link, mockups, screenshots); none yet → specify behavior and put the design in Open Questions. The first round also runs the value check (`references/value-check.md`): the problem behind the request, or the brief goal it serves; no user outcome found → say so and let the user decide before writing the spec. Phase 1 is done when no open decision remains and the human has confirmed the shared understanding.
 
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
@@ -50,7 +50,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 
 **Write a spec document covering these six core areas:**
 
-1. **Objective** — What are we building and why? Who is the user? What does success look like? For a feature with screens: each screen with its design link and the flow between them.
+1. **Objective** — The user's problem, who hits it and when, the outcome they get and the signal that shows it, what is not done; with a brief, the goal and function it serves (`references/value-check.md`). Then what we are building. For a feature with screens: each screen with its design link and the flow between them.
 
 2. **Commands** — Full executable commands with flags, not just tool names.
    ```
@@ -87,7 +87,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 # Spec: [Project/Feature Name]
 
 ## Objective
-[What we're building and why. User stories or acceptance criteria. Screens: each with its design link, or "no design yet".]
+[Problem · Who and when · Outcome and its signal · Not doing · Serves (brief goal and function, when a brief exists). Then what we're building: user stories or acceptance criteria. Screens: each with its design link, or "no design yet".]
 
 ## Tech Stack
 [Framework, language, key dependencies with versions]
@@ -197,6 +197,6 @@ Before proceeding to implementation, confirm:
 
 - [ ] The spec covers all six core areas
 - [ ] The human has reviewed and approved the spec
-- [ ] Success criteria are specific and testable
+- [ ] Success criteria are specific, testable and trace to the user outcome (or the brief goal)
 - [ ] Boundaries (Always/Ask First/Never) are defined
 - [ ] The spec is saved to a file in the repository

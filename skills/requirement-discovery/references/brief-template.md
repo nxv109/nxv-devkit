@@ -19,7 +19,7 @@ Confirmed. Update mode removes the marker when an answer confirms the line.
 - **Domain:** [primary domain; a second one only when the project spans two, e.g. "consumer personal finance"]
 - **Problem today:** [what hurts, for whom]
 - **Why now:** [what changed]
-- **Goals:** [outcomes, measurable where possible]
+- **Goals:** [outcomes, each with the signal that shows it: a number, or what a user can do that they cannot today]
 - **Success looks like:** [how the customer will judge it]
 
 ## 2. Anti-goals

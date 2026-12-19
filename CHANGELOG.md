@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `/nxv:discover` names the project's domain from the requirement in Step 1 (for example
+  "consumer personal finance") and asks you to confirm or correct it; the brief gets a Domain
+  line. Next to the builder check, a domain check now reads the draft brief as an analyst who
+  has worked in that domain (one per primary domain, at most 2) and lists what the domain needs
+  that the brief misses or gets wrong, and which regulation may apply. Regulation points always
+  go to Q&A for the customer's legal or compliance contact.
 - New command `/nxv:fix-conflict <PR | feature branch> [target]` (skill `nxv:fix-conflict`, run
   only when you type it). It pulls the target and the feature, cuts `fix-conflict/<feature>` from
   the target and merges the feature into it, so the feature branch never receives the target's

@@ -20,10 +20,11 @@ which): take in the customer's answers instead of starting over. A brief for ano
 an earlier phase does not trigger update mode: Step 0 sizes the new input, proposes its own slug
 and names the existing brief as context.
 
-Follow the skill's steps in order: size the request, hypothesize, the why in open questions one
-at a time, then grilling rounds per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md` for the
-rest, forks through the `nxv:brainstorm` skill, the brief, the builder check.
+Follow the skill's steps in order: size the request, hypothesize and name the domain, the why in
+open questions one at a time, then grilling rounds per
+`${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md` for the rest, forks through the
+`nxv:brainstorm` skill, the brief, the builder and domain checks.
 
-Write the brief in `language` (terms per `glossary` when set): a draft for the builder check, then
+Write the brief in `language` (terms per `glossary` when set): a draft for the checks, then
 the final file at `requirements.path` only after the user's explicit yes. Finish with the open
 Q&A count and the next step: one `/nxv:spec` per Must function, with the brief as input.

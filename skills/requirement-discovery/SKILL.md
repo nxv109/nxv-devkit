@@ -65,7 +65,13 @@ and what is missing:
 HYPOTHESIS: The customer wants store managers to see stock-outs before opening, and
 "inventory dashboard" is the convention that came to mind.
 CONFIDENCE: ~30% — missing: who acts on it, what "stock-out" means for them, what success is
+DOMAIN: multi-store retail operations (from "store managers", "stock-outs"); correct me if not
 ```
+
+Name the domain from the input's words even when the user did not: one primary domain, a second
+only when the project truly spans two. The user confirms or corrects it; it picks the expert for
+the domain check (Step 5) and fills the brief's Domain line. Input too thin to tell → ask what
+field the customer works in as an open question in Step 2.
 
 ### Step 2: The why — open questions, one at a time
 
@@ -120,9 +126,11 @@ Write a **draft** from `references/brief-template.md` next to the final path, as
 each option, what the question blocks. Then run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <draft>` and fix every
 FAIL (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`): the customer reads this file.
 
-Then dispatch one fresh subagent with `references/builder-check-prompt.md`, pointing it at the
-draft: a developer who must plan from the brief without talking to anyone lists where they would
-have to guess. Sort each question into one pile:
+Then, in one message, dispatch fresh subagents pointed at the draft: the builder check
+(`references/builder-check-prompt.md`), a developer who must plan from the brief alone and lists
+where they would have to guess; and the domain check (`references/domain-check-prompt.md`), one
+analyst per primary domain on the Domain line, at most 2, who lists what the domain needs that
+the brief misses or gets wrong. Sort each point into one pile:
 
 | Pile | Action |
 |---|---|
@@ -130,8 +138,9 @@ have to guess. Sort each question into one pile:
 | Minor: a sensible builder could settle it without changing what gets built | Settle it, mark it Assumed as your call |
 | Theirs: only the user or the customer can answer, and it changes what gets built | Ask the user in one message; what they cannot answer goes to Q&A |
 
-That is the only extra round of questions the check produces. Without a subagent tool, read the
-draft as that builder yourself.
+A Regulation point is never Minor: it goes to Q&A for the customer's legal or compliance
+contact, since a simulated analyst can be wrong about the law. That is the only extra round of
+questions the checks produce. Without a subagent tool, read the draft as each reviewer yourself.
 
 ### Step 6: Confirm and save
 
@@ -186,5 +195,6 @@ questions. Features blocked by an open row wait or start with that part stubbed,
 - [ ] Every Must function has a role, a priority and a "done when"
 - [ ] Every Assumed item has its reason; every open point is a Q&A row with `Section` and `Blocks`
 - [ ] Out of scope lists items with reasons
-- [ ] The builder check ran (or the self-read, without a subagent tool) and its piles were handled
+- [ ] The domain was named in Step 1 and confirmed or corrected by the user
+- [ ] The builder and domain checks ran (or the self-read, without a subagent tool); piles handled
 - [ ] The user gave an explicit yes before the brief was saved

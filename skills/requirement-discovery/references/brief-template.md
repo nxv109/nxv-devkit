@@ -16,6 +16,7 @@ Confirmed. Update mode removes the marker when an answer confirms the line.
 | 1 | YYYY-MM-DD | First draft from [inputs: RFP v2, kickoff notes] |
 
 ## 1. Background and Goals
+- **Domain:** [primary domain; a second one only when the project spans two, e.g. "consumer personal finance"]
 - **Problem today:** [what hurts, for whom]
 - **Why now:** [what changed]
 - **Goals:** [outcomes, measurable where possible]

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Replies and dialogs in a language other than English read less like a translation. New section
+  "In a language other than English" in `references/replies-and-questions.md` and one line in the
+  session writing-rules hook: write each sentence from its meaning instead of word for word from
+  the English text a command quotes, and keep technical and domain terms in English (PR, commit,
+  branch, deploy, unit test) unless the project's `glossary` translates them. The section lists
+  the Vietnamese tells with a rewrite each (passive with "được … bởi", "nó" for a thing, "một
+  cách", "tiến hành" before a verb). Nothing checks chat; the rule alone is in place.
 - New command `/nxv:auto [brief or PRD]`, run only when you type it: the unattended mode of the
   chain. It takes a requirement brief to a built app on a branch without asking anything on the
   way: a foundation spec, one spec per function (Must, Should, then Could), one plan, then build,

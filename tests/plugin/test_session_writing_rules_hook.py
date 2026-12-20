@@ -33,6 +33,12 @@ class SessionWritingRulesHookTest(unittest.TestCase):
         self.assertIn("never a bare #123", out)
         self.assertIn("[#123](url)", out)
 
+    def test_tells_the_model_to_write_natively_and_keep_technical_terms_in_english(self):
+        out = run_hook(self.dir).stdout
+        self.assertIn("not word for word from English", out)
+        self.assertIn("terms stay in English", out)
+        self.assertIn("glossary", out)
+
     def test_stays_short_since_it_loads_every_session(self):
         self.assertLess(len(run_hook(self.dir).stdout), MAX_CHARS)
 

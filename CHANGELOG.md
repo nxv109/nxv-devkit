@@ -9,6 +9,28 @@
   branch, deploy, unit test) unless the project's `glossary` translates them. The section lists
   the Vietnamese tells with a rewrite each (passive with "được … bởi", "nó" for a thing, "một
   cách", "tiến hành" before a verb). Nothing checks chat; the rule alone is in place.
+- New command `/nxv:auto [brief or PRD]`, run only when you type it: the unattended mode of the
+  chain. It takes a requirement brief to a built app on a branch without asking anything on the
+  way: a foundation spec, one spec per function (Must, Should, then Could), one plan, then build,
+  review and test in batches. Typing the command is the approval; `/nxv:spec`, `/nxv:plan`,
+  `/nxv:build` and `/nxv:test` keep their stops.
+  - An open point (an Open or Assumed item in the brief, a question a skill would ask) is decided
+    the way a practitioner of that field would decide it and logged with its reason in
+    `auto-run.md` beside the brief (`references/autonomous-decisions.md`). The brief is not
+    edited: its questions stay Open for the customer.
+  - Tasks on the plan's frontier that share no files run in parallel, at most 4, each in its own
+    git worktree, and are merged back one commit per task. Before each batch
+    `lib/devkit/resources.py` reads free memory and disk: under 20% the run removes finished
+    worktrees and starts nothing new in parallel; under 10% it works one task at a time.
+  - Held, never done: deploys, data changes outside a local database, real payments or messages,
+    real secrets, push or PR, anything outside the repo. The run builds up to the action, lists
+    it with the command to run, and goes on with the work that does not depend on it. Code in
+    sensitive areas is built on opus, reviewed by the security auditor and listed in the report
+    as built without sign-off.
+  - A task that stays red after an opus retry is parked with everything it blocks; the rest goes
+    on. `/nxv:auto <brief> <what you did>` resumes from the run log.
+  - The harness's tool permission prompts are outside the kit: for a run nobody watches, start
+    the session in a mode that does not prompt, in a sandbox or container when you can.
 - `/nxv:spec` runs a value check in its first round (`spec-driven-development/references/value-check.md`).
   With a requirement brief, the Objective names the brief goal and function the feature serves,
   and a feature that serves no goal is flagged first: add the goal to the brief, park it, or spec

@@ -31,8 +31,10 @@ path and its modified time, and ask: replace it (`--force`) or another `--output
 Every statement in the document must come from something you read in this run. Do not write
 from memory of the kit.
 - The commands in scope, in full, from `${CLAUDE_PLUGIN_ROOT}/commands/`: `discover`, `spec`,
-  `plan`, `build`, `test`, `review`, `ship`, `bug-analyze`, `bug-report`, `cr`. For each take: what
-  it needs as input, the file it writes, where it stops for the user, who it hands over to next.
+  `plan`, `build`, `auto`, `test`, `review`, `ship`, `bug-analyze`, `bug-report`, `cr`. For each
+  take: what it needs as input, the file it writes, where it stops for the user, who it hands over
+  to next. `auto` is the unattended mode of the main chain: say what it decides alone, where its
+  decisions are logged and which actions it holds for a person.
 - The kit version: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 - The project settings listed under **Config**. A key that is not set shows its default from the
   schema, marked as default.

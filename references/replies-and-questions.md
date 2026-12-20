@@ -6,7 +6,8 @@ who was not in the session follows `plain-writing.md`. This file covers the rest
 for those two as well.
 
 Write in `language` from the project config (default: the language of the user's latest message),
-with the `glossary` terms when it is set.
+with the `glossary` terms when it is set. When that language is not English, the last section says
+how to keep the text from reading as a translation.
 
 ## A reply
 
@@ -83,4 +84,52 @@ While the dialog is open it may be all the user sees: the text above it can be h
 
 A command or skill quotes a question and its options in English, for example "Run `/nxv:test` to fix
 it now?" with Run /nxv:test (Recommended) / Not yet. The quote gives the meaning. Show the dialog in
-`language`, and keep command names, file names, repo names, numbers and flags as they are.
+`language`, and keep command names, file names, repo names, numbers and flags as they are. Rewrite
+it, do not translate it: read what each option does, then write the label a teammate would put on
+that button.
+
+## In a language other than English
+
+The kit's commands and skills are written in English, and so is the dialog text they quote. A reply
+made by translating those sentences one by one reads as a translation: every word is right and the
+reader still has to work out what was meant. Take what the sentence has to say and write it the way
+a developer on the team would say it to a colleague. The examples below are Vietnamese; the rules
+hold for any `language`.
+
+Terms:
+
+- Technical and domain terms stay in English: the words the team says in English at work (PR,
+  commit, branch, merge, rebase, conflict, deploy, staging, review, unit test, endpoint, token,
+  cache, spec) and every name from the code, the tools and the product UI (commands, files, config
+  keys, statuses, error text). A translated term ("kiểm thử đơn vị", "nhánh", "yêu cầu kéo", "bộ nhớ
+  đệm") makes the reader guess the English one back.
+- The project's `glossary` wins for the terms it lists.
+- The rest of the sentence is in the language, with its own grammar: "Merge PR này vào `main` được
+  rồi", not "Hợp nhất yêu cầu kéo này vào nhánh chính".
+- A word the language has an everyday word for is not a term: "lỗi", "người dùng", "thay đổi",
+  "kiểm tra lại".
+- In a report for a reader outside the team, a kept term still gets its one-time gloss
+  (`plain-writing.md`, rule 4).
+
+Sentences:
+
+| Translated | Written in Vietnamese | The tell |
+|------------|-----------------------|----------|
+| File này được tạo bởi script. | Script tạo file này. | Passive with "được … bởi": say who acts |
+| Không có gì được merge. | Chưa merge gì. | A passive nobody needs |
+| Chạy `/nxv:test` để sửa nó ngay bây giờ? | Chạy `/nxv:test` để sửa luôn không? | "nó" for a thing, "ngay bây giờ" for "now" |
+| Bạn có muốn mình tiến hành tạo PR không? | Tạo PR luôn nhé? | "Would you like me to", and "tiến hành" or "thực hiện việc" in front of a verb |
+| Test chạy một cách ổn định. | Test chạy ổn định. | "một cách" + adjective for an adverb |
+| Đối với lỗi này, điều này xảy ra khi giỏ hàng trống. | Lỗi này xảy ra khi giỏ hàng trống. | "đối với", "điều này", "liên quan đến" as glue |
+| Chưa được xác minh: luồng thanh toán. | Chưa kiểm tra: luồng thanh toán. | A fixed English phrase ("Not verified") carried over word by word |
+
+- The small words carry tense and tone: "đã", "chưa", "rồi", "luôn", "nhé", "xong". A label or a
+  fragment cut down to its nouns loses them. "Để sau" over "Chưa" for "Not yet"; "(nên chọn)" over
+  "(Khuyến nghị)" for "(Recommended)".
+- The 1 to 5 words of a label count English words. In another language the label is as short as it
+  stays clear. The 12 characters of a `header` are a hard limit in every language.
+- One pair of pronouns for the whole session: the pair the user writes with, else "mình" and "bạn".
+  Leave the subject out where the language would: "Đã chạy 41 test, 0 fail."
+
+Check: read the sentence as if saying it to the colleague at the next desk. If nobody would say it
+that way, rewrite it.

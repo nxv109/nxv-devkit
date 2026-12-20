@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Replies and dialogs in a language other than English read less like a translation. New section
+  "In a language other than English" in `references/replies-and-questions.md` and one line in the
+  session writing-rules hook: write each sentence from its meaning instead of word for word from
+  the English text a command quotes, and keep technical and domain terms in English (PR, commit,
+  branch, deploy, unit test) unless the project's `glossary` translates them. The section lists
+  the Vietnamese tells with a rewrite each (passive with "được … bởi", "nó" for a thing, "một
+  cách", "tiến hành" before a verb). Nothing checks chat; the rule alone is in place.
 - `/nxv:spec` runs a value check in its first round (`spec-driven-development/references/value-check.md`).
   With a requirement brief, the Objective names the brief goal and function the feature serves,
   and a feature that serves no goal is flagged first: add the goal to the brief, park it, or spec

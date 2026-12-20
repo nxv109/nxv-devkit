@@ -28,6 +28,7 @@ flowchart TD
 | Write the spec | `/nxv:spec` | The brief (if any) or a description of the feature | Spec | Whoever runs the command confirms before the next step |
 | Break down the work | `/nxv:plan` | Spec | Plan: small tasks with acceptance criteria and dependency order | Whoever runs the command reads the plan (this step is read-only, no code is touched) |
 | Build | `/nxv:build` (one task) or `/nxv:build auto` (the whole plan) | Spec and plan | Code, tests, one commit per task | With `auto`: one approval of the plan, then it stops only on a problem (see section 4) |
+| Run the whole chain unattended | `/nxv:auto` | The brief or a PRD | Specs, one plan, code and tests on a branch, and `auto-run.md` beside the brief: every decision made alone, held actions, parked tasks | Typing the command is the approval. Nobody signs off on the way; a person reads the report and runs the held actions (see section 4) |
 | Verify and open the PR | `/nxv:test after-build` | The commits made by `build` | Review, verification screenshots from Playwright / Simulator, PR | Whoever runs the command answers two questions: where to verify, and whether to open the PR |
 | Review on its own | `/nxv:review` | Staged changes or recent commits | Review report: Critical, Required, Optional, Nit | Whoever runs the command decides what to fix |
 | Decide before production | `/nxv:ship` | The current change | A GO or NO-GO decision with a rollback plan | Whoever runs the command; a Critical finding means NO-GO by default unless they accept the risk |
@@ -46,6 +47,7 @@ The other commands (`code-simplify`, `webperf`, `handoff`, `retro`) and the rele
 | You know what to build, there is no spec yet | `/nxv:spec` | |
 | A spec exists, there is no task list yet | `/nxv:plan` | |
 | A plan exists, time to build | `/nxv:build` or `/nxv:build auto` | `build auto` requires a spec; without one it stops and tells you to run `/nxv:spec` |
+| A brief exists and nobody will be there to answer questions | `/nxv:auto` | The other commands stop for a yes; `auto` decides open points itself and logs them. Not for a brief whose open questions only the customer can settle and that are costly to get wrong |
 | Built, now verify and open the PR | `/nxv:test after-build` | Not plain `/nxv:test`, which would write the tests again from scratch |
 | QA reports a defect | `/nxv:bug-analyze` | No fix yet; first find where the defect is and whether QA misread the spec |
 | The spec already says the new behavior and the code does not do it | `/nxv:bug-analyze` | This is a bug, not a CR |
@@ -80,6 +82,7 @@ The AI stops and waits for a person at these points:
 - `spec`: before moving on to the next step.
 - `plan`: so a person can read the plan. If the plan file already holds unfinished tasks for other work, the AI asks before writing and never overwrites it.
 - `build auto`: one approval of the plan; a hedged answer such as "looks reasonable" or "I guess" does not count. After that the AI stops only when a test cannot be made to pass, the spec is ambiguous, or a task is high-risk: permission or auth changes, destructive data migrations, payments, deploys, anything touching secrets, or anything that cannot be undone with `git revert`.
+- `auto`: it stops only before starting (no brief, uncommitted changes, an unfinished plan for other work). After that it asks nothing: open points are decided and logged in `auto-run.md`. It never deploys, changes data outside a local database, makes real payments, touches real secrets, pushes or opens a PR; those are listed as held, with the command for a person to run.
 - `bug-analyze` and `cr`: they end with a numbered list of points to sign off, each with the AI's recommended answer; "yes" accepts it.
 - `test`: it asks before verifying on Playwright / Simulator and before opening the PR. If three hypotheses are ruled out and the bug is still unclear, it stops instead of fixing on a guess.
 - `bug-report`: it asks before posting to the ticket.

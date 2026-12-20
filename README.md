@@ -44,6 +44,7 @@ that held up in day-to-day use.
 | `/nxv:spec` | Write a structured spec before code, starting from the user's problem or the brief goal the feature serves (reads the requirement brief when there is one) |
 | `/nxv:plan` | Break the spec into small, verifiable tasks |
 | `/nxv:build` · `/nxv:build auto` | Implement the next task (or the whole plan) test-first, one commit per task |
+| `/nxv:auto` | Unattended run of a requirement brief or PRD to a built app on a branch, with no question on the way: spec per function, one plan, build, review and test. Open points are decided the way a practitioner of that field would and logged in `auto-run.md` beside the brief; tasks that share no files run in parallel, each in its own worktree, with fewer at a time when free memory or disk drops under 20%. Deploys, destructive data changes, real payments, real secrets and push or PR are never done: they are held for you with the command to run. The other commands keep their stops |
 | `/nxv:test` · `/nxv:test after-build` | TDD / Prove-It loop, then review → verify on Playwright / Simulator → PR → fix report; `after-build` skips the loop for work `/nxv:build` already committed |
 | `/nxv:review` | Five-axis code review, plus a Spec axis against the ticket or spec |
 | `/nxv:code-simplify` | Simplify recent changes without changing behavior |

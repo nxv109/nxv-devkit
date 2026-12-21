@@ -85,6 +85,13 @@
   edit, a tie is kept only when the file got shorter, anything else is reverted. Kept edits are
   staged and never committed; every round goes to `evals/improvement-log.md`. Ideas from
   darwin-skill and skill_forge_zy (see `NOTICE`), both now on the upstream watch list.
+- `/nxv:cr` output is shorter. The reply follows a fixed order (In short, Before → after, Impact,
+  Size, Sign-off) and states each fact once. It no longer restates fields the user gave, shows only
+  the spec lines that change, collapses impact rows with nothing found into one line, and does not
+  add behavior the CR did not ask for to the spec wording. A sign-off point is a decision with two
+  reasonable answers; what the spec or code already settles is stated, not asked. On the new eval
+  `cr-reads-impact-from-code` the reply was about 7,100 characters before and 4,500 to 5,400 over
+  three runs after; the eval fails a reply over 6,000.
 
 ## 0.5.0 — 2026-12-17
 

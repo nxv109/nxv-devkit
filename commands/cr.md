@@ -63,9 +63,26 @@ per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`. A field stays open un
 - Reply in `language`; when `glossary` is set, follow it for technical / UI / domain terms.
 - Write for a reader who was not in the session, per
   `${CLAUDE_PLUGIN_ROOT}/references/plain-writing.md`: open with "In short".
-- End with a NUMBERED list of the points the user needs to sign off on (the new spec wording, each
-  open edge case, data handling, the size), each with your recommended answer and worded so "yes"
-  accepts it (format: `grilling-rounds.md`), then STOP.
+- The steps are how you work, not the headings of the reply. Write the reply in this order, and
+  state each fact once, with its `file:line`:
+  1. **In short**: 3 to 6 sentences: what is asked, what changes, the size, what is left to decide.
+  2. **Before → after**: step 3's table with only the lines that change, then the recorded intent
+     when step 3 found one. A field the user gave is not restated; show a field only when you
+     filled it in or it was ambiguous.
+  3. **Impact**: step 4's rows that have evidence, each with `file:line`. Rows with nothing found
+     collapse into one line ("No impact on: data, contracts, work in progress"). A problem you
+     noticed outside this CR is one line at most.
+  4. **Size**: step 5, one line.
+  5. **Sign-off**: the numbered list.
+- A sign-off point is a decision with at least two reasonable answers. What the spec, the code or
+  an earlier point already settles is stated in a line where it belongs, not asked. The new spec
+  wording is one point, the table above it. The size is a point only when the other size is a
+  reasonable call; otherwise it stays under Size. Do not add behavior the CR did not ask for (a new
+  label, a new message) to the spec wording: a case the CR leaves open becomes a question, and only
+  the answer becomes spec text.
+- End with the NUMBERED list of sign-off points (the new spec wording, each open edge case, data
+  handling), each with your recommended answer and worded so "yes" accepts it (format:
+  `grilling-rounds.md`), then STOP.
 
 ## After sign-off
 

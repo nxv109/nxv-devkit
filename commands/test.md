@@ -104,8 +104,9 @@ Build the run list:
 1. The bug's own environment (the Environment field from `/nxv:bug-analyze` or the ticket), always
    first.
 2. Each item of the **To verify** list in `$ARGUMENTS` (from step 7 of `/nxv:bug-analyze`), except
-   one that repeats item 1. No list (the task did not come from `/nxv:bug-analyze`, or it left
-   none) → item 1 only.
+   one that repeats item 1. Items marked `Regression` are shared screens: their expected result is
+   that they behave as before the fix, except the change the item says the fix makes there. No list (the task did not come from `/nxv:bug-analyze`, or it
+   left none) → item 1 only.
 
 Pick the tool per item by its platform:
 - Desktop / tablet browser → **Playwright**: Chromium for Chrome·Edge, WebKit for Safari·iPad
@@ -114,12 +115,12 @@ Pick the tool per item by its platform:
 Ask with `AskUserQuestion`:
 - One run → "Verify the fix on <platform>?", with the option matching the environment marked
   (Recommended), plus an option for the other platform and "Skip verify".
-- More than one run → "Verify the fix on these <n> runs: <platform names>?" with Run all
-  (Recommended) / Bug's environment only / Skip verify.
+- More than one run → "Verify the fix on these <n> runs: <platform names, shared screens>?" with
+  Run all (Recommended) / Bug's environment only / Skip verify.
 
 How to verify: per run, on the fixed local build, run its steps (item 1: the ticket's Steps to
 reproduce), compare against its expected result (item 1: Expected), and take a screenshot named by
-platform as evidence.
+platform as evidence (a `Regression` run: named by screen).
 - Playwright: browser MCP if connected; otherwise a temporary script in the scratchpad,
   using the `playwright` package installed in `<verify.playwright_dir>/node_modules`. Do not add
   a spec to the project's E2E suite.

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `/nxv:test` now retests the screens that share the code a bug fix changes. `/nxv:bug-analyze`
+  step 7 adds them to the To verify list as `Regression` items, one per distinct code path, each
+  with the steps that use the shared code and the expected result "behaves as before" (or writes
+  "no shared screens" with the basis). `/nxv:test` step 2 runs them with the bug's own
+  environment and the platform items, and names their screenshots by screen. Without a list it
+  behaves as before, except the change the item says the fix makes there. New eval
+  `bug-analyze-lists-shared-screens`.
+- `/nxv:bug-analyze` output is shorter. The reply follows a fixed order (In short, what the checks
+  found, Fix, To verify, Sign-off) instead of one section per step, and the cause appears once.
+  Steps 2 to 5 show up only when they change the conclusion or need a sign-off, otherwise one
+  line. A single real fix gets one line instead of a table, and code with no platform branch gets
+  one line instead of a platform table. On the eval case with a one-line bug, the reply was about
+  7,100 characters before this change and 3,950 to 4,580 over three runs after it; the eval
+  fails a reply over 5,000.
 - Replies and dialogs in a language other than English read less like a translation. New section
   "In a language other than English" in `references/replies-and-questions.md` and one line in the
   session writing-rules hook: write each sentence from its meaning instead of word for word from

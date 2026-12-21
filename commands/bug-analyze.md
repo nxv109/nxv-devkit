@@ -111,12 +111,12 @@ the ticket or spec supports one, and the field stays open until the user answers
      reproduced or the evidence is too thin (say what is missing); or the cost and risk are out of
      proportion (say what it would touch). Then: what blocks it, who or what unblocks it, and a
      workaround, or "none".
-   - *Can be fixed*: find the ways to fix it, at least 3 when the bug allows. Spread them across
-     levels: at the cause, at the caller or boundary, a guard at the input or UI, config or data.
-     With fewer real options, list those and say why there are no more; do not pad. Compare in a
-     table: option · what changes · removes the cause or hides the symptom · impact range ·
-     regression risk. Impact range is read from the code (callers, screens sharing it, data or API
-     contract, platforms), not guessed.
+   - *Can be fixed*: find the ways to fix it across levels: at the cause, at the caller or
+     boundary, a guard at the input or UI, config or data. List only real options; do not pad. One
+     real option (a one-line cause usually has one) → one line: the change, its impact range, and
+     why nothing else fits. Two or more → compare in a table: option · what changes · removes the
+     cause or hides the symptom · impact range · regression risk. Impact range is read from the
+     code (callers, screens sharing it, data or API contract, platforms), not guessed.
    - *Choose*: an option qualifies only if it meets the Fix goal and removes the cause from step 5
      (when step 5 left hypotheses, it targets the top one; say so). Among those, pick the one with
      the smallest impact range. Tie → fewer files, then the one easiest to revert. Give one line on
@@ -129,8 +129,11 @@ the ticket or spec supports one, and the field stays open until the user answers
    branches (OS checks, `#if`, user-agent checks, media queries, per-platform files) on the bug's
    path and on the fix's path, and cite `file:line`.
 
-   Answer two questions per platform: does the bug occur there, and does the chosen fix change
-   behavior there. Put it in a table: platform · bug occurs · fix changes it · basis · status.
+   No platform branch on the bug's path or the fix's path → one line with the search that shows
+   it (what was searched for, `file:line` of the shared path) and no table; the To verify list
+   below still applies. Otherwise answer two questions per platform: does the bug occur there,
+   and does the chosen fix change behavior there. Put it in a table: platform · bug occurs · fix
+   changes it · basis · status.
    Status describes the "bug occurs" answer and is one of:
    - *Verified*: run in step 4, with the device or environment name.
    - *Inferred*: from the code, with the evidence. A shared path with no platform branch is
@@ -142,6 +145,12 @@ the ticket or spec supports one, and the field stays open until the user answers
    Then list **To verify** as the smallest set that covers each distinct code path, not every
    device. Each item: device · OS · browser · breakpoint, the steps, the expected result. It is the
    retest list for `/nxv:test` and for the fix report.
+
+   Add the **shared screens** the chosen option's impact range names (step 6): each other screen or
+   feature that reaches the code the fix changes, with `file:line`. One item per distinct path, marked
+   `Regression`: the screen, the steps that use the shared code, the expected result (its behavior
+   is unchanged, except what the fix itself changes there on purpose: say which). Pick the steps
+   from the code, not from the bug. None share it → write "no shared screens" with the basis.
 
    NEVER write "tested OK on <platform>" unless it was actually run. Step 6 said it cannot be
    fixed → fill only the "bug occurs" column.
@@ -157,6 +166,18 @@ the ticket or spec supports one, and the field stays open until the user answers
 - Write it for a reader who was not in the session, per
   `${CLAUDE_PLUGIN_ROOT}/references/plain-writing.md`: open with "In short", whose first two
   lines are the agreed **Bug** and **Fix goal** from step 1.
+- The steps are how you work, not the headings of the reply. Write the reply in this order, and
+  state the cause once, with its `file:line`:
+  1. **In short**: Bug, Fix goal, the cause, what is open.
+  2. **What the checks found**: steps 2 to 5 appear only when they change the conclusion or need a
+     sign-off: QA misread the spec, spec silent, recorded intent, a bug that did not reproduce, a
+     scope outside the expected repo, hypotheses instead of one line. Otherwise two lines at most,
+     not one bullet per step: the spec quote or "no spec", and reproduced / not reproduced / not
+     runnable here with the reason. Leave out what does not change the fix (environment, scope when
+     it is the obvious repo).
+  3. **Fix**: step 6 (one line, or the table), the chosen option and why each other lost.
+  4. **To verify**: step 7, with the shared screens.
+  5. **Sign-off**: the numbered list.
 - End with a NUMBERED list of the points the user needs to sign off on, each with your
   recommended answer and worded so "yes" accepts it (format: `grilling-rounds.md`), then STOP.
 

@@ -51,7 +51,17 @@ per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`. A field stays open un
    - **Data**: records created under the old rule — need a migration, a backfill, or keep as is?
    - **Contracts**: API, events, exports, other repos or apps that read this behavior
    - **Work in progress**: unchecked tasks in the plan at `plan.path` that touch the same area
-5. **Size** — one of:
+5. **Approach** — how the new rule gets into the code. A rule that lives in shared code (a helper,
+   a model, a contract) can be changed there, or special-cased at the one screen the CR names.
+   List the real ways when there are two or more, each with what changes and what breaks (callers,
+   signature, data, contract, other repos). Choose the most correct: the rule stays in one place,
+   every screen and every check that enforces it (a server check, an export) agrees, no copy of the
+   logic is left behind. A wider impact or a breaking change is the cost of that way, not a reason
+   to pick the narrow one; list it and let the sign-off decide. A special case at one screen is
+   chosen only when the CR asks for the rule to differ there, and then it is a sign-off point:
+   the other screens keep the old rule on purpose. Tie on correctness → the smaller impact.
+   One way only → one line saying so.
+6. **Size** — of the approach chosen in step 5, one of:
    - **Small**: one behavior, a few files, no data migration, no contract change → `/nxv:test`
    - **Large**: anything else → `/nxv:plan`, then `/nxv:build`
 
@@ -72,12 +82,14 @@ per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`. A field stays open un
   3. **Impact**: step 4's rows that have evidence, each with `file:line`. Rows with nothing found
      collapse into one line ("No impact on: data, contracts, work in progress"). A problem you
      noticed outside this CR is one line at most.
-  4. **Size**: step 5, one line.
-  5. **Sign-off**: the numbered list.
+  4. **Approach**: step 5, one line, or a short table (way · what changes · what breaks) with the
+     chosen way marked and one line on why each other lost.
+  5. **Size**: step 6, one line.
+  6. **Sign-off**: the numbered list.
 - A sign-off point is a decision with at least two reasonable answers. What the spec, the code or
   an earlier point already settles is stated in a line where it belongs, not asked. The new spec
-  wording is one point, the table above it. The size is a point only when the other size is a
-  reasonable call; otherwise it stays under Size. Do not add behavior the CR did not ask for (a new
+  wording is one point, the table above it. The approach is a point when step 5 lists two ways. The
+  size is a point only when the other size is a reasonable call; otherwise it stays under Size. Do not add behavior the CR did not ask for (a new
   label, a new message) to the spec wording: a case the CR leaves open becomes a question, and only
   the answer becomes spec text.
 - End with the NUMBERED list of sign-off points (the new spec wording, each open edge case, data
@@ -93,11 +105,11 @@ per `${CLAUDE_PLUGIN_ROOT}/references/grilling-rounds.md`. A field stays open un
 2. Next step, by size:
    - **Small** → ask with `AskUserQuestion`: "Run `/nxv:test` to implement the CR now?"
      - **Run /nxv:test (Recommended)** → invoke the `nxv:test` skill via the `Skill` tool. `args`
-       include: the source ref, screen, the agreed behavior, the tests that encode the old rule
+       include: the source ref, screen, the agreed behavior and approach, the tests that encode the old rule
        (change them first, they go red), the files to change. `/nxv:test` uses it as-is.
      - **Not yet** → STOP, remind the user to type `/nxv:test` when ready.
    - **Large** → STOP and give the user the line to type: `/nxv:plan` with the spec path and the
-     CR's Change History row, so the plan covers only this change. `/nxv:plan` is user-invoked
+     CR's Change History row and the agreed approach, so the plan covers only this change. `/nxv:plan` is user-invoked
      only; do not call it yourself.
 
 NEVER change the spec before the sign-off, and never start implementing from this command.

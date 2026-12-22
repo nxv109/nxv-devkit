@@ -98,6 +98,10 @@ the ticket or spec supports one, and the field stays open until the user answers
    Never write "reproduced" or "tested OK" unless it was run.
 5. **Locate in code** — trace the real path through the source, point to the line causing
    the bug. Use the evidence from step 4 (console error, failing request, log line) to narrow it.
+   The failing line may only be where a wrong assumption from upstream shows up (a shared helper
+   with a wrong contract, a model that allows an invalid state, a rule enforced in one place and
+   missing in another). Then name that level as the cause, with its `file:line`, not the line that
+   throws.
    Cannot pin one line → list 3–5 ranked hypotheses instead, each falsifiable: "If <X>
    is the cause, then <changing Y> makes the bug disappear / <changing Z> makes it worse." The
    user may re-rank them; `/nxv:test` confirms the top one with a red test before fixing. Do not
@@ -112,16 +116,27 @@ the ticket or spec supports one, and the field stays open until the user answers
      proportion (say what it would touch). Then: what blocks it, who or what unblocks it, and a
      workaround, or "none".
    - *Can be fixed*: find the ways to fix it across levels: at the cause, at the caller or
-     boundary, a guard at the input or UI, config or data. List only real options; do not pad. One
-     real option (a one-line cause usually has one) → one line: the change, its impact range, and
-     why nothing else fits. Two or more → compare in a table: option · what changes · removes the
-     cause or hides the symptom · impact range · regression risk. Impact range is read from the
-     code (callers, screens sharing it, data or API contract, platforms), not guessed.
+     boundary, a guard at the input or UI, config or data. Always include the fix at the level where
+     the cause sits, even when it widens the impact range, changes a contract, a signature or the
+     data model, or breaks callers: that is the option a narrow patch is judged against. List only
+     real options; do not pad. One real option (a one-line cause usually has one) → one line: the
+     change, its impact range, and why no fix at a deeper level (shared helper, contract, data
+     model) fits. Two or more → compare in a table: option · what changes · removes the cause or
+     hides the symptom · fixes every caller or only this screen · impact range, and what breaks ·
+     regression risk. Impact range is read from the code (callers, screens sharing it, data or API
+     contract, platforms), not guessed.
    - *Choose*: an option qualifies only if it meets the Fix goal and removes the cause from step 5
-     (when step 5 left hypotheses, it targets the top one; say so). Among those, pick the one with
-     the smallest impact range. Tie → fewer files, then the one easiest to revert. Give one line on
-     why each of the others lost. An option that deviates from the spec is marked and goes to
-     step 8. The chosen option is a sign-off point; the user may pick another.
+     (when step 5 left hypotheses, it targets the top one; say so). An option that only guards the
+     symptom (a check at the screen, a special case for this input, a copy of the logic) does not
+     qualify while the cause sits in code other callers share, unless the cause cannot be fixed now
+     (say why, and name the debt it leaves). Among those that qualify, pick the most correct:
+     the rule lives in one place, no caller keeps the wrong behavior, no invalid state stays
+     representable. The impact range is the cost of that option, not a reason to choose another:
+     list what it breaks and what must change with it (callers, data migration, other repos), and
+     let the sign-off decide whether to pay it. Tie on correctness → smaller impact range, then
+     fewer files, then the one easiest to revert. Give one line on why each of the others lost. An
+     option that deviates from the spec is marked and goes to step 8. The chosen option is a
+     sign-off point; the user may pick another.
 7. **Cross-platform** — find where the platform matters, from the code and the option chosen in
    step 6. Check only the dimensions the code branches on or shares: OS · browser engine
    (Chromium · WebKit) · WebView · breakpoint (desktop · tablet · phone) · layer (frontend,
@@ -185,6 +200,10 @@ the ticket or spec supports one, and the field stays open until the user answers
 
 Step 6 said the bug cannot be fixed → STOP after sign-off: do not ask about `/nxv:test`, and do not
 post anything to the ticket. The written reason stays in the analysis for the user to paste.
+
+The agreed option changes a contract, migrates data, or touches many callers or repos → STOP after
+sign-off and give the line to type: `/nxv:plan` with the ticket ref and the agreed option, so the
+plan sequences the change. `/nxv:plan` is user-invoked only; do not call it yourself.
 
 Otherwise, once the user has signed off on every point (or no points remain to sign off), ask with
 `AskUserQuestion`: "Run `/nxv:test` to fix it now?"

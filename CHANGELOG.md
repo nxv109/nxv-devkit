@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `/nxv:bug-analyze` and `/nxv:cr` no longer pick the fix with the smallest impact range by default.
+  Step 6 of `/nxv:bug-analyze` always lists the fix at the level where the cause sits, even when it
+  changes a contract or breaks callers, and drops an option that only guards the symptom while other
+  callers share the cause. Among the rest it picks the most correct (the rule in one place, no
+  caller keeps the wrong behavior); impact range is listed as that option's cost for the sign-off
+  and breaks a tie only. Step 5 names the upstream level as the cause when the failing line is only
+  where it shows. A fix that changes a contract, migrates data or touches many callers ends with
+  the `/nxv:plan` line instead of `/nxv:test`. `/nxv:cr` gets a new step 5, Approach: change the
+  rule where it lives or special-case one screen, with what breaks for each, and Size now rates the
+  chosen approach. New evals `bug-analyze-fixes-cause-not-symptom` and `cr-picks-correct-approach`.
 - `/nxv:test` now retests the screens that share the code a bug fix changes. `/nxv:bug-analyze`
   step 7 adds them to the To verify list as `Regression` items, one per distinct code path, each
   with the steps that use the shared code and the expected result "behaves as before" (or writes

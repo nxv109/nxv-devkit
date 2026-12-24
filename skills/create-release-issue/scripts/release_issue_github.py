@@ -5,6 +5,7 @@ GraphQL queries go out in batches of 20 aliases, one repository() block per refe
 import json
 import re
 
+import scope_refs
 from release import branches
 from release.gh import GhError, gh_json, run_gh
 
@@ -17,6 +18,9 @@ _ITEM = ("... on Issue { title state url milestone { title } } "
 _XREF = ("timelineItems(itemTypes: [CROSS_REFERENCED_EVENT], first: 100) { pageInfo { hasNextPage } nodes { "
          "... on CrossReferencedEvent { source { __typename "
          "... on PullRequest { number repository { nameWithOwner } } } } } }")
+
+_SUB = "subIssues(first: 100) { nodes { number title repository { nameWithOwner } } }"
+_STORY = "[story]"
 
 
 def graphql(query):
@@ -79,6 +83,18 @@ def cross_referencing_prs(issues):
     return found, truncated
 
 
+def stories_of(issues):
+    """{issue ref: [{"ref", "title"}]}: the sub-issues whose title starts with [Story]."""
+    found = {}
+    query = lambda n: "issue(number: %d) { %s }" % (n, _SUB)
+    for chunk, data in _blocks(list(issues), query):
+        for i, ref in enumerate(chunk):
+            subs = ((data.get("r%d" % i) or {}).get("issue") or {}).get("subIssues") or {}
+            found[ref] = [{"ref": "%s#%d" % (s["repository"]["nameWithOwner"], s["number"]), "title": s["title"]}
+                          for s in subs.get("nodes") or [] if s and s["title"].strip().lower().startswith(_STORY)]
+    return found
+
+
 def private_repos(repos):
     """{repo: True when private} (None when it cannot be read)."""
     repos = list(dict.fromkeys(repos))
@@ -106,6 +122,11 @@ def is_container(cfg, pr):
     return (branches.release_branch_version(cfg, head) is not None
             or bool(cfg["head_prefix"]) and head.startswith(cfg["head_prefix"])
             or head in (cfg["production_branch"],) + branches.receive_only(cfg))
+
+
+def refs_lines(ref, pr):
+    """Refs written on the `Refs` lines of a PR body; HTML comments dropped."""
+    return scope_refs.refs_line_refs(_COMMENT.sub("", pr["body"] or ""), ref.split("#")[0])
 
 
 def sections(body):

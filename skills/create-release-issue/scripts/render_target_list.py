@@ -5,12 +5,14 @@ scope; the list is rewritten in round 2 from the release PRs' "Included PRs".
 
 GitHub renders no checkbox inside a table cell, so the table only links down: its Migration /
 data cell jumps to the row's box in "Migration / data (Dev)". Rows on both BE and FE come first.
-The Infra column lists the row's PRs in release.issue.infra_repos, marked when not merged.
+The Issue cell is the issue on a PR's Refs line, the Story cell its [Story] sub-issues; each says
+"Not found" when there is none (the boxes below still name the row's scope issue or PR). The Infra column lists the row's PRs in release.issue.infra_repos, marked when not merged.
 """
 import render_links as rl
 
 _ORDER = {("be", "fe"): 0, ("be",): 1, ("fe",): 2}
 CHECK = "☐ Check ↓"
+NOT_FOUND = "Not found"
 
 
 def _kind(row):
@@ -22,11 +24,17 @@ def _title(row):
 
 
 def _issue_cell(row):
-    cell = "%s %s" % (rl.link(row["key"], _kind(row)), rl.cell(_title(row)))
+    cell = "%s %s" % (rl.link(row["key"]), rl.cell(_title(row))) if row["issue_found"] else NOT_FOUND
     outside = row.get("prs_open_outside") or []
     if row["in_release"] and outside:
         cell += "<br>⚠ still open, not in this release: " + " ".join(rl.repo_link(p) for p in outside)
     return cell
+
+
+def _story_cell(row):
+    stories = row["stories"] if row["issue_found"] else []
+    return "<br>".join("%s %s" % (rl.link(s["ref"]), rl.cell(rl.qualify(s["title"], s["ref"].split("#")[0])))
+                       for s in stories) or NOT_FOUND
 
 
 def _side_label(row):
@@ -97,10 +105,10 @@ def render(context, approval_label):
     lines = ["Scope: %s. %s Issues on both BE and FE come first." % (
                  scope["ref"] if scope else "the %d issues given" % len(context["rows"]), rule),
              "", "## %s (%d)" % ("Planned for this release" if planned else "In this release", len(rows)), "",
-             "| # | Issue | Side | BE | FE | Infra | Migration / data |", "|---|---|---|---|---|---|---|"]
+             "| # | Issue | Story | Side | BE | FE | Infra | Migration / data |", "|---|---|---|---|---|---|---|---|"]
     for n, row in enumerate(rows, 1):
-        lines.append("| %d | %s | %s | %s | %s | %s | [%s](#user-content-%s) |" % (
-            n, _issue_cell(row), _side_label(row), _prs_of_side(row, release, "be"),
+        lines.append("| %d | %s | %s | %s | %s | %s | %s | [%s](#user-content-%s) |" % (
+            n, _issue_cell(row), _story_cell(row), _side_label(row), _prs_of_side(row, release, "be"),
             _prs_of_side(row, release, "fe"), _infra_cell(row), CHECK, rl.anchor(row["key"])))
     lines += ["", "## Migration / data (Dev)",
               "One box per issue of the table, same number; \"%s\" in the table jumps here. Migrations and "

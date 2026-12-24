@@ -6,7 +6,8 @@ Usage:
   collect-release-issue-context.py --repo acme/ops acme/app#12 https://github.com/acme/app/issues/15
 
 One issue = a scope issue: its task-list items (`- [ ]`) say what is in the release, with the
-PRs of each item written next to it. Several issues = the issues of the release themselves.
+PRs of each item written next to it. The issue of a PR is the one on the `Refs` line of its body,
+else the Issue cell says "Not found"; its stories are that issue's "[Story]" sub-issues. Several issues = the issues of the release themselves.
 Release PRs: the release branch -> production PRs the scope mentions, then the open ones of
 every target in release.targets.
 
@@ -83,7 +84,14 @@ def collect(cfg, target_repo, inputs):
     if empty:
         warnings.append("%d task items have no issue or PR reference and are left out: %s"
                         % (len(empty), "; ".join(i.get("text", "")[:40] for i in empty[:5])))
-    rows = rs.build_rows(items, fetched, skip=set(chosen.values()))
+    skip = set(chosen.values())
+    pr_refs = rs.body_refs(cfg, items, fetched, skip)
+    named = list(dict.fromkeys(r for refs in pr_refs.values() for r in refs))
+    fetched.update(gh.fetch_refs([r for r in named if r not in fetched]))
+    warnings += ["%s (on a PR's Refs line): not found, or no access with this gh login" % r
+                 for r in named if fetched.get(r) is None and r not in wanted]
+    rows = rs.build_rows(items, fetched, skip, pr_refs)
+    warnings += rs.replaced_warnings(items, fetched, rows)
     planned = not release
     if planned:
         release = rs.planned_release(cfg, rows, fetched)
@@ -91,6 +99,9 @@ def collect(cfg, target_repo, inputs):
                         "PR written in the scope planned; once the release PRs are open, collect again and "
                         "create with --issue N --refresh")
     issues = [row["key"] for row in rows if row["kind"] == "issue"]
+    stories = gh.stories_of(issues)
+    for row in rows:
+        row["stories"] = stories.get(row["key"], [])
     xrefs, many = gh.cross_referencing_prs(issues)
     warnings += ["%s has more than 100 cross-references: only the first 100 were read" % r for r in many]
     new = [p for prs in xrefs.values() for p in prs if p not in fetched]
@@ -99,6 +110,8 @@ def collect(cfg, target_repo, inputs):
         row["related"] += [p for p in xrefs.get(row["key"], [])
                            if p not in row["related"] and fetched.get(p) and p not in chosen.values()]
     rs.classify(cfg, rows, release, fetched)
+    rs.mark_issue_found(rows, fetched, given=scope is None)
+    warnings += rs.no_refs_warnings(rows)
     warnings += rs.no_pr_warnings(rows, planned)
     warnings += ["%s is in the release but %s still open outside it" % (row["key"], ", ".join(row["prs_open_outside"]))
                  for row in rows if row["in_release"] and row["prs_open_outside"]]
@@ -106,6 +119,7 @@ def collect(cfg, target_repo, inputs):
                  p["pr"] for p in row["prs_infra"] if p["state"] != "MERGED"))
                  for row in rows if row["in_release"] and any(p["state"] != "MERGED" for p in row["prs_infra"])]
     sources = {r.split("#")[0] for r in fetched if fetched[r]} | set(release)
+    sources |= {s["ref"].split("#")[0] for row in rows for s in row["stories"]}
     private = gh.private_repos([target_repo] + sorted(sources - {target_repo}))
     if private.get(target_repo) is False and any(private.get(r) for r in sources):
         warnings.append("%s is public and the issue copies titles and deploy notes from private repos" % target_repo)

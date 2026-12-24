@@ -11,6 +11,7 @@ _REF = re.compile(r"(?<![\w/#])(?:([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+))?#(\d+)\b", 
 _REPO_URL = re.compile(r"^(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.A)
 _LABEL = re.compile(r"\[#\d+\](?=\()")
 _TASK = re.compile(r"^[-*] \[([ xX])\] (.*)$")
+_REFS = re.compile(r"^\s*(?:[-*]\s+|#{1,6}\s+)?\**refs?\b\**(.*)$", re.I | re.A)
 _NOTE = re.compile(r"\([^()]*\)")
 _DATES = re.compile(r"(?<!\d)(20\d\d)[-/.]?(0[1-9]|1[0-2])[-/.]?(0[1-9]|[12]\d|3[01])(?!\d)", re.A)
 
@@ -37,6 +38,23 @@ def _without_note_bare_refs(text):
 def scope_mentions(body, repo):
     """Every reference in a scope issue's body, with the same note rule as task_items."""
     return refs_in(_without_note_bare_refs(body), repo)
+
+
+def refs_line_refs(body, repo):
+    """References on the `Refs` lines of a PR body ("Refs #17", "Refs: <url>"), or right under a
+    `Refs` line or heading that names none itself. Other references in the body do not count."""
+    found, under = [], False
+    for line in body.splitlines():
+        start = _REFS.match(line)
+        refs = refs_in(start.group(1) if start else line, repo)
+        if start:
+            found += refs
+            under = not refs and not start.group(1).strip(" :*")
+        elif under and refs:
+            found += refs
+        elif line.strip():
+            under = False
+    return list(dict.fromkeys(found))
 
 
 def parse_repo(text):

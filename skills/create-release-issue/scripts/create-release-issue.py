@@ -63,11 +63,16 @@ PENDING = "| pending | pending |"
 
 
 def carry_ticks(old, new):
-    """new with the boxes ticked in old ticked again, matched by their text; ValueError naming the
-    first ticked box that has no line in new."""
-    lines = new.splitlines()
+    """new with the boxes ticked in old ticked again, matched by their text, and the "  - NG:" notes
+    of nxv:review-release-pr put back under their box; ValueError naming the first ticked box that
+    has no line in new."""
+    lines, notes, box = new.splitlines(), {}, None
     for line in old.splitlines():
         m = _BOX.match(line)
+        if m:
+            box = m.group(3).strip()
+        elif box and line.startswith("  - NG: "):
+            notes[box] = line
         if not m or m.group(2) == " ":
             continue
         text = m.group(3).strip()
@@ -78,6 +83,10 @@ def carry_ticks(old, new):
                 break
         else:
             raise ValueError(text)
+    for i in range(len(lines) - 1, -1, -1):
+        c = _BOX.match(lines[i])
+        if c and c.group(3).strip() in notes:
+            lines.insert(i + 1, notes[c.group(3).strip()])
     return "\n".join(lines) + ("\n" if new.endswith("\n") else "")
 
 

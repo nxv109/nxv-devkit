@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `/nxv:release-review` asks where the result goes before it writes anything: the release issue
+  (the "Pre-release checklist" part of the PR's "PR checklist" artifact), the PR body, or nowhere.
+  On the release issue an OK item is ticked and an NG item stays unticked with its note below it
+  (new script `update-issue-checklist.py`). `/nxv:release-issue --refresh` keeps those notes. New
+  eval `release-review-asks-destination`.
 - `/nxv:release-issue`: the "3. Production deploy" artifact no longer has the step "BE: create a
   backup branch from the production branch". Each BE repo now starts at "merge and deploy".
 - `/nxv:bug-analyze` and `/nxv:cr` no longer pick the fix with the smallest impact range by default.

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- `/nxv:release-issue --refresh` and `/nxv:release-review` read an artifact in both responses GitHub
+  documents (flat, or nested under `artifact`). Before, the nested one was read as an empty text:
+  `--refresh` rewrote every artifact and lost its ticks, and `/nxv:release-review` found no PR
+  checklist artifact. A response without a body now stops the run.
+- `/nxv:release-issue` re-run on an issue already made: the collect step takes `--issue N` and uses the
+  release PRs of that issue's table in any state, so merged release PRs no longer send it back to
+  round 1. When the table still says `pending`, it names the release PRs merged since the issue was
+  made, and `--release-pr` takes the confirmed ones.
+- `/nxv:release-issue`, infra PRs: a repo of the scope that is neither a target nor in
+  `release.issue.infra_repos`, or that cannot be read, is asked about. An issue whose PRs are all in
+  infra repos gets one box in the new Target list section "Infra only" instead of "Not in this
+  release". New eval `release-issue-asks-undeclared-infra-repo`.
+- `/nxv:release-issue`, Issue and Story columns: `Refs owner/repo#n` (or a URL) inside a sentence is
+  read, and a reference in a `(...)` note of a `Refs` line no longer counts. An issue without a
+  `[Story]` sub-issue gets the `[Story]` issues of the release issue's repo whose title names it.
 - `/nxv:release-issue`: the Target list has a Story column right of Issue, with the sub-issues of the
   issue whose title starts with `[Story]` (any case). The Issue column now comes from the `Refs` line
   of the PR body. A PR without `Refs`, or an issue without a story, shows `Not found`; rows without an

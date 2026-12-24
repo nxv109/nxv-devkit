@@ -4,12 +4,14 @@
 Usage:
   collect-release-issue-context.py --repo https://github.com/acme/ops https://github.com/acme/ops/issues/42
   collect-release-issue-context.py --repo acme/ops acme/app#12 https://github.com/acme/app/issues/15
+  collect-release-issue-context.py --repo acme/ops --issue 90 acme/ops#42   # the release issue exists
 
 One issue = a scope issue: its task-list items (`- [ ]`) say what is in the release, with the
 PRs of each item written next to it. The issue of a PR is the one on the `Refs` line of its body,
-else the Issue cell says "Not found"; its stories are that issue's "[Story]" sub-issues. Several issues = the issues of the release themselves.
-Release PRs: the release branch -> production PRs the scope mentions, then the open ones of
-every target in release.targets.
+else the Issue cell says "Not found"; its stories are that issue's "[Story]" sub-issues, else the
+"[Story]" issues of --repo whose title names it. Several issues = the issues of the release themselves.
+Release PRs (release branch -> production), per repo: --release-pr, then the table in the body of
+--issue, then those the scope mentions, then the open ones of every target in release.targets.
 
 Writes <out>/context.json (input of render-release-issue.py; default
 <tmp>/nxv-release-issue/<repo>/) and prints a summary as JSON.
@@ -48,28 +50,49 @@ def read_scope(inputs, fetched):
     return None, [{"section": None, "refs": [ref]} for ref in refs], []
 
 
-def scope_body(ref):
-    """Issue bodies are not in the GraphQL item fields; read the scope's own body by REST."""
+def issue_json(ref):
+    """Issue bodies are not in the GraphQL item fields; read the issue by REST."""
     repo, number = ref.split("#")
     return gh.gh_json(["api", "repos/%s/issues/%s" % (repo, number)]) or {}
 
 
-def collect(cfg, target_repo, inputs):
+def merged_warnings(cfg, issue, wanted, chosen):
+    """Release PRs merged since the release issue was made, for the targets of the scope that have none."""
+    ref, created = issue
+    repos = {t["repo"] for t in cfg["targets"].values()} & {r.split("#")[0] for r in wanted} - set(chosen)
+    found = [pr for repo in sorted(repos) for pr in gh.merged_release_prs(cfg, repo, created)]
+    return ["%s has no release PR in the table of %s and none open, but %s was merged since: if it is this "
+            "release, collect again with --release-pr %s" % (pr.split("#")[0], ref, pr, pr) for pr in found]
+
+
+def collect(cfg, target_repo, inputs, issue=None, release_prs=()):
     warnings = []
     first = [scope_refs.parse_ref(text) for text in inputs]
     fetched = gh.fetch_refs(first)
     if len(first) == 1 and fetched.get(first[0]):
-        fetched[first[0]]["body"] = scope_body(first[0]).get("body") or ""
+        fetched[first[0]]["body"] = issue_json(first[0]).get("body") or ""
     scope, items, more = read_scope(inputs, fetched)
     warnings += more
     mentioned = scope_refs.scope_mentions(scope["body"], scope["ref"].split("#")[0]) if scope else []
     wanted = [r for item in items for r in item["refs"]] + mentioned
     open_release = [r for t in cfg["targets"].values() for r in gh.open_release_prs(cfg, t["repo"])]
-    fetched.update(gh.fetch_refs([r for r in dict.fromkeys(wanted + open_release) if r not in fetched]))
+    given = [scope_refs.parse_ref(text) for text in release_prs]
+    made = issue_json("%s#%d" % (target_repo, issue)) if issue else {}
+    table = scope_refs.release_table_refs(made.get("body") or "")
+    fetched.update(gh.fetch_refs([r for r in dict.fromkeys(wanted + open_release + given + table) if r not in fetched]))
+    wrong = [r for r in given if not gh.is_release_pr(cfg, fetched.get(r))]
+    if wrong:
+        raise ValueError("not a release PR (release branch into %s): %s" % (cfg["production_branch"], ", ".join(wrong)))
     warnings += ["%s: not found, or no access with this gh login" % r for r in wanted if fetched.get(r) is None]
+    own = {target_repo} | ({scope["ref"].split("#")[0]} if scope else set())
+    asked = rs.undeclared_warnings(cfg, [r for item in items for r in item["refs"]], fetched, own)
+    warnings += asked
 
-    chosen, more = rs.pick_release_prs(cfg, fetched, mentioned, open_release)
+    table = [r for r in table if (fetched.get(r) or {}).get("state") != "CLOSED"]  # replaced by another PR since
+    chosen, more = rs.pick_release_prs(cfg, fetched, given, table, mentioned, open_release)
     warnings += more
+    merged = merged_warnings(cfg, ("%s#%d" % (target_repo, issue), made["created_at"]), wanted, chosen) if issue else []
+    warnings += merged
     release = {repo: rs.release_info(cfg, ref, fetched[ref]) for repo, ref in chosen.items()}
     for repo, r in release.items():
         if r["missing_sections"]:
@@ -95,11 +118,18 @@ def collect(cfg, target_repo, inputs):
     planned = not release
     if planned:
         release = rs.planned_release(cfg, rows, fetched)
+    if planned and not merged:
         warnings.append("no release PR is open yet: round 1 creates the issue with the Target list only, every "
                         "PR written in the scope planned; once the release PRs are open, collect again and "
                         "create with --issue N --refresh")
     issues = [row["key"] for row in rows if row["kind"] == "issue"]
     stories = gh.stories_of(issues)
+    without = [r for r in issues if not stories.get(r)]
+    if without:
+        by_title, cut = gh.stories_by_title(target_repo, without)
+        stories.update(by_title)
+        if cut:
+            warnings.append("%s has more [Story] issues than one search returns: a Story cell may miss some" % target_repo)
     for row in rows:
         row["stories"] = stories.get(row["key"], [])
     xrefs, many = gh.cross_referencing_prs(issues)
@@ -115,15 +145,16 @@ def collect(cfg, target_repo, inputs):
     warnings += rs.no_pr_warnings(rows, planned)
     warnings += ["%s is in the release but %s still open outside it" % (row["key"], ", ".join(row["prs_open_outside"]))
                  for row in rows if row["in_release"] and row["prs_open_outside"]]
-    warnings += ["%s is in the release but its infra PR %s is not merged" % (row["key"], ", ".join(
+    warnings += ["%s: its infra PR %s is not merged" % (row["key"], ", ".join(
                  p["pr"] for p in row["prs_infra"] if p["state"] != "MERGED"))
-                 for row in rows if row["in_release"] and any(p["state"] != "MERGED" for p in row["prs_infra"])]
+                 for row in rows if (row["in_release"] or row["infra_only"]) and any(p["state"] != "MERGED" for p in row["prs_infra"])]
     sources = {r.split("#")[0] for r in fetched if fetched[r]} | set(release)
     sources |= {s["ref"].split("#")[0] for row in rows for s in row["stories"]}
     private = gh.private_repos([target_repo] + sorted(sources - {target_repo}))
     if private.get(target_repo) is False and any(private.get(r) for r in sources):
         warnings.append("%s is public and the issue copies titles and deploy notes from private repos" % target_repo)
-    no_release = sorted({p.split("#")[0] for row in rows for p in row["prs_other"]} - set(release))
+    no_release = sorted({p.split("#")[0] for row in rows for p in row["prs_other"]} - set(release)
+                        - {w.split(" ")[0] for w in asked})
     warnings += ["%s has PRs in scope but no release PR: they count as not in this release" % repo
                  for repo in no_release]
 
@@ -140,12 +171,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo", required=True, help="repo the release issue is created in")
     parser.add_argument("inputs", nargs="+", help="one scope issue, or the issues of the release")
+    parser.add_argument("--issue", type=int, help="the release issue already made in --repo: its table names the release PRs")
+    parser.add_argument("--release-pr", action="append", default=[], metavar="REF",
+                        help="release PR to use, in any state (URL or owner/repo#n; repeat per repo)")
     parser.add_argument("--out", help="output directory")
     args = parser.parse_args()
     cfg = config.get()
     try:
         target_repo = scope_refs.parse_repo(args.repo)
-        context = collect(cfg, target_repo, args.inputs)
+        context = collect(cfg, target_repo, args.inputs, args.issue, args.release_pr)
     except (ValueError, GhError) as exc:
         sys.exit(str(exc))
     out = args.out or os.path.join(tempfile.gettempdir(), "nxv-release-issue", target_repo.replace("/", "__"))
@@ -157,7 +191,8 @@ def main():
     print(json.dumps({
         "context": path, "out": out, "target_repo": target_repo,
         "scope": (context["scope"] or {}).get("ref"),
-        "in_release": sum(r["in_release"] for r in rows), "not_in_release": sum(not r["in_release"] for r in rows),
+        "in_release": sum(r["in_release"] for r in rows), "infra_only": sum(r["infra_only"] for r in rows),
+        "not_in_release": sum(not (r["in_release"] or r["infra_only"]) for r in rows),
         "planned": context["planned"],
         "release_prs": {repo: "%s %s (%s)" % (r["pr"], r["version"], r["state"].lower()) if r["pr"]
                         else "none yet (planned)" for repo, r in context["release"].items()},

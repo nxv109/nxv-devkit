@@ -105,6 +105,18 @@ class TargetListTest(unittest.TestCase):
         self.assertIn("(BE + FE)", self.text)
         self.assertIn("[#14](https://github.com/acme/shop-api/pull/14) Bump gem", self.text)
 
+    def test_an_issue_with_infra_prs_only_gets_a_box_and_is_not_listed_as_out(self):
+        infra = dict(row("acme/ops#5", [], in_release=False, infra=[("acme/infra#73", "OPEN")]), prs_other=[], infra_only=True)
+        context = dict(CONTEXT, rows=CONTEXT["rows"] + [infra])
+        for planned in (False, True):
+            text = tl.render(dict(context, planned=planned), "Client approval")
+            part = text.split("## Infra only (1)")[1].split("\n## ")[0]
+            self.assertIn("- [ ] [#5](https://github.com/acme/ops/issues/5) Fix acme/ops#3 login · PRs: "
+                          "infra [#73](https://github.com/acme/infra/pull/73)\n", part + "\n")
+            self.assertNotIn("(open)", part)  # a merge would change the line and lose its tick on --refresh
+            self.assertIn("## Not in this release (1)", text)
+        self.assertNotIn("Infra only", self.text)
+
     def test_no_bare_ref_and_no_box_inside_the_table(self):
         self.assertEqual(rl.bare_refs(self.text), [])
         self.assertFalse([l for l in self.text.splitlines() if l.startswith("|") and "[ ]" in l])

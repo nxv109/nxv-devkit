@@ -5,8 +5,10 @@ scope; the list is rewritten in round 2 from the release PRs' "Included PRs".
 
 GitHub renders no checkbox inside a table cell, so the table only links down: its Migration /
 data cell jumps to the row's box in "Migration / data (Dev)". Rows on both BE and FE come first.
-The Issue cell is the issue on a PR's Refs line, the Story cell its [Story] sub-issues; each says
+The Issue cell is the issue on a PR's Refs line, the Story cell its [Story] issues; each says
 "Not found" when there is none (the boxes below still name the row's scope issue or PR). The Infra column lists the row's PRs in release.issue.infra_repos, marked when not merged.
+A row whose PRs are all in those repos has its own section and one box, without the state of its
+PRs: a merge would change the line, and --refresh matches a ticked box by its text.
 """
 import render_links as rl
 
@@ -87,6 +89,12 @@ def _outside_line(row):
                             " · not readable with this gh login: " + unread if unread else "")
 
 
+def _infra_only_line(row):
+    prs = " · ".join("%s %s" % (rl.short(repo), " ".join(rl.link(p["pr"], "pr") for p in row["prs_infra"]
+                                                        if p["pr"].split("#")[0] == repo)) for repo in _infra(row))
+    return "- [ ] %s %s · PRs: %s" % (rl.link(row["key"], _kind(row)), _title(row), prs)
+
+
 def ordered(rows):
     inside = [r for r in rows if r["in_release"]]
     return sorted(inside, key=lambda r: _ORDER.get(tuple(r["sides"]), 3))
@@ -95,7 +103,8 @@ def ordered(rows):
 def render(context, approval_label):
     release, rows = context["release"], ordered(context["rows"])
     scope, planned = context["scope"], context.get("planned")
-    outside = [r for r in context["rows"] if not r["in_release"]]
+    infra = [r for r in context["rows"] if r.get("infra_only")]
+    outside = [r for r in context["rows"] if not r["in_release"] and r not in infra]
     waiting = [r for r in outside if r.get("no_pr")] if planned else []
     outside = [r for r in outside if r not in waiting]
     rule = ("Planned: no release PR is open yet, so an issue is planned when the scope names one of its PRs. "
@@ -125,6 +134,11 @@ def render(context, approval_label):
               "both sides are deployed and checked.", ""]
     lines += ["- [ ] %s %s%s" % (rl.link(r["key"], _kind(r)), _title(r), " (BE + FE)" if len(r["sides"]) > 1 else "")
               for r in rows]
+    if infra:
+        lines += ["", "## Infra only (%d)" % len(infra),
+                  "Every PR of these issues is in an infra repo, which has no release PR. Tick once the PRs are "
+                  "merged and applied on production.", ""]
+        lines += [_infra_only_line(r) for r in infra]
     if waiting:
         lines += ["", "## Planned, no PR yet (%d)" % len(waiting),
                   "In the scope, with no PR yet. Their boxes come in round 2, once a release PR includes their PRs; "

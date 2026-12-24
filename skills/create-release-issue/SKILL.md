@@ -49,29 +49,38 @@ The first two are required. Missing one: ask for it in one short question; never
 |---|---|---|
 | 1 | Repo to create the issue in | `https://github.com/owner/repo` or `owner/repo` |
 | 2 | What is in the release | One scope issue (its `- [ ]` items, with the PRs written next to each, are the release), or several issue URLs / `owner/repo#n` (the issues themselves) |
-| 3 | Optional: `--issue N` | The round-1 issue to complete (round 2); step 5 adds `--issue N --refresh` |
+| 3 | Optional: `--issue N` | The issue already made (round 2, or a later re-run); step 1 takes `--issue N`, step 5 `--issue N --refresh` |
 
 The release date is not an argument: it is asked in step 3.
 
 ## Step 1 — Collect
 
 ```bash
-python3 $S/collect-release-issue-context.py --repo <repo> <scope-or-issues...>
+python3 $S/collect-release-issue-context.py --repo <repo> [--issue N] <scope-or-issues...>
 ```
+
+With `--issue N`, always pass it here too: the release PRs in that issue's table are used in any state,
+so a re-run after they are merged still finds them.
 
 It writes `context.json` into `out` (default `<tmp>/nxv-release-issue/<owner>__<repo>/`; the
 `out` of the summary is the `<out>` of the next steps) and prints a summary: rows in and not in the release, the release PR of
-each repo (scope mentions first, else the open release PR), the sites, date candidates and
+each repo (the table of issue N first, then scope mentions, else the open release PR), the sites, date candidates and
 warnings. Rules it applies: only task-list items of the scope count, and a bare `#n` inside a `(...)`
 note of an item is not a reference (it names a PR of the item's own repo); an issue is in the release
 when one of its PRs (written with it in the scope, or cross-referencing it) is under "Included
 PRs" of a release PR. The Issue column comes from the PR: the issue on the `Refs` line of its body
-(`Refs #17`, `Refs: <url>`), else it says `Not found`; the row's boxes then name the scope issue or the
+(`Refs #17`, `Refs: <url>`; inside a sentence only `Refs owner/repo#n` or a URL), else it says `Not found`; the row's boxes then name the scope issue or the
 PR. The Story column lists that issue's sub-issues whose title starts with `[Story]` (any case), else
-`Not found`. Issues given directly instead of a scope issue are shown as given.
+the `[Story]` issues of the release issue's repo whose title names it (`app#17`), else `Not found`.
+An issue whose PRs are all in `infra_repos` is not in the release: it gets one box under "Infra only". Issues given directly instead of a scope issue are shown as given.
 
 Show the warnings; each needs the user's word before you go on:
 
+- a repo neither in `release.targets` nor in `release.issue.infra_repos`, readable or not: ask whether
+  it is an infra repo and whether to list its PRs. Yes: add it to `infra_repos` and collect again; a
+  repo this gh login cannot read needs access first, else its PRs stay out of the issue;
+- a release PR merged since the issue was made, with none in its table: ask whether it is this
+  release; yes: collect again with `--release-pr <ref>` (one per repo). Never go on as round 1;
 - a release repo not in `release.targets` (no side): it must be added to the config with its
   `side`; the renderer refuses it;
 - no release PR is open yet (`planned: true` in the summary): say this is round 1 and what round 2
@@ -81,8 +90,8 @@ Show the warnings; each needs the user's word before you go on:
 - a release PR that is merged or closed, or a repo with PRs in scope but no release PR: point to
   the right release PR, or carry on knowingly;
 - a release PR without a deploy or rollback section, task items with no reference, an issue in
-  the release with a PR still open outside it (the Target list flags it too), or with an infra PR
-  not merged;
+  the release with a PR still open outside it (the Target list flags it too), or an infra PR not
+  merged;
 - an issue of the scope whose PRs name another issue on their `Refs` line: the list shows the issue
   from `Refs`, so confirm it is the right one or have the PR body fixed;
 - rows whose Issue is `Not found`: go on, or add the `Refs` line to the PR body and collect again;
@@ -123,7 +132,7 @@ digits, spaces, `.`, `-`, `_`). Fix the plan and run it again. Then check `issue
 only in text you wrote into the plan; a PR title or deploy note is quoted as written.
 
 Then one AskUserQuestion: target repo, title, the counts (in / not in the release, release PRs,
-sites) and every order taken as "no order written"; in round 1, say the issue gets the Target
+infra only, sites) and every order taken as "no order written"; in round 1, say the issue gets the Target
 list only and round 2 adds the rest. In round 2 the options say "Update issue #N". Put the Target list artifact in the option
 `preview`. Options: `Create the issue (Recommended)`, `Change something`, `Cancel`. A change: edit
 the plan (or the rendered file for wording) and render again.

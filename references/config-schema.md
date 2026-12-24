@@ -92,7 +92,7 @@ of the wrong type is reported on stderr and replaced by its default; a target wi
 | `release.templates.release_issue` | Body of the release issue (`$date $scope $release_prs $tick $artifacts`) | `skills/create-release-issue/defaults/release-issue-body.md` |
 | `release.issue.title` | Title of the release issue; must contain `$date` (written `YYYY-MM-DD`) | `[OPERATION] Release $date` |
 | `release.issue.approval_label` | Heading of the Target list's approval boxes | `Client approval` |
-| `release.issue.infra_repos` | Infra repos (`owner/repo`, e.g. Terraform): their PRs fill the Infra column of the Target list, marked when not merged, and never decide whether an issue is in the release | `[]` |
+| `release.issue.infra_repos` | Infra repos (`owner/repo`, e.g. Terraform): their PRs fill the Infra column of the Target list, marked when not merged, and never decide whether an issue is in the release; an issue with infra PRs only gets one box under "Infra only" | `[]` |
 | `release.process_notes` | Markdown with the team's own release rules (approvers, release day, rule numbers, past versions, warning wording); the skills read it and let it win over their generic text | none |
 
 ### `e2e`

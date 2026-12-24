@@ -113,6 +113,12 @@ class IssueChecklistTest(unittest.TestCase):
         _, patch = self.write(96, [("B", "OK", "-")])
         self.assertEqual(patch.call_args[0][3], self.ARTIFACT.replace("  - NG: old note\n", ""))
 
+    def test_the_artifact_is_found_in_a_nested_get_response(self):
+        listed = [{"name": "2.1 PR checklist - shop-api - BE", "number": 2}]
+        nested = {"artifact": dict(listed[0], body=self.ARTIFACT), "versions": []}
+        with mock.patch.object(issue.api, "_call", side_effect=[listed, nested]):
+            self.assertEqual(issue.find_artifact("acme/ops", 42, "acme/shop-api", 96), (listed[0], self.ARTIFACT))
+
     def test_another_pr_or_no_matching_box_writes_nothing(self):
         for pr, rows in ((9, [("A", "OK", "-")]), (96, [("Z", "OK", "-")])):
             result, patch = self.write(pr, rows)

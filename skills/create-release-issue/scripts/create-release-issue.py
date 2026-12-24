@@ -118,7 +118,7 @@ def _refresh_plan(repo, number, existing, arts):
     for name, text in arts:
         if name not in existing:
             continue
-        old = api.get_artifact(repo, number, existing[name]["number"]).get("body") or ""
+        old = api.get_artifact(repo, number, existing[name]["number"])["body"]
         if old.strip() == text.strip():
             continue
         try:

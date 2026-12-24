@@ -64,7 +64,7 @@ def find_artifact(issue_repo, number, repo, pr):
     names_pr = re.compile(r"^Release PR: .*\b%s(?:#|/pull/)%d\b" % (re.escape(repo), pr), re.M)
     for entry in api.list_artifacts(issue_repo, number):
         if "PR checklist" in entry["name"]:
-            body = api.get_artifact(issue_repo, number, entry["number"]).get("body") or ""
+            body = api.get_artifact(issue_repo, number, entry["number"])["body"]
             if names_pr.search(body):
                 return entry, body
     return None

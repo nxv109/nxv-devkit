@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `/nxv:release-issue`: the "3. Production deploy" artifact no longer has the step "BE: create a
+  backup branch from the production branch". Each BE repo now starts at "merge and deploy".
 - `/nxv:bug-analyze` and `/nxv:cr` no longer pick the fix with the smallest impact range by default.
   Step 6 of `/nxv:bug-analyze` always lists the fix at the level where the cause sits, even when it
   changes a contract or breaks callers, and drops an option that only guards the symptom while other

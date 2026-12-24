@@ -6,7 +6,7 @@ standard steps itself; do not repeat them:
 
 | Artifact | Standard steps per repo (BE / FE) |
 |---|---|
-| 3. Production deploy | BE: backup branch, merge and deploy (deploy notes under it), check logs and DB. FE: merge and deploy (deploy notes under it). Site end: report the deploy as done |
+| 3. Production deploy | BE: merge and deploy (deploy notes under it), check logs and DB. FE: merge and deploy (deploy notes under it). Site end: report the deploy as done |
 | 4. Operation finish | tag and GitHub release, back-merge into `release.long_lived` |
 | 5. Rollback | revert PR and its checklist, deploy the revert, check production runs the previous version (rollback notes under it). Site end: report the rollback as done |
 

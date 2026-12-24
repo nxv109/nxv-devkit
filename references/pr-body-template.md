@@ -22,6 +22,7 @@ short, and use the project's `glossary` terms.
 **Docs:** <updated in this PR | stale: <doc>, updated by <who>>   (only when a contract changed)
 
 Ticket: <link>
+Refs: <parent issue link>   (GitHub ticket only; the ticket itself when it has no parent)
 ```
 
 ## Summary
@@ -72,3 +73,11 @@ claim a check that did not run.
   changed code.
 - **Docs:** a changed endpoint, response field, error code, enum or column updates its spec or
   reference doc in this PR. When it cannot, name the doc that is now stale and who updates it.
+
+## Ticket and Refs
+
+- **Ticket:** the ticket this PR solves.
+- **Refs:** the parent issue of that ticket, or the ticket itself when it has no parent. Write a full
+  URL or `<owner>/<repo>#<n>`, on its own line. `/nxv:release-issue` fills the Issue and Story
+  columns from this line and does not read `Ticket:`. A Redmine ticket or no ticket → leave the
+  line out.

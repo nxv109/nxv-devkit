@@ -92,8 +92,7 @@ class _Layout:
         r, own, mark = self.release[repo], self.repo_plan(repo), self.shared(repo, n)
         side, name = self.side(repo), rl.short(repo)
         hint = " — " + self.x(own["deploy_hint"]) if own.get("deploy_hint") else ""
-        steps = ["%s: create a backup branch from the production branch of %s%s" % (side, name, mark)] if side == "BE" else []
-        steps.append("%s: merge and deploy %s (%s)%s%s" % (side, rl.repo_link(r["pr"]), r["version"], hint, mark))
+        steps = ["%s: merge and deploy %s (%s)%s%s" % (side, rl.repo_link(r["pr"]), r["version"], hint, mark)]
         notes = rl.qualify(r["deploy"], repo) if r["deploy"] else "No deploy notes in the release PR."
         steps += ["  <details><summary>Deploy notes: %s PR %s (%s)</summary>" % (name, r["pr"].split("#")[1], r["version"]),
                   "", rl.indent(notes), "", "  </details>"]

@@ -108,9 +108,10 @@ class OperationsTest(unittest.TestCase):
     def test_deploy_follows_the_site_order_and_marks_the_shared_api(self):
         one, two = self.site(self.deploy, 1), self.site(self.deploy, 2)
         self.assertLess(one.index("FE: merge and deploy"), one.index("BE: merge and deploy"))
-        self.assertLess(two.index("BE: create a backup branch"), two.index("FE: merge and deploy"))
+        self.assertLess(two.index("BE: merge and deploy"), two.index("FE: merge and deploy"))
         self.assertNotIn("shared with", one)
-        self.assertEqual(two.count("*shared with site 1*"), 4)
+        self.assertNotIn("backup branch", self.deploy)
+        self.assertEqual(two.count("*shared with site 1*"), 3)
         self.assertIn("behind the feature flag", one)
         self.assertIn("BE: migration shop-api [#11](https://github.com/acme/shop-api/pull/11) done", one)
         self.assertIn("Report that the shop admin deploy is done", one)

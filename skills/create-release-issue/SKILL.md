@@ -65,7 +65,10 @@ each repo (scope mentions first, else the open release PR), the sites, date cand
 warnings. Rules it applies: only task-list items of the scope count, and a bare `#n` inside a `(...)`
 note of an item is not a reference (it names a PR of the item's own repo); an issue is in the release
 when one of its PRs (written with it in the scope, or cross-referencing it) is under "Included
-PRs" of a release PR; a scope PR with no issue is a row of its own.
+PRs" of a release PR. The Issue column comes from the PR: the issue on the `Refs` line of its body
+(`Refs #17`, `Refs: <url>`), else it says `Not found`; the row's boxes then name the scope issue or the
+PR. The Story column lists that issue's sub-issues whose title starts with `[Story]` (any case), else
+`Not found`. Issues given directly instead of a scope issue are shown as given.
 
 Show the warnings; each needs the user's word before you go on:
 
@@ -80,6 +83,9 @@ Show the warnings; each needs the user's word before you go on:
 - a release PR without a deploy or rollback section, task items with no reference, an issue in
   the release with a PR still open outside it (the Target list flags it too), or with an infra PR
   not merged;
+- an issue of the scope whose PRs name another issue on their `Refs` line: the list shows the issue
+  from `Refs`, so confirm it is the right one or have the PR body fixed;
+- rows whose Issue is `Not found`: go on, or add the `Refs` line to the PR body and collect again;
 - a checked `- [x]` task item: it still counts, so confirm it is in this release or remove its
   row from `context.json`;
 - the issue repo is public and the sources are private: the issue copies their titles and deploy

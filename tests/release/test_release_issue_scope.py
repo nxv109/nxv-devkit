@@ -1,9 +1,11 @@
 """create-release-issue: reading the scope and deciding what is in the release."""
 import unittest
+from unittest import mock
 
 from helpers import multi_repo_settings, use_scripts
 
 use_scripts("create-release-issue")
+import release_issue_github as gh  # noqa: E402
 import release_scope as rs  # noqa: E402
 import scope_refs  # noqa: E402
 
@@ -185,6 +187,62 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(rows["acme/shop-api#14"]["prs_other"], ["acme/shop-api#14"])
         self.assertEqual(rows["acme/ops#3"]["prs_in_release"] + rows["acme/ops#3"]["prs_other"], [])
         self.assertEqual(rows["acme/ops#3"]["sides"], [])
+
+
+class IssueFromPrBodyTest(unittest.TestCase):
+    """PR body `Refs` -> issue -> its [Story] sub-issues."""
+
+    def rows(self, refs, bodies):
+        fetched = {"acme/ops#%d" % n: issue() for n in (1, 2, 3)}
+        fetched.update({p: pr("feat", body=b) for p, b in bodies.items()})
+        items = [{"section": None, "refs": refs}]
+        rows = rs.build_rows(items, fetched, set(), rs.body_refs(CFG, items, fetched, set()))
+        return {r["key"]: r["related"] for r in rows}, rs.replaced_warnings(items, fetched, rows)
+
+    def test_only_refs_lines_count(self):
+        for body, want in (("Fix #5\n\nRefs #6", ["acme/api#6"]),
+                           ("**Refs**: https://github.com/acme/ops/issues/7, acme/ops#8", ["acme/ops#7", "acme/ops#8"]),
+                           ("## Refs\n\n- #6\n- #7\n\n## Test\n- #9", ["acme/api#6", "acme/api#7"]),
+                           ("Refs:\nnone\n#9", []), ("Refsheet #4, see refs #5", [])):
+            self.assertEqual(scope_refs.refs_line_refs(body, "acme/api"), want, body)
+
+    def test_refs_in_an_html_comment_do_not_count(self):
+        self.assertEqual(gh.refs_lines("acme/api#1", pr(body="<!--\nRefs #6\n-->\nRefs #7")), ["acme/api#7"])
+
+    def test_pr_without_scope_issue_goes_to_the_issue_of_its_body(self):
+        rows, warnings = self.rows(["acme/api#11", "acme/web#21"], {"acme/api#11": "Refs acme/ops#1", "acme/web#21": ""})
+        self.assertEqual((rows["acme/ops#1"], warnings), (["acme/api#11", "acme/web#21"], []))
+
+    def test_refs_win_over_the_scope_issue_which_is_warned(self):
+        rows, warnings = self.rows(["acme/ops#2", "acme/api#11"], {"acme/api#11": "Refs acme/ops#1"})
+        self.assertEqual(rows, {"acme/ops#1": ["acme/api#11"]})
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("acme/ops#2", warnings[0])
+
+    def test_pr_without_refs_keeps_the_scope_issue(self):
+        rows, warnings = self.rows(["acme/ops#2", "acme/api#11", "acme/web#21"],
+                                   {"acme/api#11": "Refs acme/ops#1", "acme/web#21": ""})
+        self.assertEqual(rows, {"acme/ops#2": ["acme/web#21"], "acme/ops#1": ["acme/api#11"]})
+        self.assertEqual(warnings, [])
+
+    def test_stories_are_the_sub_issues_with_the_prefix(self):
+        sub = lambda n, title: {"number": n, "title": title, "repository": {"nameWithOwner": "acme/plan"}}
+        data = {"r0": {"issue": {"subIssues": {"nodes": [sub(8, "[STORY] Log in"), sub(7, "[story] Out"), sub(9, "[Task] x [Story]")]}}},
+                "r1": None}
+        with mock.patch.object(gh, "graphql", return_value=data):
+            found = gh.stories_of(["acme/ops#1", "acme/ops#2"])
+        self.assertEqual(found, {"acme/ops#1": [{"ref": "acme/plan#8", "title": "[STORY] Log in"},
+                                                {"ref": "acme/plan#7", "title": "[story] Out"}], "acme/ops#2": []})
+
+    def test_issue_is_found_only_when_a_pr_names_it_or_the_user_gave_it(self):
+        fetched = {"acme/api#11": pr(body="Refs acme/ops#1"), "acme/api#12": pr(body="see acme/ops#2")}
+        rows = [{"key": k, "kind": kind, "related": rel, "in_release": True} for k, kind, rel in (
+            ("acme/ops#1", "issue", ["acme/api#11"]), ("acme/ops#2", "issue", ["acme/api#12"]), ("acme/api#12", "pr", []))]
+        rs.mark_issue_found(rows, fetched, given=False)
+        self.assertEqual([r["issue_found"] for r in rows], [True, False, False])
+        self.assertIn("2 rows", rs.no_refs_warnings(rows)[0])
+        rs.mark_issue_found(rows, fetched, given=True)
+        self.assertEqual([r["issue_found"] for r in rows], [True, True, False])
 
 
 class PlannedTest(unittest.TestCase):

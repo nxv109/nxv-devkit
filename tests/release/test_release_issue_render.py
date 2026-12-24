@@ -25,6 +25,7 @@ def row(key, sides, in_release=True, migrations=None, kind="issue", title="Fix #
     return {"key": key, "kind": kind, "title": title, "url": "u", "in_release": in_release, "sides": sides,
             "prs_in_release": inside, "prs_other": [] if in_release else ["acme/shop-api#19"],
             "migrations": migrations or {}, "files_truncated": [], "related": inside, "sections": [], "no_pr": False,
+            "issue_found": kind == "issue", "stories": [],
             "prs_infra": [{"pr": p, "state": s} for p, s in infra]}
 
 
@@ -59,19 +60,37 @@ class TargetListTest(unittest.TestCase):
 
     def test_rows_on_both_sides_come_first_and_rows_outside_are_listed_apart(self):
         table = [l for l in self.text.splitlines() if re.match(r"\| \d+ \|", l)]
-        self.assertEqual([re.search(r"\[#(\d+)\]", l).group(1) for l in table], ["2", "1", "14", "3"])
+        self.assertEqual([re.search(r"mig-[a-z-]+-(\d+)\)", l).group(1) for l in table], ["2", "1", "14", "3"])
         self.assertIn("## Not in this release (1)", self.text)
         self.assertIn("[#4](https://github.com/acme/ops/issues/4) Fix acme/ops#3 login · PRs: shop-api", self.text)
 
     def test_infra_column_after_fe_lists_the_infra_prs_and_marks_the_unmerged(self):
         table = [l for l in self.text.splitlines() if l.startswith("|")]
-        self.assertEqual(table[0], "| # | Issue | Side | BE | FE | Infra | Migration / data |")
+        self.assertEqual(table[0], "| # | Issue | Story | Side | BE | FE | Infra | Migration / data |")
         cells = {re.search(r"\[#(\d+)\]", l).group(1): [c.strip() for c in l.split(" | ")] for l in table[2:]}
-        self.assertEqual(cells["2"][5], "infra [#70](https://github.com/acme/infra/pull/70) "
+        self.assertEqual(cells["2"][6], "infra [#70](https://github.com/acme/infra/pull/70) "
                                         "[#71](https://github.com/acme/infra/pull/71) (open)")
-        self.assertEqual(cells["1"][5], "—")
+        self.assertEqual(cells["1"][6], "—")
         self.assertIn("· PRs: shop-api [#19](https://github.com/acme/shop-api/pull/19) · "
                       "infra [#72](https://github.com/acme/infra/pull/72)", self.text)
+
+    def test_story_column_after_issue_lists_the_stories_or_not_found(self):
+        stories = [{"ref": "acme/plan#8", "title": "[Story] Log in | #9"}, {"ref": "acme/plan#10", "title": "[Story] Out"}]
+        context = dict(CONTEXT, rows=[dict(CONTEXT["rows"][0], stories=stories), CONTEXT["rows"][2]])
+        text = tl.render(context, "Client approval")
+        table = [l for l in text.splitlines() if re.match(r"\| \d+ \|", l)]
+        self.assertIn("login | [#8](https://github.com/acme/plan/issues/8) [Story] Log in \\| acme/plan#9<br>"
+                      "[#10](https://github.com/acme/plan/issues/10) [Story] Out | BE |", table[0])
+        self.assertIn("login | Not found | FE |", table[1])
+        self.assertEqual(rl.bare_refs(text), [])
+
+    def test_issue_and_story_say_not_found_when_no_pr_names_the_issue(self):
+        stories = [{"ref": "acme/plan#8", "title": "[Story] Log in"}]
+        context = dict(CONTEXT, rows=[dict(CONTEXT["rows"][0], issue_found=False, stories=stories), CONTEXT["rows"][4]])
+        text = tl.render(context, "Client approval")
+        for n in (1, 2):
+            self.assertIn("| %d | Not found | Not found | BE |" % n, text)
+        self.assertIn("**1.** [#1](https://github.com/acme/ops/issues/1)", text)
 
     def test_every_check_cell_jumps_to_a_box_of_the_same_row(self):
         links = re.findall(r"\[%s\]\(#user-content-([\w-]+)\)" % re.escape(tl.CHECK), self.text)

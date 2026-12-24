@@ -1,14 +1,20 @@
 """create-release-issue: reading the scope and deciding what is in the release."""
+import importlib.util
+import os
 import unittest
 from unittest import mock
 
-from helpers import multi_repo_settings, use_scripts
+from helpers import multi_repo_settings, script_dir, use_scripts
 
 use_scripts("create-release-issue")
 import release_issue_github as gh  # noqa: E402
 import release_scope as rs  # noqa: E402
 import scope_refs  # noqa: E402
 
+spec = importlib.util.spec_from_file_location(
+    "collect_release_issue", os.path.join(script_dir("create-release-issue"), "collect-release-issue-context.py"))
+collector = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(collector)
 CFG = multi_repo_settings()
 SCOPE = """Release day: 2026-12-10.
 
@@ -206,6 +212,23 @@ class IssueFromPrBodyTest(unittest.TestCase):
                            ("Refs:\nnone\n#9", []), ("Refsheet #4, see refs #5", [])):
             self.assertEqual(scope_refs.refs_line_refs(body, "acme/api"), want, body)
 
+    def test_refs_inside_a_sentence_take_only_what_follows_the_word(self):
+        url = "https://github.com/acme/ops/issues/7"
+        for body, want in (
+                ("Adds X after #60. Refs acme/ops#6 (follow-up of acme/web#61, #62).", ["acme/ops#6"]),
+                ("Adds X, refs: %s and acme/ops#8; see acme/web#9" % url, ["acme/ops#7", "acme/ops#8"]),
+                ("Adds X. **Refs** [#7](%s), then acme/web#9" % url, ["acme/ops#7"]),
+                ("A. Refs acme/ops#6. B. Refs acme/ops#7.", ["acme/ops#6", "acme/ops#7"]),
+                ("対応。Refs acme/ops#6、acme/ops#8(#62の続き)", ["acme/ops#6", "acme/ops#8"]),
+                ("Cleans the refs of acme/web#9", [])):
+            self.assertEqual(scope_refs.refs_line_refs(body, "acme/api"), want, body)
+
+    def test_a_note_on_a_refs_line_is_not_a_ref(self):
+        for body, want in (("Refs acme/ops#6 (see #60, acme/web#61)", ["acme/ops#6"]),
+                           ("Refs [#7](https://github.com/acme/ops/issues/7) (see #60)", ["acme/ops#7"]),
+                           ("Refs (#6)", ["acme/api#6"])):
+            self.assertEqual(scope_refs.refs_line_refs(body, "acme/api"), want, body)
+
     def test_refs_in_an_html_comment_do_not_count(self):
         self.assertEqual(gh.refs_lines("acme/api#1", pr(body="<!--\nRefs #6\n-->\nRefs #7")), ["acme/api#7"])
 
@@ -233,6 +256,17 @@ class IssueFromPrBodyTest(unittest.TestCase):
             found = gh.stories_of(["acme/ops#1", "acme/ops#2"])
         self.assertEqual(found, {"acme/ops#1": [{"ref": "acme/plan#8", "title": "[STORY] Log in"},
                                                 {"ref": "acme/plan#7", "title": "[story] Out"}], "acme/ops#2": []})
+
+    def test_stories_by_title_name_the_issue_in_the_repo_searched(self):
+        found = [{"number": n, "title": t} for n, t in (
+            (8, "[Story] Log in (api#1)"), (9, "[STORY] Log out (acme/api#1, api#2)"), (10, "[Task] Table (api#1)"),
+            (11, "[Story] Other (api#12)"), (12, "[Story] Other owner (foo/api#1)"), (13, "[Story] my-api#1"))]
+        with mock.patch.object(gh, "gh_json", return_value=found) as call:
+            stories, cut = gh.stories_by_title("acme/plan", ["acme/api#1", "acme/api#2", "acme/api#3"])
+        self.assertEqual({k: [s["ref"] for s in v] for k, v in stories.items()}, {
+            "acme/api#1": ["acme/plan#8", "acme/plan#9"], "acme/api#2": ["acme/plan#9"], "acme/api#3": []})
+        self.assertFalse(cut)
+        call.assert_called_once()
 
     def test_issue_is_found_only_when_a_pr_names_it_or_the_user_gave_it(self):
         fetched = {"acme/api#11": pr(body="Refs acme/ops#1"), "acme/api#12": pr(body="see acme/ops#2")}
@@ -303,6 +337,91 @@ class NoPrTest(unittest.TestCase):
     def test_no_warning_when_every_row_has_a_pr(self):
         rows = [r for r in self.rows().values() if not r["no_pr"]]
         self.assertEqual(rs.no_pr_warnings(rows, planned=True), [])
+
+
+class ReleasePrsOfTheIssueTest(unittest.TestCase):
+    """A re-run with --issue: the release PRs may be merged by now."""
+
+    BODY = ("| Release date | 2026-12-10 |\n\n| Repo | Side | Release PR | Version |\n|---|---|---|---|\n"
+            "| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |\n| acme/shop-web | FE | pending | pending |\n"
+            "- see acme/shop-web#9\n")
+
+    def test_the_table_of_the_issue_body_names_the_release_prs(self):
+        self.assertEqual(scope_refs.release_table_refs(self.BODY), ["acme/shop-api#50"])
+        self.assertEqual(scope_refs.release_table_refs("edited by hand, acme/shop-api#50"), [])
+
+    def test_earlier_groups_win(self):
+        fetched = {"acme/shop-api#50": pr("release_v1.0.0", "master"), "acme/shop-api#51": dict(pr("release_v1.1.0", "master"), state="OPEN"),
+                   "acme/shop-web#61": dict(pr("release_v2.0.1", "master"), state="OPEN")}
+        chosen, _ = rs.pick_release_prs(CFG, fetched, [], ["acme/shop-api#50"], [],
+                                        ["acme/shop-api#51", "acme/shop-web#61"])
+        self.assertEqual(chosen, {"acme/shop-api": "acme/shop-api#50", "acme/shop-web": "acme/shop-web#61"})
+
+    def test_merged_release_prs_are_those_merged_since_the_issue_was_created(self):
+        found = [{"number": 50, "headRefName": "release_v1.0.0", "mergedAt": "2026-12-10T01:00:00Z"},
+                 {"number": 49, "headRefName": "release_v0.9.0", "mergedAt": "2026-12-01T01:00:00Z"},
+                 {"number": 48, "headRefName": "fix", "mergedAt": "2026-12-10T01:00:00Z"}]
+        with mock.patch.object(gh, "gh_json", return_value=found):
+            self.assertEqual(gh.merged_release_prs(CFG, "acme/shop-api", "2026-12-05T00:00:00Z"), ["acme/shop-api#50"])
+
+
+class CollectRerunTest(unittest.TestCase):
+    """collect() from a scope issue and --issue only, with the GitHub reads faked."""
+
+    def collect(self, body, merged=(), infra=(), scope="- [ ] acme/ops#1 acme/shop-api#11\n- [ ] acme/ops#2 acme/tf#7\n",
+                unread=(), closed=(), **kwargs):
+        data = {"acme/ops#42": issue("Scope"), "acme/ops#1": issue(), "acme/ops#2": issue(),
+                "acme/shop-api#11": pr("feat-11", body="Refs acme/ops#1"),
+                "acme/tf#7": pr("tf-7", "main", body="Refs acme/ops#2"),
+                "acme/shop-api#50": pr("release_v8.17.4", "master", body="## Included PRs\n- #11\n## Deploy\nx\n## Rollback\nx")}
+        for ref in unread:
+            data[ref] = None
+        for ref in closed:
+            data[ref] = dict(data[ref], state="CLOSED")
+        bodies = {"acme/ops#42": {"body": scope}, "acme/ops#90": {"body": body, "created_at": "2026-12-05T00:00:00Z"}}
+        cfg = dict(CFG, issue=dict(CFG["issue"], infra_repos=list(infra)))
+        with mock.patch.multiple(gh, fetch_refs=lambda refs: {r: data.get(r) for r in refs},
+                                 open_release_prs=lambda cfg, repo: [], stories_of=lambda refs: {},
+                                 merged_release_prs=lambda cfg, repo, since: [r for r in merged if r.startswith(repo + "#")],
+                                 stories_by_title=lambda repo, refs: ({}, False),
+                                 cross_referencing_prs=lambda refs: ({}, []), private_repos=lambda repos: {}), \
+                mock.patch.object(collector, "issue_json", lambda ref: bodies[ref]):
+            return collector.collect(cfg, "acme/ops", ["acme/ops#42"], **kwargs)
+
+    def test_merged_release_prs_come_from_the_issue_table(self):
+        found = self.collect("| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |\n", issue=90)
+        self.assertFalse(found["planned"])
+        self.assertEqual(found["release"]["acme/shop-api"]["pr"], "acme/shop-api#50")
+
+    def test_a_table_pr_closed_unmerged_is_not_used(self):
+        found = self.collect("| acme/shop-api | BE | acme/shop-api#50 | v8.17.4 |\n", closed=["acme/shop-api#50"], issue=90)
+        self.assertEqual(found["planned"], True)
+
+    def test_a_pending_table_names_the_merged_release_pr_and_leaves_the_choice_to_the_user(self):
+        pending = "| acme/shop-api | BE | pending | pending |\n"
+        found = self.collect(pending, merged=["acme/shop-api#50"], issue=90)
+        hint = [w for w in found["warnings"] if "--release-pr acme/shop-api#50" in w]
+        self.assertEqual((len(hint), found["planned"]), (1, True))
+        self.assertFalse([w for w in found["warnings"] if "round 1 creates" in w])
+        found = self.collect(pending, merged=["acme/shop-api#50"], issue=90, release_prs=["acme/shop-api#50"])
+        self.assertEqual((found["planned"], found["release"]["acme/shop-api"]["state"]), (False, "MERGED"))
+
+    def test_a_release_pr_given_by_hand_must_be_one(self):
+        with self.assertRaises(ValueError):
+            self.collect("", release_prs=["acme/shop-api#11"])
+
+    def test_a_repo_that_is_neither_target_nor_infra_is_asked_about(self):
+        for unread in ((), ("acme/tf#7",)):
+            found = self.collect("", unread=unread)
+            self.assertEqual(len([w for w in found["warnings"] if w.startswith("acme/tf ") and "infra_repos" in w]), 1, unread)
+        found = self.collect("", infra=["acme/tf"])
+        self.assertFalse([w for w in found["warnings"] if "infra_repos" in w])
+
+    def test_an_issue_with_infra_prs_only_is_flagged_and_stays_out_of_the_release(self):
+        found = self.collect("", infra=["acme/tf"], release_prs=["acme/shop-api#50"])
+        rows = {r["key"]: r for r in found["rows"]}
+        self.assertEqual((rows["acme/ops#2"]["infra_only"], rows["acme/ops#2"]["in_release"]), (True, False))
+        self.assertFalse(rows["acme/ops#1"]["infra_only"])
 
 
 class SitesTest(unittest.TestCase):

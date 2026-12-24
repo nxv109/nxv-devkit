@@ -12,7 +12,12 @@ _REPO_URL = re.compile(r"^(?:https://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.
 _LABEL = re.compile(r"\[#\d+\](?=\()")
 _TASK = re.compile(r"^[-*] \[([ xX])\] (.*)$")
 _REFS = re.compile(r"^\s*(?:[-*]\s+|#{1,6}\s+)?\**refs?\b\**(.*)$", re.I | re.A)
+_LINK = r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(?:issues|pull)/\d+"
+_FULL = r"(?:\[[^\]]*\]\(%s\)|%s|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#\d+)" % (_LINK, _LINK)
+_INLINE_REFS = re.compile(r"\brefs\b[\s:*]*(%s(?:\s*(?:[,\u3001&]|\band\b)\s*%s)*)" % (_FULL, _FULL), re.I | re.A)
 _NOTE = re.compile(r"\([^()]*\)")
+_REFS_NOTE = re.compile(r"(?<!\])\([^()]*\)")
+_TABLE_ROW = re.compile(r"^\|\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\s*\|[^|]*\|([^|]*)\|", re.A | re.M)
 _DATES = re.compile(r"(?<!\d)(20\d\d)[-/.]?(0[1-9]|1[0-2])[-/.]?(0[1-9]|[12]\d|3[01])(?!\d)", re.A)
 
 
@@ -41,20 +46,31 @@ def scope_mentions(body, repo):
 
 
 def refs_line_refs(body, repo):
-    """References on the `Refs` lines of a PR body ("Refs #17", "Refs: <url>"), or right under a
-    `Refs` line or heading that names none itself. Other references in the body do not count."""
+    """References on the `Refs` lines of a PR body ("Refs #17", "Refs: <url>") without those in a (...)
+    note, or right under a `Refs` line or heading that names none itself. Inside a sentence, only the
+    owner/repo#n and URLs right after the word `Refs`. Other references in the body do not count."""
     found, under = [], False
     for line in body.splitlines():
         start = _REFS.match(line)
-        refs = refs_in(start.group(1) if start else line, repo)
+        text = start.group(1) if start else line
+        refs = (refs_in(_REFS_NOTE.sub(" ", text), repo) if start else []) or refs_in(text, repo)
+        inline = [] if start else [r for m in _INLINE_REFS.finditer(line) for r in refs_in(m.group(1), repo)]
         if start:
             found += refs
             under = not refs and not start.group(1).strip(" :*")
+        elif inline:
+            found += inline
         elif under and refs:
             found += refs
         elif line.strip():
             under = False
     return list(dict.fromkeys(found))
+
+
+def release_table_refs(body):
+    """Release PRs in the "Repo | Side | Release PR | Version" table of a release issue's body."""
+    return [ref for m in _TABLE_ROW.finditer(body) for ref in refs_in(m.group(2), m.group(1))
+            if ref.split("#")[0] == m.group(1)]
 
 
 def parse_repo(text):

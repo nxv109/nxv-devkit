@@ -21,6 +21,7 @@ _XREF = ("timelineItems(itemTypes: [CROSS_REFERENCED_EVENT], first: 100) { pageI
 
 _SUB = "subIssues(first: 100) { nodes { number title repository { nameWithOwner } } }"
 _STORY = "[story]"
+SEARCH_LIMIT = 1000  # GitHub search returns no more
 
 
 def graphql(query):
@@ -95,6 +96,21 @@ def stories_of(issues):
     return found
 
 
+def stories_by_title(repo, issues):
+    """({issue ref: [{"ref", "title"}]}, True when the search was cut): the [Story] issues of repo whose
+    title names the issue as name#n or owner/name#n. One search for all the issues."""
+    found = gh_json(["search", "issues", "Story", "--repo", repo, "--match", "title", "--sort", "created",
+                     "--limit", str(SEARCH_LIMIT), "--json", "number,title"]) or []
+    stories = [s for s in found if s["title"].strip().lower().startswith(_STORY)]
+    by_issue = {}
+    for ref in issues:
+        owner, name = ref.split("/")
+        names = re.compile(r"(?<![\w./-])(?:%s/)?%s\b" % (re.escape(owner), re.escape(name)), re.I | re.A)
+        by_issue[ref] = [{"ref": "%s#%d" % (repo, s["number"]), "title": s["title"]}
+                         for s in stories if names.search(s["title"])]
+    return by_issue, len(found) >= SEARCH_LIMIT
+
+
 def private_repos(repos):
     """{repo: True when private} (None when it cannot be read)."""
     repos = list(dict.fromkeys(repos))
@@ -109,6 +125,14 @@ def open_release_prs(cfg, repo):
     prs = gh_json(["pr", "list", "-R", repo, "--base", cfg["production_branch"], "--state", "open",
                    "--json", "number,headRefName"]) or []
     return ["%s#%d" % (repo, p["number"]) for p in prs if branches.release_branch_version(cfg, p["headRefName"])]
+
+
+def merged_release_prs(cfg, repo, since):
+    """Release branch -> production PRs of repo merged at or after since (ISO time), as refs."""
+    prs = gh_json(["pr", "list", "-R", repo, "--base", cfg["production_branch"], "--state", "merged",
+                   "--json", "number,headRefName,mergedAt"]) or []
+    return ["%s#%d" % (repo, p["number"]) for p in prs
+            if p["mergedAt"] >= since and branches.release_branch_version(cfg, p["headRefName"])]
 
 
 def is_release_pr(cfg, pr):

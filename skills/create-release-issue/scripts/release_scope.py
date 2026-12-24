@@ -17,11 +17,11 @@ from release.semver import fmt
 MIGRATION = re.compile(r"(?:^|/)(?:db/migrate|migrations?)/|\.sql$|(?:^|/)lib/tasks/.+\.rake$")
 
 
-def pick_release_prs(cfg, fetched, mentioned, open_prs):
-    """{repo: release PR ref}: per repo, the release PRs the scope mentions, else the open ones;
+def pick_release_prs(cfg, fetched, *groups):
+    """{repo: release PR ref}: per repo, the release PRs of the first group that has one;
     the highest version wins and the others are warned."""
     by_repo, warnings = {}, []
-    for group in (mentioned, open_prs):
+    for group in groups:
         found = {}
         for ref in dict.fromkeys(group):
             if gh.is_release_pr(cfg, fetched.get(ref)):
@@ -127,8 +127,8 @@ def build_rows(items, fetched, skip, pr_refs=None):
 
 
 def classify(cfg, rows, release, fetched):
-    """Sets prs_in_release / prs_other / prs_infra / no_pr / in_release / migrations / sides on every row.
-    PRs of release.issue.infra_repos go to prs_infra only: no release PR lists them."""
+    """Sets prs_in_release / prs_other / prs_infra / infra_only / no_pr / in_release / migrations / sides on
+    every row. PRs of release.issue.infra_repos go to prs_infra only: no release PR lists them."""
     included = {p for r in release.values() for p in r["included"]}
     infra = set(cfg["issue"]["infra_repos"])
     for row in rows:
@@ -140,6 +140,7 @@ def classify(cfg, rows, release, fetched):
         row["prs_other"] = [p for p in prs if p not in included]
         row["prs_open_outside"] = [p for p in row["prs_other"] if fetched[p]["state"] == "OPEN"]
         row["in_release"] = bool(row["prs_in_release"])
+        row["infra_only"] = not (prs or row.get("unread")) and any(p["state"] != "CLOSED" for p in row["prs_infra"])
         row["no_pr"] = not (prs or row["prs_infra"] or row.get("unread"))
         row["migrations"] = {p: [f for f in fetched[p]["files"] if MIGRATION.search(f)]
                              for p in row["prs_in_release"]}
@@ -148,6 +149,21 @@ def classify(cfg, rows, release, fetched):
         sides = {(release.get(p.split("#")[0]) or {}).get("side") for p in row["prs_in_release"]}
         row["sides"] = sorted(s or "?" for s in sides) if row["in_release"] else []
     return rows
+
+
+def undeclared_warnings(cfg, refs, fetched, own):
+    """One warning per repo with PRs in the scope that is neither a target nor an infra repo, or whose
+    refs the gh login cannot read; own are the repos of the scope and of the release issue."""
+    known = set(cfg["issue"]["infra_repos"]) | {t["repo"] for t in cfg["targets"].values()}
+    by_repo = {}
+    for ref in dict.fromkeys(refs):
+        repo, item = ref.split("#")[0], fetched.get(ref)
+        if repo not in known and (item["kind"] == "pr" and not gh.is_container(cfg, item) if item else repo not in own):
+            by_repo.setdefault(repo, []).append(ref)
+    return ["%s is neither in release.targets nor in release.issue.infra_repos (%s%s): ask whether it is an infra "
+            "repo and whether to list its PRs" % (
+                repo, ", ".join(found), "" if any(fetched.get(r) for r in found) else ", not readable")
+            for repo, found in by_repo.items()]
 
 
 def no_pr_warnings(rows, planned):

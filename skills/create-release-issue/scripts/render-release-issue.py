@@ -63,9 +63,11 @@ def body(context, cfg, date, names):
     scope, rows = context["scope"], context["rows"]
     inside = sum(r["in_release"] for r in rows)
     waiting = sum(bool(r.get("no_pr")) for r in rows) if context.get("planned") else 0
+    infra = sum(bool(r.get("infra_only")) for r in rows)
     counts = ("%d planned for this release, %d with no PR yet" % (inside, waiting) if context.get("planned")
               else "%d in this release" % inside)
-    scope_line = "%s · %s, %d not." % (scope["ref"] if scope else "Issues given", counts, len(rows) - inside - waiting)
+    counts += ", %d infra only" % infra if infra else ""
+    scope_line = "%s · %s, %d not." % (scope["ref"] if scope else "Issues given", counts, len(rows) - inside - waiting - infra)
     with open(cfg["templates"]["release_issue"], encoding="utf-8") as handle:
         template = Template(handle.read())
     return template.substitute(date=date, scope=scope_line, release_prs="\n".join(release_rows(context)),

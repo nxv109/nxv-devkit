@@ -52,7 +52,14 @@ def list_artifacts(repo, number):
 
 
 def get_artifact(repo, number, artifact):
-    return _call("GET", "repos/%s/issues/%d/artifacts/%d" % (repo, number, artifact))
+    """The artifact, from either documented response: flat, or {"artifact": {...}, "versions": [...]}.
+    GhError without a body: read as empty, it would be rewritten and its ticks lost."""
+    path = "repos/%s/issues/%d/artifacts/%d" % (repo, number, artifact)
+    found = _call("GET", path) or {}
+    found = found.get("artifact") or found
+    if not isinstance(found.get("body"), str):
+        raise GhError("gh api GET %s\nno artifact body in the response" % path)
+    return found
 
 
 def update_artifact(repo, number, artifact, body):

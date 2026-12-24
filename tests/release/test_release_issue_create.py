@@ -40,7 +40,8 @@ class FakeGh:
             out = [{"name": name, "number": i, "html_url": "a/%d" % i} for i, name in enumerate(self.existing, 1)]
         elif method == "GET" and "/artifacts/" in path:
             n = int(path.rsplit("/", 1)[1])
-            out = {"number": n, "name": self.existing[n - 1], "body": self.art_bodies.get(n, "")}
+            found = {"number": n, "name": self.existing[n - 1], "body": self.art_bodies.get(n, "")}
+            out = {"artifact": found, "has_next_page": False, "total_count": 1, "versions": [{"version": 1}]}
         elif "issues?state=open" in path:
             out = [{"number": 7 + i, "title": t} for i, t in enumerate(self.open_titles)]
         elif method == "GET":
@@ -175,6 +176,22 @@ class CreateTest(unittest.TestCase):
         old = "- [x] **A** ok\n- [ ] **B** ok\n  - NG: broken at x.rb:1\n"
         self.assertEqual(create.carry_ticks(old, "- [ ] **A** ok\n- [ ] **B** ok\n- [ ] **C** new\n"),
                          old + "- [ ] **C** new\n")
+
+    def test_get_artifact_reads_the_nested_and_the_flat_response(self):
+        flat = {"number": 1, "name": "A", "body": "text"}
+        for response in (flat, {"artifact": flat, "versions": []}):
+            with mock.patch.object(api, "_call", return_value=response):
+                self.assertEqual(api.get_artifact("acme/ops", 42, 1), flat)
+
+    def test_an_artifact_without_a_body_stops_the_refresh_before_any_write(self):
+        for response in ({"artifact": {"number": 1, "name": "1. Target list"}}, {"number": 1}, None):
+            gh = FakeGh(existing=["1. Target list"])
+            real = api._call
+            call = lambda method, path, payload=None: response if path.endswith("/artifacts/1") else real(method, path, payload)
+            with mock.patch.object(api, "run_gh", gh), mock.patch.object(api, "_call", call):
+                with self.assertRaises(create.GhError):
+                    create.run(MANIFEST, BODY, ARTS, number=42, refresh=True)
+            self.assertEqual(gh.writes(), [])
 
     def test_refresh_dry_run_says_what_it_would_rewrite(self):
         gh = FakeGh(existing=["1. Target list"], art_bodies={1: "- [ ] planned"})

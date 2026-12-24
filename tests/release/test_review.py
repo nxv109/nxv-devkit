@@ -2,6 +2,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from helpers import PLUGIN_ROOT, script_dir, use_scripts
 
@@ -20,6 +21,7 @@ def load_script(name):
 
 render = load_script("render-checklist")
 update = load_script("update-pr-checklist")
+issue = load_script("update-issue-checklist")
 DEFAULTS = os.path.join(PLUGIN_ROOT, "skills", "review-release-pr", "defaults")
 # The item lists the scripts used before the checklists became files; a heading edit must not drift.
 FE_ITEMS = ["Merge Commit Review", "Environment & Config", "Sensitive Data", "API & Integration",
@@ -83,6 +85,39 @@ class MergeBodyTest(unittest.TestCase):
     def test_appends_when_missing_or_empty(self):
         self.assertEqual(update.merge_body("intro\n", self.SECTION), ("intro\n\n" + self.SECTION, "appended"))
         self.assertEqual(update.merge_body("", self.SECTION), (self.SECTION, "appended"))
+
+
+class IssueChecklistTest(unittest.TestCase):
+    CTX = {"side": "be", "compared": "master...release_v1.0.0", "head_sha": "abcdef1234"}
+    ARTIFACT = ("Release PR: acme/shop-api#96 (v1.0.0) · Tick = OK\n\n### Pre-release checklist (BE)\n"
+                "- [ ] **A** — OK when: fine\n- [x] **B** — OK when: fine\n  - NG: old note\n"
+                "- [ ] **Extra** — OK when: fine\n\n### Release checks\n- [ ] **A** — OK when: other\n")
+
+    def write(self, pr, rows, body=ARTIFACT):
+        artifacts = [{"name": "1. Target list", "number": 1},
+                     {"name": "2.1 PR checklist - shop-api - BE", "number": 2, "html_url": "a/2"}]
+        with mock.patch.object(issue.api, "list_artifacts", return_value=artifacts), \
+                mock.patch.object(issue.api, "get_artifact", return_value={"body": body}), \
+                mock.patch.object(issue.api, "update_artifact") as patch:
+            result = issue.run("acme/ops", 42, "acme/shop-api", pr, render.render(self.CTX, rows))
+        return result, patch
+
+    def test_ok_is_ticked_and_ng_is_unticked_with_its_note(self):
+        result, patch = self.write(96, [("A", "OK", "-"), ("B", "NG", "a|b at x.rb:1"), ("Z", "OK", "-")])
+        expected = self.ARTIFACT.replace("- [ ] **A** — OK when: fine", "- [x] **A** — OK when: fine")
+        expected = expected.replace("- [x] **B**", "- [ ] **B**").replace("old note", "a|b at x.rb:1")
+        patch.assert_called_once_with("acme/ops", 42, 2, expected)
+        self.assertEqual((result["ticked"], result["ng"], result["not_in_artifact"]), (["A"], ["B"], ["Z"]))
+
+    def test_a_fixed_item_loses_its_note(self):
+        _, patch = self.write(96, [("B", "OK", "-")])
+        self.assertEqual(patch.call_args[0][3], self.ARTIFACT.replace("  - NG: old note\n", ""))
+
+    def test_another_pr_or_no_matching_box_writes_nothing(self):
+        for pr, rows in ((9, [("A", "OK", "-")]), (96, [("Z", "OK", "-")])):
+            result, patch = self.write(pr, rows)
+            self.assertIn("error", result)
+            patch.assert_not_called()
 
 
 class HintsByStackTest(unittest.TestCase):

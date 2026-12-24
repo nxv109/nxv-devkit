@@ -171,6 +171,11 @@ class CreateTest(unittest.TestCase):
         self.assertEqual(patch, "- [x] **1.** acme/ops#1 — none\n- [ ] **2.** acme/ops#5 — none\n")
         self.assertEqual(result["refreshed"], ["1. Target list"])
 
+    def test_carry_ticks_keeps_the_review_notes_under_their_box(self):
+        old = "- [x] **A** ok\n- [ ] **B** ok\n  - NG: broken at x.rb:1\n"
+        self.assertEqual(create.carry_ticks(old, "- [ ] **A** ok\n- [ ] **B** ok\n- [ ] **C** new\n"),
+                         old + "- [ ] **C** new\n")
+
     def test_refresh_dry_run_says_what_it_would_rewrite(self):
         gh = FakeGh(existing=["1. Target list"], art_bodies={1: "- [ ] planned"})
         with mock.patch.object(api, "run_gh", gh):

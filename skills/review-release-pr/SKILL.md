@@ -1,6 +1,6 @@
 ---
 name: review-release-pr
-description: Run the pre-release checklist on a project's release PRs (or a branch), comparing the head with the production branch, and write a Check Item / Result / Note table into the PR body. First argument FE (frontends, 7 items by default) or BE (APIs, 15 items by default - schema, migrations and table locking, caching, race conditions, queues, env, sensitive data, policies, public endpoints, skipped tests and silenced checks); a project can replace either checklist. Then targets from `release:` in .claude/nxv-devkit.yml or PR links; none = every open release branch → production PR of that side. Use whenever the user wants to check, review or run the checklist on a release PR or release branch before release, e.g. "review release PR", "check release FE", "BE checklist before the release", "check the release_v PR", "review before merging into master", "update the checklist in the PR" — even if they never say "skill". Not for reviewing an ordinary feature PR or a go / no-go call (code review / shipping-and-launch).
+description: Run the pre-release checklist on a project's release PRs (or a branch), comparing the head with the production branch, then ask where the result goes (release issue, PR body, nowhere). First argument FE (frontends, 7 items by default) or BE (APIs, 15 items by default - schema, migrations and table locking, caching, race conditions, queues, env, sensitive data, policies, public endpoints, skipped tests and silenced checks); a project can replace either checklist. Then targets from `release:` in .claude/nxv-devkit.yml or PR links; none = every open release branch → production PR of that side. Use whenever the user wants to check, review or run the checklist on a release PR or release branch before release, e.g. "review release PR", "check release FE", "BE checklist before the release", "check the release_v PR", "review before merging into master", "update the checklist in the PR" — even if they never say "skill". Not for reviewing an ordinary feature PR or a go / no-go call (code review / shipping-and-launch).
 argument-hint: "FE|BE [targets | PR links] [--head branch]"
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Before a release branch goes into production, someone runs a checklist on what the release
 brings. This skill runs it: it compares the branch with the production branch, judges every item
-OK or NG, and writes the table into the PR.
+OK or NG, and writes the result where the user chooses: the release issue, the PR, or nowhere.
 
 ## Project settings
 
@@ -150,16 +150,38 @@ shop-api #964 (master...release_v2.1.5 @ 5fe2af6): OK 13 · NG 1
 
 Then one line per target with nothing to review (no open release PR, or the error).
 
-## Step 4 — Write it into the PR
+## Step 4 — Ask where the result goes, then write it
 
-Every PR carries its checklist. When called from nxv:prepare-release-pr (`--head`), stop after
-Step 3: that skill puts `checklist.md` into the PR it opens.
+When called from nxv:prepare-release-pr (`--head`), stop after Step 3: that skill puts
+`checklist.md` into the PR it opens. A branch reviewed without a PR ends there too.
 
-Check `checklist.md` with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <checklist.md>` first and fix every FAIL in the
-notes you wrote (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`). Never edit an existing PR's
-body without the user's explicit go-ahead. When the review was on
-existing PRs, ask once with AskUserQuestion whether to write the tables into those PRs (update /
-do not update); a request to review is not that go-ahead. On yes, for each PR:
+For existing PRs, write nothing to GitHub before this question is answered; a request to review is
+not a go-ahead. One AskUserQuestion for all the PRs reviewed, naming them: "Where should the
+checklist result of <PRs> be written?" Options:
+
+1. `Release issue`: the "Pre-release checklist" part of each PR's "PR checklist" artifact on the
+   GitHub release issue. OK ticks the box, NG leaves it unticked with the note below it.
+2. `PR body`: the result table in the body of each PR; an earlier table is replaced.
+3. `Do nothing`: the result stays in this conversation.
+
+Before writing, check each `checklist.md` with
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-tracker/scripts/check-post-text.py <checklist.md>`
+and fix every FAIL in the notes you wrote (`${CLAUDE_PLUGIN_ROOT}/references/post-text-tells.md`):
+edit `results.json` and render again.
+
+**Release issue.** Use the issue URL the user gave; without one, ask for it in one short question,
+never guess. Then for each PR:
+
+```bash
+python3 $S/update-issue-checklist.py --issue <issue-url> --repo acme/shop-api --pr 964 --checklist <checklist.md>
+```
+
+It finds the PR's artifact (made by nxv:create-release-issue) and changes only the pre-release
+boxes. Report the artifact link with the `ticked` and `ng` counts, and name every item in
+`not_in_artifact`. When the issue has no artifact for the PR, report the error; do not write to
+the PR body instead.
+
+**PR body.** For each PR:
 
 ```bash
 python3 $S/update-pr-checklist.py --repo acme/shop-api --pr 964 --checklist <checklist.md>

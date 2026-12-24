@@ -61,7 +61,7 @@ that held up in day-to-day use.
 | `/nxv:setup` | Create the project's `.claude/nxv-devkit.yml`: reads the repo for the values it can (base branch, tracker, spec and plan folders, glossary), asks once, shows the file, writes it only after a yes and only with keys that differ from the defaults; refuses to overwrite without `--force` |
 | `/nxv:fix-conflict` | Resolve a PR's merge conflicts on a `fix-conflict/<feature>` branch cut from the target, so the feature branch never receives the target's code: pull both branches, merge, show a plan per conflicted file and wait for a yes, resolve, check nothing from either side was lost, run tests, lint and build, finish the merge, then open the PR with `nxv:create-pr` |
 | `/nxv:release-pr` | Open the release PRs (runs `nxv:prepare-release-pr`) |
-| `/nxv:release-review` | Run the FE / BE pre-release checklist on release PRs (runs `nxv:review-release-pr`) |
+| `/nxv:release-review` | Run the FE / BE pre-release checklist on release PRs, then ask where the result goes: release issue, PR body or nowhere (runs `nxv:review-release-pr`) |
 | `/nxv:release-tag` | Tag and publish the GitHub release after the merge into production (runs `nxv:create-release-tag`) |
 | `/nxv:release-issue` | Create the issue that runs a Production release (runs `nxv:create-release-issue`) |
 
@@ -87,7 +87,7 @@ The four release skills run only when you start them (`/nxv:release-*` above, or
 | Skill | What it does |
 |-------|--------------|
 | `nxv:prepare-release-pr` | Opens the release PRs: head → staging / develop, head → a new `release_vX.Y.Z` cut from production (version proposed from the diff), release branch → production |
-| `nxv:review-release-pr` | Runs the FE / BE pre-release checklist on production...head and writes the result table into the PR |
+| `nxv:review-release-pr` | Runs the FE / BE pre-release checklist on production...head and writes the result into the release issue or the PR, as the user chooses |
 | `nxv:create-release-tag` | Creates the tag and GitHub release after the merge into production, notes from a template |
 | `nxv:create-release-issue` | Creates the issue that runs a Production release from a scope issue or a list of issues: asks the release date, then one artifact per part (Target list with Migration / data and Client approval boxes, a PR checklist per release PR, deploy, finish and rollback per site) |
 | `nxv:create-pr` | Opens a pull request for the current change (branch, commit, push, body from the PR template with Summary, Evidence, Merge Danger and the ticket); screenshots are attached by the user |

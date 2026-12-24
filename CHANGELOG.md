@@ -5,7 +5,8 @@
 - `/nxv:release-issue`: the Target list has a Story column right of Issue, with the sub-issues of the
   issue whose title starts with `[Story]` (any case). The Issue column now comes from the `Refs` line
   of the PR body. A PR without `Refs`, or an issue without a story, shows `Not found`; rows without an
-  issue, and an issue of the scope that `Refs` replaces, are warned.
+  issue, and an issue of the scope that `Refs` replaces, are warned. New eval
+  `release-issue-story-from-pr-refs`.
 - `/nxv:release-review` asks where the result goes before it writes anything: the release issue
   (the "Pre-release checklist" part of the PR's "PR checklist" artifact), the PR body, or nowhere.
   On the release issue an OK item is ticked and an NG item stays unticked with its note below it

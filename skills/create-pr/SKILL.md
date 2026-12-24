@@ -52,12 +52,17 @@ Follow the project's own conventions (CLAUDE.md, CONTRIBUTING) when they exist.
 ## Step 2 — Write the body
 
 Write it to a scratchpad file, from `${CLAUDE_PLUGIN_ROOT}/references/pr-body-template.md`: Summary
-as the smallest visual of the change, Evidence before / after, Merge Danger, the ticket link. The
-repo has its own template (`.github/pull_request_template.md` or similar) → fill that one and fit
-the sections into it.
+as the smallest visual of the change, Evidence before / after, Merge Danger, the ticket link, `Refs`.
+The repo has its own template (`.github/pull_request_template.md` or similar) → fill that one and
+fit the sections into it.
 
 - **Title:** `<type>(<ticket>): <title>`, English, 72 characters at most.
 - **Ticket:** a GitHub issue → `<owner>/<repo>#<n>` or its URL; a Redmine ticket → its URL.
+- **Refs:** for each GitHub ticket, look up its parent issue:
+  `gh api repos/<owner>/<repo>/issues/<n>/parent --jq .html_url`. It prints a URL → `Refs: <that URL>`.
+  It fails with "No parent issue found" → `Refs:` with the ticket itself. Any other error → also the
+  ticket itself, and tell the user the parent could not be read. The line stays in a body that
+  follows the repo's own template. Redmine ticket or no ticket → no `Refs` line.
 - **Screenshots:** you cannot upload an image, so a file path or a `![]()` to a local file is
   never written. For each screenshot, keep the Evidence line as text and add a line
   `Screenshot: attach <file name> here`. Do not commit the image either.

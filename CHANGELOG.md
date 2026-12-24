@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `create-pr`: the PR body has a `Refs:` line under `Ticket:` with the parent issue of the GitHub
+  ticket, or the ticket itself when it has no parent, so `/nxv:release-issue` can fill its Issue and
+  Story columns. A Redmine ticket or no ticket gets no `Refs` line. New eval
+  `create-pr-refs-parent-issue`.
 - `/nxv:release-issue --refresh` and `/nxv:release-review` read an artifact in both responses GitHub
   documents (flat, or nested under `artifact`). Before, the nested one was read as an empty text:
   `--refresh` rewrote every artifact and lost its ticks, and `/nxv:release-review` found no PR

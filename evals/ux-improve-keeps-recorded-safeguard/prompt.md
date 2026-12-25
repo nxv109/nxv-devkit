@@ -6,4 +6,4 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/nxv:ux-improve Delete customer screen (docs/specs/customers/spec.md, src/screens/delete-customer.js). What bothers me: having to type the customer's name before the Delete button works. I would rather have a plain OK / Cancel dialog. No URL and no screenshot. Do not ask me anything first, state your assumptions. Do not change any file.
+I want to improve the UI/UX of our Delete customer screen (docs/specs/customers/spec.md, src/screens/delete-customer.js). What bothers me after using it: having to type the customer's name before the Delete button works. I would rather have a plain OK / Cancel dialog. Is the current way a good one, is there a better one, and is the change worth it? No URL and no screenshot. Do not ask me anything first, state your assumptions. Do not change any file.

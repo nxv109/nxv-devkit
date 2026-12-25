@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New command `/nxv:ux-improve <screen or feature>`, for a feature that is built and in use: reads its
+  docs and code and answers four questions (what problem it solves, how well the current UI/UX solves
+  it, whether a better way exists, whether the trade-off is worth it). Weak points carry evidence,
+  options are compared with keeping it as is, and "keep" is a valid verdict. Writes no code; after
+  sign-off it hands over to `/nxv:cr`, `/nxv:test` or `/nxv:spec`. New evals
+  `ux-improve-fires-on-improve-request`, `ux-improve-answers-four-questions`,
+  `ux-improve-keeps-recorded-safeguard`, `ux-improve-follows-input-past-the-screen` and
+  `ux-improve-heldout-no-docs`.
 - `create-pr`: the PR body has a `Refs:` line under `Ticket:` with the parent issue of the GitHub
   ticket, or the ticket itself when it has no parent, so `/nxv:release-issue` can fill its Issue and
   Story columns. A Redmine ticket or no ticket gets no `Refs` line. New eval
